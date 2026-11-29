@@ -445,7 +445,8 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                 console.warn('Vision categories fallback:', e);
             }
             try {
-                const liveRes = await fetch('https://pdenhgnxrgngwvqtrmhk.supabase.co/storage/v1/object/public/quote-product-images/public-categories.json');
+                const bust = Math.floor(Date.now() / 15000);
+                const liveRes = await fetch(`https://pdenhgnxrgngwvqtrmhk.supabase.co/storage/v1/object/public/quote-product-images/public-categories.json?t=${bust}`, { cache: 'no-store' });
                 if (liveRes.ok) {
                     const liveCats = await liveRes.json();
                     if (liveCats && typeof liveCats === 'object') {
