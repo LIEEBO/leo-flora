@@ -289,6 +289,7 @@ function buildSanitizedQuotePayload(linkDoc, masterItems, liveFx = null) {
       name_th: src.name_th || '',
       primary_cat: src.primary_cat || 'single',
       sub_cat: src.sub_cat || 'other',
+      season: src.season === 'autumn' ? 'autumn' : 'spring',
       tags: src.tags || [],
       unit_price: unitPrice,
       size_text: src.size_text || '',

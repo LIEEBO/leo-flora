@@ -99,10 +99,17 @@
           </select>
         </div>
         <div>
-          <label>最高基准价筛选（可选，元）</label>
-          <input type="number" id="f-maxprice" step="0.5" placeholder="例如填 6 只发6元内款">
+          <label>季节色系筛选（春色 / 秋色）</label>
+          <select id="f-season">
+            <option value="">不限（春色 + 秋色）</option>
+            <option value="spring">🌸 仅春色 (Spring)</option>
+            <option value="autumn">🍁 仅秋色 (Autumn)</option>
+          </select>
         </div>
       </div>
+
+      <label>最高基准价筛选（可选，元）</label>
+      <input type="number" id="f-maxprice" step="0.5" placeholder="例如填 6 只发6元内款">
 
       <div class="row2">
         <div>
@@ -350,6 +357,7 @@ async function createQuoteLink() {
         lang: document.getElementById('f-lang').value,
         primary_cats: checkedCats,
         tag: document.getElementById('f-tag').value,
+        season: document.getElementById('f-season')?.value || '',
         max_price: document.getElementById('f-maxprice').value,
         currency: document.getElementById('f-currency').value,
         exchange_rate: Number(document.getElementById('f-rate').value || 6.65),

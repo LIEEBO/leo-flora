@@ -277,6 +277,7 @@
       </div>
       <div class="pill-row" id="primary-pills"></div>
       <div class="pill-row" id="sub-pills" style="display:none;"></div>
+      <div class="pill-row" id="season-pills" style="display:none;"></div>
     </div>
 
     <div class="grid" id="product-grid"></div>
@@ -340,7 +341,7 @@ const SUB_ORDER = ['rose','peony','hydrangea','orchid','tulip','lily_calla','che
 const I18N = {
   en: {
     dir: 'ltr', brand: 'LEO FAUX — WHOLESALE QUOTATION', search: '🔍 Search Item No. / Flower Name...',
-    all: 'All Categories', allSub: 'All Varieties', addCtn: '➕ Add 1 Carton', ctnsUnit: 'CTNs',
+    all: 'All Categories', allSub: 'All Varieties', allSea: 'All Seasons', seaSpring: '🌸 Spring Colors', seaAutumn: '🍁 Autumn Colors', addCtn: '➕ Add 1 Carton', ctnsUnit: 'CTNs',
     reviewBtn: 'Review & Submit Order', modalTitle: 'Order & Container Summary',
     moqWarn: 'Below standard {n}-CTN MOQ — subject to stock confirmation',
     hangtagOpt: 'Add Custom Printed Color Hangtag (+{fee}/pc)',
@@ -357,7 +358,7 @@ const I18N = {
   },
   ar: {
     dir: 'rtl', brand: 'ليو فوكس — عرض أسعار الجملة', search: '🔍 ابحث برقم الصنف أو الاسم...',
-    all: 'جميع الفئات', allSub: 'جميع الأصناف', addCtn: '➕ أضف 1 كرتون', ctnsUnit: 'كرتون',
+    all: 'جميع الفئات', allSub: 'جميع الأصناف', allSea: 'جميع المواسم', seaSpring: '🌸 ألوان الربيع', seaAutumn: '🍁 ألوان الخريف', addCtn: '➕ أضف 1 كرتون', ctnsUnit: 'كرتون',
     reviewBtn: 'مراجعة وإرسال الطلب', modalTitle: 'ملخص الطلب وحساب الحاوية',
     moqWarn: 'أقل من الحد المعتاد ({n} كرتون) — يرجى التأكد من توفر المخزون',
     hangtagOpt: 'إضافة بطاقات تعليق ملونة مخصصة (+{fee}/قطعة)',
@@ -374,7 +375,7 @@ const I18N = {
   },
   es: {
     dir: 'ltr', brand: 'LEO FAUX — COTIZACIÓN MAYORISTA', search: '🔍 Buscar código o nombre...',
-    all: 'Todas las Categorías', allSub: 'Todas las Variedades', addCtn: '➕ Añadir 1 Caja', ctnsUnit: 'Cajas',
+    all: 'Todas las Categorías', allSub: 'Todas las Variedades', allSea: 'Todas las Temporadas', seaSpring: '🌸 Colores de Primavera', seaAutumn: '🍁 Colores de Otoño', addCtn: '➕ Añadir 1 Caja', ctnsUnit: 'Cajas',
     reviewBtn: 'Ver Pedido', modalTitle: 'Resumen del Pedido y Contenedor',
     moqWarn: 'Inferior al MOQ estándar de {n} cajas — sujeto a confirmación de stock',
     hangtagOpt: 'Añadir etiquetas colgantes a color (+{fee}/ud.)',
@@ -391,7 +392,7 @@ const I18N = {
   },
   th: {
     dir: 'ltr', brand: 'LEO FAUX — ใบเสนอราคาขายส่ง', search: '🔍 ค้นหารหัสสินค้า / ชื่อดอกไม้...',
-    all: 'ทุกหมวดหมู่', allSub: 'ทุกสายพันธุ์', addCtn: '➕ เพิ่ม 1 ลัง', ctnsUnit: 'ลัง',
+    all: 'ทุกหมวดหมู่', allSub: 'ทุกสายพันธุ์', allSea: 'ทุกฤดูกาล', seaSpring: '🌸 โทนสีฤดูใบไม้ผลิ', seaAutumn: '🍁 โทนสีฤดูใบไม้ร่วง', addCtn: '➕ เพิ่ม 1 ลัง', ctnsUnit: 'ลัง',
     reviewBtn: 'สรุปรายการสั่งซื้อ', modalTitle: 'สรุปรายการและคำนวณคิวตู้คอนเทนเนอร์',
     moqWarn: 'ต่ำกว่าขั้นต่ำปกติ ({n} ลัง) — กรุณาติดต่อเช็คสต็อกพร้อมส่ง',
     hangtagOpt: 'เพิ่มป้ายห้อยสีสั่งทำ (+{fee}/ชิ้น)',
@@ -408,7 +409,7 @@ const I18N = {
   },
   zh: {
     dir: 'ltr', brand: 'LEO FAUX 荔欧仿真花 — 专属批发报价单', search: '🔍 搜索货号 / 花材品名...',
-    all: '全部大类', allSub: '全部细分品种', addCtn: '➕ 加购 1 箱', ctnsUnit: '箱',
+    all: '全部大类', allSub: '全部细分品种', allSea: '全部色系', seaSpring: '🌸 春色', seaAutumn: '🍁 秋色', addCtn: '➕ 加购 1 箱', ctnsUnit: '箱',
     reviewBtn: '查看选品清单', modalTitle: '选品订单与货柜体积毛重汇总',
     moqWarn: '未达 {n} 箱常规起订量，需联系确认是否有现货',
     hangtagOpt: '定制彩色吊卡并逐一挂牌 (+{fee}/支)',
@@ -434,6 +435,7 @@ let allItems = [];
 let filteredItems = [];
 let selectedPrimary = 'all';
 let selectedSub = 'all';
+let selectedSeason = 'all';
 let visibleLimit = 60;
 const BATCH_SIZE = 60;
 let cart = {}; // sku -> integer cartons
@@ -609,6 +611,27 @@ function renderCategoryPills() {
   } else {
     sRow.style.display = 'none';
   }
+
+  // Season pills (shown automatically when quote contains both spring and autumn items)
+  const seaCounts = { spring: 0, autumn: 0 };
+  allItems.forEach(it => { seaCounts[it.season === 'autumn' ? 'autumn' : 'spring'] += 1; });
+  const seaRow = document.getElementById('season-pills');
+  if (seaRow && seaCounts.spring > 0 && seaCounts.autumn > 0) {
+    seaRow.style.display = 'flex';
+    seaRow.innerHTML = [
+      `<button class="pill ${selectedSeason === 'all' ? 'active' : ''}" onclick="setSeason('all')">${esc(t.allSea)} (${allItems.length})</button>`,
+      `<button class="pill ${selectedSeason === 'spring' ? 'active' : ''}" onclick="setSeason('spring')">${esc(t.seaSpring)} (${seaCounts.spring})</button>`,
+      `<button class="pill ${selectedSeason === 'autumn' ? 'active' : ''}" onclick="setSeason('autumn')">${esc(t.seaAutumn)} (${seaCounts.autumn})</button>`,
+    ].join('');
+  } else if (seaRow) {
+    seaRow.style.display = 'none';
+  }
+}
+
+function setSeason(sea) {
+  selectedSeason = sea;
+  renderCategoryPills();
+  applyFilters();
 }
 
 function setPrimary(cat) {
@@ -630,6 +653,7 @@ function applyFilters() {
   filteredItems = allItems.filter(it => {
     if (selectedPrimary !== 'all' && it.primary_cat !== selectedPrimary) return false;
     if (selectedSub !== 'all' && it.sub_cat !== selectedSub) return false;
+    if (selectedSeason !== 'all' && (it.season === 'autumn' ? 'autumn' : 'spring') !== selectedSeason) return false;
     if (kws.length > 0) {
       const hay = `${it.sku} ${it.name_zh} ${it.name_en} ${it.name_es} ${it.name_ar} ${it.name_th}`.toLowerCase();
       if (!kws.every(k => hay.includes(k))) return false;

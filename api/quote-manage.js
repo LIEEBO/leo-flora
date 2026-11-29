@@ -103,6 +103,10 @@ module.exports = async (req, res) => {
       if (body.tag) {
         candidates = candidates.filter((x) => Array.isArray(x.tags) && x.tags.includes(body.tag));
       }
+      const reqSeason = String(body.season || '').trim().toLowerCase();
+      if (reqSeason === 'spring' || reqSeason === 'autumn') {
+        candidates = candidates.filter((x) => (x.season === 'autumn' ? 'autumn' : 'spring') === reqSeason);
+      }
       if (body.max_price !== undefined && body.max_price !== null && String(body.max_price).trim() !== '') {
         const mp = Number(body.max_price);
         if (mp > 0) candidates = candidates.filter((x) => Number(x.base_price_rmb) <= mp);
