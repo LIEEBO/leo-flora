@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Leo Faux 手机极速发报价 & 链接雷达</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; background: #f1f5f9; color: #1e293b; padding-bottom: 40px; }
+    header { background: #7f1d2d; color: #fff; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 30; }
+    header h1 { font-size: 16px; margin: 0; }
+    .hdr-links a, .hdr-links button { color: #fff; background: rgba(255,255,255,0.16); border: none; padding: 6px 11px; border-radius: 6px; font-size: 12.5px; text-decoration: none; cursor: pointer; margin-left: 6px; }
+    .wrap { max-width: 820px; margin: 14px auto; padding: 0 12px; }
+    .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(15,23,42,0.05); }
+    .card h2 { font-size: 15.5px; margin: 0 0 12px 0; color: #7f1d2d; }
+    label { display: block; font-size: 12.5px; font-weight: 700; color: #475569; margin: 10px 0 4px; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff;
+    }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .chip { display: inline-flex; align-items: center; gap: 4px; background: #f8fafc; border: 1px solid #cbd5e1; padding: 5px 10px; border-radius: 999px; font-size: 12.5px; cursor: pointer; }
+    .chip input { width: auto; margin: 0; }
+    .btn-primary { width: 100%; background: #7f1d2d; color: #fff; border: none; padding: 13px; border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 14px; }
+    .result-box { display: none; margin-top: 12px; background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 10px; padding: 12px; font-size: 13px; word-break: break-all; }
+    .link-item { border: 1px solid #e2e8f0; border-radius: 10px; padding: 11px 12px; margin-bottom: 10px; background: #fafafa; font-size: 13px; }
+    .link-item.revoked { opacity: 0.6; background: #fef2f2; }
+    .act-btn { border: 1px solid #cbd5e1; background: #fff; padding: 5px 9px; border-radius: 6px; font-size: 12px; cursor: pointer; margin-right: 5px; margin-top: 6px; font-weight: 600; }
+    .act-btn.danger { color: #dc2626; border-color: #fca5a5; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📱 Leo 私密报价快速发单台</h1>
+  <div class="hdr-links">
+    <a href="/leads.html">客户 CRM</a>
+    <button id="btn-logout" style="display:none;" onclick="logout()">退出</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- 登录框（与 leads.html 共用同一个 Supabase 登录会话） -->
+  <div id="login-card" class="card" style="max-width:400px;margin:50px auto;">
+    <h2>管理员登录</h2>
+    <p style="font-size:12.5px;color:#64748b;margin-top:-6px;">使用与 CRM 后台相同的管理员账号登录（电脑关机也可随时发报价）</p>
+    <label>管理员邮箱</label>
+    <input type="email" id="email" placeholder="yiwuleofaux@gmail.com">
+    <label>密码</label>
+    <input type="password" id="password" placeholder="密码" onkeydown="if(event.key==='Enter')login()">
+    <button class="btn-primary" onclick="login()">登录发单台</button>
+    <div id="login-err" style="color:#dc2626;font-size:12.5px;margin-top:8px;display:none;"></div>
+  </div>
+
+  <!-- 主操作台 -->
+  <div id="app-box" style="display:none;">
+    <div class="card">
+      <h2>⚡ 3 秒生成私密专属在线报价链接</h2>
+      <div id="cat-stat-tip" style="font-size:12px;color:#64748b;margin-bottom:8px;">正在连接云端商品总库...</div>
+
+      <div class="row2">
+        <div>
+          <label>客户称呼 / 备注</label>
+          <input type="text" id="f-client" placeholder="例如：Dubai Ahmed">
+        </div>
+        <div>
+          <label>报价单默认语言</label>
+          <select id="f-lang">
+            <option value="en">英文 (English)</option>
+            <option value="ar">阿拉伯语 (العربية RTL)</option>
+            <option value="es">西班牙语 (Español)</option>
+            <option value="th">泰语 (ภาษาไทย)</option>
+            <option value="zh">简体中文 (义乌外贸)</option>
+          </select>
+        </div>
+      </div>
+
+      <label>勾选产品大类（全不勾 = 默认发送全部可外发款）</label>
+      <div class="chips" id="cat-chips">
+        <label class="chip"><input type="checkbox" value="single"> 单枝花</label>
+        <label class="chip"><input type="checkbox" value="bouquets"> 把束花</label>
+        <label class="chip"><input type="checkbox" value="orchids"> 蝴蝶兰花</label>
+        <label class="chip"><input type="checkbox" value="greenery"> 绿植绿叶</label>
+        <label class="chip"><input type="checkbox" value="vines"> 花藤花条</label>
+        <label class="chip"><input type="checkbox" value="walls"> 花墙植物墙</label>
+        <label class="chip"><input type="checkbox" value="trees"> 仿真树</label>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label>专题筛选（可选）</label>
+          <select id="f-tag">
+            <option value="">不限（全部）</option>
+            <option value="bestseller">畅销爆款清单</option>
+            <option value="wedding">婚庆及活动现场布置</option>
+            <option value="new_arrival">近期新品 (XK28-30)</option>
+          </select>
+        </div>
+        <div>
+          <label>最高基准价筛选（可选，元）</label>
+          <input type="number" id="f-maxprice" step="0.5" placeholder="例如填 6 只发6元内款">
+        </div>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label>报价币种</label>
+          <select id="f-currency" onchange="onCurrencyChange()">
+            <option value="USD">美金 USD ($)</option>
+            <option value="RMB">人民币 RMB (¥)</option>
+          </select>
+        </div>
+        <div>
+          <label>美金结算汇率</label>
+          <input type="number" id="f-rate" step="0.01" value="7.15">
+        </div>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label>折扣 / 代理暗加佣金（只显结果不留痕迹）</label>
+          <select id="f-factor">
+            <option value="1.00">标准卖价直发 (0%)</option>
+            <option value="0.97">大客户 97 折 (-3%)</option>
+            <option value="0.95">大客户 95 折 (-5%)</option>
+            <option value="1.03">暗加 3% 代理佣金</option>
+            <option value="1.05">暗加 5% 代理佣金</option>
+            <option value="1.08">暗加 8% 代理佣金</option>
+            <option value="1.10">暗加 10% 代理佣金</option>
+          </select>
+        </div>
+        <div>
+          <label>链接有效期</label>
+          <select id="f-days">
+            <option value="15">15 天有效（推荐）</option>
+            <option value="7">7 天有效</option>
+            <option value="3">3 天有效</option>
+            <option value="30">30 天有效</option>
+            <option value="">永久有效（老客户）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label>彩色挂卡费选项</label>
+          <select id="f-hangtag">
+            <option value="none">不显示挂卡项</option>
+            <option value="optional">可选加挂卡 (+¥0.20/支)</option>
+            <option value="included">直接含进单价 (+¥0.20/支)</option>
+          </select>
+        </div>
+        <div>
+          <label>不满 3 箱小单送仓车费</label>
+          <input type="number" id="f-truck" value="12" step="1">
+        </div>
+      </div>
+
+      <div class="row2">
+        <div>
+          <label>指定货号（可选，空格或换行分隔）</label>
+          <input type="text" id="f-skus" placeholder="留空则按上方分类发">
+        </div>
+        <div>
+          <label>访问口令（可选，留空免密码直开）</label>
+          <input type="text" id="f-code" placeholder="如 8899">
+        </div>
+      </div>
+
+      <button class="btn-primary" id="btn-gen" onclick="createQuoteLink()">🔗 立即生成并复制专属报价链接</button>
+      <div class="result-box" id="gen-result"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="margin:0;">📡 已发链接打开雷达 & 随时作废</h2>
+        <button class="act-btn" onclick="loadDashboard()">🔄 刷新</button>
+      </div>
+      <div id="links-list">加载中...</div>
+    </div>
+
+    <div class="card">
+      <h2>📥 客户在线提交的带价意向单</h2>
+      <div id="orders-list">加载中...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://pdenhgnxrgngwvqtrmhk.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBkZW5oZ254cmduZ3d2cXRybWhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwNDUwODUsImV4cCI6MjA5NzYyMTA4NX0.RUPqVRCE-sLsFJT64SuiWhtLvC_bho3Po4dTDlnKrgI";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+function onCurrencyChange() {
+  const cur = document.getElementById('f-currency').value;
+  document.getElementById('f-truck').value = cur === 'USD' ? '12' : '80';
+}
+
+async function getToken() {
+  const { data } = await sb.auth.getSession();
+  return data.session ? data.session.access_token : null;
+}
+
+async function init() {
+  const tok = await getToken();
+  if (tok) showApp();
+}
+
+async function login() {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const errEl = document.getElementById('login-err');
+  errEl.style.display = 'none';
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) {
+    errEl.textContent = error.message;
+    errEl.style.display = 'block';
+    return;
+  }
+  showApp();
+}
+
+async function logout() {
+  await sb.auth.signOut();
+  location.reload();
+}
+
+async function showApp() {
+  document.getElementById('login-card').style.display = 'none';
+  document.getElementById('app-box').style.display = 'block';
+  document.getElementById('btn-logout').style.display = 'inline-block';
+  loadSummary();
+  loadDashboard();
+}
+
+async function apiFetch(url, opts = {}) {
+  const tok = await getToken();
+  const headers = { ...(opts.headers || {}), Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' };
+  const res = await fetch(url, { ...opts, headers });
+  return res.json();
+}
+
+async function loadSummary() {
+  const d = await apiFetch('/api/quote-manage?mode=catalog_summary');
+  if (d.ok) {
+    document.getElementById('cat-stat-tip').textContent = `✅ 云端总库在线可发商品：${d.total_active} 款（电脑关机也可随时发单）`;
+  }
+}
+
+async function createQuoteLink() {
+  const btn = document.getElementById('btn-gen');
+  btn.disabled = true;
+  const checkedCats = Array.from(document.querySelectorAll('#cat-chips input:checked')).map(x => x.value);
+  const rawSkus = document.getElementById('f-skus').value.trim();
+  const skus = rawSkus ? rawSkus.split(/[\s,;，；]+/).filter(Boolean) : [];
+  const daysVal = document.getElementById('f-days').value;
+  const truckVal = Number(document.getElementById('f-truck').value || 0);
+
+  try {
+    const d = await apiFetch('/api/quote-manage', {
+      method: 'POST',
+      body: JSON.stringify({
+        client_name: document.getElementById('f-client').value.trim(),
+        lang: document.getElementById('f-lang').value,
+        primary_cats: checkedCats,
+        tag: document.getElementById('f-tag').value,
+        max_price: document.getElementById('f-maxprice').value,
+        currency: document.getElementById('f-currency').value,
+        exchange_rate: Number(document.getElementById('f-rate').value || 7.15),
+        price_factor: Number(document.getElementById('f-factor').value || 1.0),
+        validity_days: daysVal === '' ? null : Number(daysVal),
+        hangtag_mode: document.getElementById('f-hangtag').value,
+        hangtag_rmb_per_pc: 0.20,
+        trucking_enabled: truckVal > 0,
+        trucking_threshold_ctns: 3,
+        trucking_fee_in_currency: truckVal,
+        skus,
+        access_code: document.getElementById('f-code').value.trim(),
+      }),
+    });
+    if (!d.ok) throw new Error(d.error || '生成失败');
+
+    const link = d.link;
+    const shareText = `${link.url}${link.access_code ? ` (Passcode: ${link.access_code})` : ''}`;
+    try { await navigator.clipboard.writeText(shareText); } catch {}
+
+    const box = document.getElementById('gen-result');
+    box.style.display = 'block';
+    box.innerHTML = `
+      <div><b>🎉 已生成并复制到剪贴板（共包含 ${link.sku_count} 款产品）：</b></div>
+      <div style="margin:6px 0;font-weight:700;"><a href="${esc(link.url)}" target="_blank">${esc(link.url)}</a></div>
+      <button class="act-btn" onclick="navigator.clipboard.writeText('${esc(shareText)}');this.textContent='✅ 已复制'">📋 再次复制链接</button>
+    `;
+    loadDashboard();
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function loadDashboard() {
+  const d = await apiFetch('/api/quote-manage');
+  if (!d.ok) return;
+
+  const lWrap = document.getElementById('links-list');
+  if (!d.links || d.links.length === 0) {
+    lWrap.innerHTML = '<div style="color:#94a3b8;font-size:13px;">暂无已发链接</div>';
+  } else {
+    lWrap.innerHTML = d.links.slice(0, 40).map(l => {
+      const isExp = l.expires_at && Date.parse(l.expires_at) < Date.now();
+      const statusTxt = l.is_revoked ? '🚫 已手动停用' : (isExp ? '⌛ 已到期' : (l.expires_at ? `✅ 有效至 ${l.expires_at.slice(0,10)}` : '♾️ 永久有效'));
+      return `
+        <div class="link-item ${l.is_revoked || isExp ? 'revoked' : ''}">
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <b>${esc(l.client_name || '未命名客户')} (${esc(l.currency)} · ${esc(l.lang.toUpperCase())} · ${l.sku_count}款)</b>
+            <span>${statusTxt}</span>
+          </div>
+          <div style="color:#64748b;font-size:12px;margin-top:4px;">
+            👀 打开次数：<b>${l.view_count || 0}</b> 次 ${l.last_viewed_at ? `| 最后浏览：${new Date(l.last_viewed_at).toLocaleString()}` : ''}
+          </div>
+          <div>
+            <button class="act-btn" onclick="navigator.clipboard.writeText('${esc(l.url)}');this.textContent='✅ 已复制'">复制链接</button>
+            <button class="act-btn" onclick="patchLink('${esc(l.token)}','refresh_prices')">🔄 同步最新总库价</button>
+            <button class="act-btn" onclick="patchLink('${esc(l.token)}','extend')">➕ 延期15天</button>
+            ${l.is_revoked
+              ? `<button class="act-btn" onclick="patchLink('${esc(l.token)}','restore')">恢复生效</button>`
+              : `<button class="act-btn danger" onclick="patchLink('${esc(l.token)}','revoke')">🚫 立即作废</button>`
+            }
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  const oWrap = document.getElementById('orders-list');
+  if (!d.orders || d.orders.length === 0) {
+    oWrap.innerHTML = '<div style="color:#94a3b8;font-size:13px;">暂无在线提交订单</div>';
+  } else {
+    oWrap.innerHTML = d.orders.slice(0, 30).map(o => `
+      <div class="link-item">
+        <div><b>${esc(o.order_id)}</b> — ${esc(o.client_name)} (${esc(o.contact)})</div>
+        <div style="font-size:12.5px;color:#7f1d2d;font-weight:700;margin-top:3px;">
+          共 ${o.total_cartons} 箱 | ${o.total_cbm} CBM | 总额: ${o.currency === 'USD' ? '$' : '¥'}${o.grand_total}
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+async function patchLink(tok, action) {
+  await apiFetch('/api/quote-manage', {
+    method: 'PATCH',
+    body: JSON.stringify({ token: tok, action, extend_days: 15 }),
+  });
+  loadDashboard();
+}
+
+init();
+</script>
+</body>
+</html>

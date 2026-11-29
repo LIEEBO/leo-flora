@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Leo Faux — Exclusive Wholesale Quotation & Catalog</title>
+  <meta name="description" content="Exclusive B2B factory-direct wholesale quotation prepared by Leo Faux Artificial Flowers Manufacturer (Yiwu, China).">
+  <meta property="og:title" content="Leo Faux — Exclusive Wholesale Quotation">
+  <meta property="og:description" content="Tap to view categorized wholesale prices, carton CBM/weights, and calculate container volume online.">
+  <meta property="og:image" content="https://www.leofaux.com/images/brand-logo-header.jpg">
+  <meta property="og:type" content="website">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js" defer></script>
+  <style>
+    :root {
+      --wine: #7f1d2d;
+      --wine-dark: #5f1420;
+      --cream: #fffaf2;
+      --gold: #e3a858;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --bg: #f8fafc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0 0 115px 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Leelawadee UI", "Tahoma", "Microsoft YaHei", sans-serif;
+      background: var(--bg); color: var(--ink);
+    }
+    header {
+      background: var(--cream); border-bottom: 2px solid var(--wine);
+      padding: 12px 18px; position: sticky; top: 0; z-index: 90;
+      box-shadow: 0 3px 14px rgba(15,23,42,0.06);
+    }
+    .hdr-inner {
+      max-width: 1280px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand-box { display: flex; align-items: center; gap: 12px; }
+    .brand-logo { height: 42px; width: auto; border-radius: 5px; object-fit: contain; background: #fff; padding: 2px; border: 1px solid #f1e4d1; }
+    .brand-title { font-size: 16px; font-weight: 800; color: var(--wine); line-height: 1.25; }
+    .brand-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .hdr-controls { display: flex; align-items: center; gap: 8px; }
+    .lang-sel {
+      padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
+      background: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+
+    .wrap { max-width: 1280px; margin: 14px auto; padding: 0 16px; }
+    .filter-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .search-row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+    .search-input {
+      flex: 1; min-width: 210px; padding: 10px 14px; border: 1px solid #cbd5e1;
+      border-radius: 9px; font-size: 14px; outline: none;
+    }
+    .search-input:focus { border-color: var(--wine); }
+    .count-stat { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+
+    .pill-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+    .pill-row + .pill-row { margin-top: 7px; padding-top: 7px; border-top: 1px dashed #e2e8f0; }
+    .pill {
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
+      padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: 0.15s;
+    }
+    .pill:hover { border-color: var(--wine); color: var(--wine); }
+    .pill.active { background: var(--wine); color: #fff; border-color: var(--wine); }
+    .pill.sub.active { background: #92400e; border-color: #92400e; color: #fff; }
+
+    .grid {
+      display: grid; gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+    }
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    }
+    .card {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; display: flex; flex-direction: column;
+      transition: box-shadow 0.2s, border-color 0.2s;
+    }
+    .card.in-cart { border: 2px solid var(--wine); box-shadow: 0 4px 16px rgba(127,29,45,0.12); }
+    .card-img-wrap { position: relative; background: #f1f5f9; height: 215px; cursor: zoom-in; }
+    @media (max-width: 600px) { .card-img-wrap { height: 155px; } }
+    .card-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cat-tag {
+      position: absolute; top: 8px; inset-inline-start: 8px;
+      background: rgba(15,23,42,0.72); color: #fff; font-size: 11px;
+      padding: 2px 8px; border-radius: 6px; backdrop-filter: blur(4px);
+    }
+    .card-body { padding: 11px 12px; display: flex; flex-direction: column; flex: 1; }
+    .sku-price-row { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-bottom: 5px; }
+    .sku-badge { font-size: 12px; font-weight: 800; color: #475569; background: #f1f5f9; padding: 2px 7px; border-radius: 5px; }
+    .price-tag { font-size: 16px; font-weight: 800; color: #991b1b; }
+    .price-unit { font-size: 11px; font-weight: 500; color: var(--muted); }
+    .p-title { font-size: 13.5px; font-weight: 700; color: var(--ink); margin-bottom: 8px; line-height: 1.35; }
+    .specs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px;
+      font-size: 11.5px; color: #475569; background: #f8fafc;
+      padding: 7px 8px; border-radius: 7px; margin-top: auto; margin-bottom: 9px;
+    }
+    .specs span b { color: #1e293b; }
+    @media (max-width: 600px) {
+      .specs { grid-template-columns: 1fr; font-size: 10.5px; }
+      .p-title { font-size: 12px; }
+      .price-tag { font-size: 14.5px; }
+    }
+
+    .stepper-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .btn-add-first {
+      width: 100%; padding: 8px 10px; border: 1.5px solid var(--wine); background: #fff;
+      color: var(--wine); border-radius: 8px; font-weight: 700; font-size: 12.5px; cursor: pointer;
+    }
+    .btn-add-first:hover { background: var(--wine); color: #fff; }
+    .stepper {
+      display: flex; align-items: center; width: 100%; justify-content: space-between;
+      background: #fff5f5; border: 1.5px solid var(--wine); border-radius: 8px; padding: 3px 5px;
+    }
+    .st-btn {
+      width: 28px; height: 28px; border: none; border-radius: 6px;
+      background: var(--wine); color: #fff; font-size: 16px; font-weight: 800; cursor: pointer;
+    }
+    .st-input {
+      width: 58px; border: none; background: transparent; text-align: center;
+      font-weight: 800; font-size: 13.5px; color: var(--wine); outline: none;
+    }
+    .st-unit { font-size: 11px; color: var(--wine); font-weight: 700; padding-inline-end: 4px; }
+    .moq-warn {
+      margin-top: 6px; background: #fef9c3; border: 1px solid #facc15; color: #854d0e;
+      font-size: 11px; font-weight: 600; padding: 4px 7px; border-radius: 6px; line-height: 1.35;
+    }
+
+    .load-more-box { text-align: center; margin: 22px 0; }
+    .btn-more {
+      padding: 10px 26px; border: 1px solid var(--wine); background: #fff; color: var(--wine);
+      border-radius: 999px; font-weight: 700; cursor: pointer; font-size: 13.5px;
+    }
+
+    .disclaimer-box {
+      max-width: 1280px; margin: 24px auto 12px; padding: 14px 18px;
+      background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px;
+      font-size: 12.5px; color: #475569; line-height: 1.6;
+    }
+
+    /* Bottom Floating Container Bar */
+    .float-bar {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      width: calc(100% - 24px); max-width: 920px;
+      background: #1e293b; color: #fff; border-radius: 16px;
+      padding: 11px 18px; display: none; align-items: center; justify-content: space-between;
+      gap: 12px; z-index: 120; box-shadow: 0 10px 30px rgba(15,23,42,0.35);
+    }
+    .fb-stats { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; align-items: center; }
+    .fb-stats b { color: var(--gold); font-size: 14px; }
+    .fb-btn {
+      background: var(--gold); color: #1e293b; border: none; padding: 10px 18px;
+      border-radius: 10px; font-weight: 800; font-size: 13.5px; cursor: pointer; white-space: nowrap;
+    }
+
+    /* Modals & Gate */
+    .state-card {
+      max-width: 460px; margin: 70px auto; background: #fff; border-radius: 16px;
+      padding: 30px 24px; text-align: center; border: 1px solid var(--border);
+      box-shadow: 0 8px 28px rgba(0,0,0,0.06);
+    }
+    .wa-btn {
+      display: inline-block; margin-top: 14px; background: #25D366; color: #fff;
+      text-decoration: none; padding: 11px 22px; border-radius: 10px; font-weight: 700;
+    }
+    .modal-mask {
+      display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6);
+      z-index: 200; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-box {
+      background: #fff; width: 100%; max-width: 640px; max-height: 88vh;
+      border-radius: 16px; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px; background: var(--cream); border-bottom: 1px solid #e2e8f0;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
+    .cart-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px;
+    }
+    .cart-item img { width: 48px; height: 48px; border-radius: 6px; object-fit: cover; }
+    .form-input {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 13.5px; margin-bottom: 9px;
+    }
+    .btn-row { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+    .btn-submit {
+      flex: 1; min-width: 180px; background: var(--wine); color: #fff; border: none;
+      padding: 12px; border-radius: 10px; font-weight: 800; font-size: 14px; cursor: pointer;
+    }
+    .btn-excel {
+      flex: 1; min-width: 180px; background: #0f766e; color: #fff; border: none;
+      padding: 12px; border-radius: 10px; font-weight: 800; font-size: 14px; cursor: pointer;
+    }
+
+    /* Image Lightbox */
+    .lightbox {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92);
+      z-index: 300; align-items: center; justify-content: center; flex-direction: column;
+    }
+    .lightbox img { max-width: 94vw; max-height: 82vh; object-fit: contain; border-radius: 6px; }
+    .lb-close { position: absolute; top: 16px; right: 22px; color: #fff; font-size: 34px; cursor: pointer; }
+    .lb-cap { color: #fff; margin-top: 10px; font-size: 14px; font-weight: 600; text-align: center; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-inner">
+    <div class="brand-box">
+      <img src="/images/brand-logo-header.jpg" alt="Leo Faux Logo" class="brand-logo" onerror="this.src='/favicon.png'">
+      <div>
+        <div class="brand-title" id="ui-brand-title">LEO FAUX — WHOLESALE QUOTATION</div>
+        <div class="brand-sub" id="ui-client-sub">Factory-Direct Wholesale Catalog</div>
+      </div>
+    </div>
+    <div class="hdr-controls">
+      <select id="lang-select" class="lang-sel" onchange="switchLang(this.value)">
+        <option value="en">English</option>
+        <option value="ar">العربية</option>
+        <option value="es">Español</option>
+        <option value="th">ภาษาไทย</option>
+        <option value="zh">简体中文</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<!-- Loading / Gate / Error States -->
+<div id="state-container" class="state-card">
+  <div id="state-msg" style="font-size:15px;font-weight:600;color:#475569;">Loading exclusive quotation...</div>
+</div>
+
+<!-- Passcode Gate -->
+<div id="code-container" class="state-card" style="display:none;">
+  <h3 style="margin-top:0;color:var(--wine);" id="ui-code-title">Protected Quotation</h3>
+  <p style="font-size:13.5px;color:#64748b;" id="ui-code-desc">Please enter the access code provided by Leo Faux:</p>
+  <input type="text" id="access-code-input" class="form-input" placeholder="Access Code" style="text-align:center;font-weight:700;font-size:16px;" onkeydown="if(event.key==='Enter')submitCode()">
+  <button class="btn-submit" style="width:100%;" onclick="submitCode()">Unlock Quotation</button>
+  <div id="code-err" style="color:#dc2626;font-size:12.5px;margin-top:8px;display:none;"></div>
+</div>
+
+<!-- Main Catalog -->
+<main id="catalog-main" style="display:none;">
+  <div class="wrap">
+    <div class="filter-card">
+      <div class="search-row">
+        <input type="text" id="search-input" class="search-input" placeholder="🔍 Search Item No. / Product Name..." oninput="applyFilters()">
+        <div class="count-stat" id="count-stat"></div>
+      </div>
+      <div class="pill-row" id="primary-pills"></div>
+      <div class="pill-row" id="sub-pills" style="display:none;"></div>
+    </div>
+
+    <div class="grid" id="product-grid"></div>
+
+    <div class="load-more-box" id="load-more-box" style="display:none;">
+      <button class="btn-more" id="btn-load-more" onclick="loadMore()"></button>
+    </div>
+
+    <div class="disclaimer-box" id="disclaimer-box"></div>
+  </div>
+</main>
+
+<!-- Floating Bar -->
+<div class="float-bar" id="float-bar">
+  <div class="fb-stats" id="fb-stats"></div>
+  <button class="fb-btn" onclick="openCartModal()" id="ui-review-btn">Review Order</button>
+</div>
+
+<!-- Order Confirmation Modal -->
+<div class="modal-mask" id="cart-modal" onclick="if(event.target===this)closeCartModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <strong style="color:var(--wine);font-size:15.5px;" id="ui-modal-title">Order & Container Summary</strong>
+      <button onclick="closeCartModal()" style="border:none;background:none;font-size:24px;cursor:pointer;">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div id="cart-lines-list"></div>
+      <div id="hangtag-opt-wrap" style="display:none;margin:12px 0;padding:10px;background:#eff6ff;border-radius:8px;font-size:13px;">
+        <label style="cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:600;">
+          <input type="checkbox" id="chk-hangtag" onchange="renderCartSummary()">
+          <span id="ui-hangtag-label"></span>
+        </label>
+      </div>
+      <div id="cart-totals-breakdown" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin:12px 0;font-size:13px;line-height:1.7;"></div>
+
+      <div id="order-form-section">
+        <input type="text" id="ord-name" class="form-input" placeholder="Your Name / Company Name *">
+        <input type="text" id="ord-contact" class="form-input" placeholder="WhatsApp / Email / WeChat *">
+        <input type="text" id="ord-note" class="form-input" placeholder="Order Notes / Shipping Mark (Optional)">
+        <div id="ord-feedback" style="font-size:13px;margin:6px 0;display:none;"></div>
+        <div class="btn-row">
+          <button class="btn-submit" id="btn-submit-order" onclick="submitOrderCloud()">✅ Submit Order to Leo Faux</button>
+          <button class="btn-excel" id="btn-export-excel" onclick="exportOrderExcel()">📥 Download Order Excel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <span class="lb-close">&times;</span>
+  <img id="lb-img" src="" alt="">
+  <div class="lb-cap" id="lb-cap"></div>
+</div>
+
+<script>
+const PRIMARY_ORDER = ['single', 'bouquets', 'orchids', 'greenery', 'vines', 'walls', 'trees'];
+const SUB_ORDER = ['rose','peony','hydrangea','orchid','tulip','lily_calla','cherry_blossom','delphinium','sunflower_daisy','magnolia_camellia','reed_gypsophila','flower_head','eucalyptus','fern_foliage','wisteria_garland','wall_grass','potted_tree','other'];
+
+const I18N = {
+  en: {
+    dir: 'ltr', brand: 'LEO FAUX — WHOLESALE QUOTATION', search: '🔍 Search Item No. / Flower Name...',
+    all: 'All Categories', allSub: 'All Varieties', addCtn: '➕ Add 1 Carton', ctnsUnit: 'CTNs',
+    reviewBtn: 'Review & Submit Order', modalTitle: 'Order & Container Summary',
+    moqWarn: 'Below standard {n}-CTN MOQ — subject to stock confirmation',
+    hangtagOpt: 'Add Custom Printed Color Hangtag (+{fee}/pc)',
+    hangtagInc: 'Unit prices already include custom color hangtags.',
+    truckingNote: 'Small Order Yiwu Delivery Fee (<{th} CTNs): {fee} (Waived for {th}+ CTNs)',
+    taxNote: 'Important Notice: All prices listed are Yiwu local warehouse delivery prices, excluding taxes and freight outside Yiwu.',
+    showroom: 'Yiwu Showroom: Shop 1088, 1F Commercial Street, T6 Office Building, Global Digital Trade Center (District 6, Yiwu International Trade City), Yiwu, China',
+    submitBtn: '✅ Submit Order to Leo Faux', excelBtn: '📥 Download Order Excel',
+    lblPrice: 'Price', lblQtyCtn: 'QTY/CTN', lblInner: 'Inner', lblSize: 'Size', lblMeas: 'Carton', lblCbm: 'CBM', lblMoq: 'MOQ', lblGw: 'G.W.',
+    primary: { single:'Single Stems', bouquets:'Bouquets & Bunches', orchids:'Phalaenopsis & Orchids', greenery:'Greenery & Leaves', vines:'Garlands & Vines', walls:'Flower & Plant Walls', trees:'Artificial Trees' },
+    sub: { rose:'Roses', peony:'Peonies & Ranunculus', hydrangea:'Hydrangeas', orchid:'Orchids', tulip:'Tulips', lily_calla:'Lilies & Callas', cherry_blossom:'Cherry & Peach', delphinium:'Delphiniums', sunflower_daisy:'Sunflowers & Daisies', magnolia_camellia:'Magnolias & Camellias', reed_gypsophila:'Reeds & Berries', flower_head:'Flower Heads', eucalyptus:'Eucalyptus', fern_foliage:'Ferns & Foliage', wisteria_garland:'Vines & Wreaths', wall_grass:'Walls & Turf', potted_tree:'Trees & Potted', other:'Other Varieties' }
+  },
+  ar: {
+    dir: 'rtl', brand: 'ليو فوكس — عرض أسعار الجملة', search: '🔍 ابحث برقم الصنف أو الاسم...',
+    all: 'جميع الفئات', allSub: 'جميع الأصناف', addCtn: '➕ أضف 1 كرتون', ctnsUnit: 'كرتون',
+    reviewBtn: 'مراجعة وإرسال الطلب', modalTitle: 'ملخص الطلب وحساب الحاوية',
+    moqWarn: 'أقل من الحد المعتاد ({n} كرتون) — يرجى التأكد من توفر المخزون',
+    hangtagOpt: 'إضافة بطاقات تعليق ملونة مخصصة (+{fee}/قطعة)',
+    hangtagInc: 'أسعار الوحدة تشمل بطاقات التعليق الملونة.',
+    truckingNote: 'رسوم توصيل الطلبات الصغيرة (أقل من {th} كراتين): {fee} (مجاناً لـ {th} كراتين فأكثر)',
+    taxNote: 'ملاحظة هامة: جميع الأسعار تسليم مستودع ييوو فقط، غير شاملة الضرائب والشحن خارج ييوو.',
+    showroom: 'صالة عرض ييوو: متجر 1088، الطابق الأول، الشارع التجاري، مبنى T6، مركز التجارة الرقمية العالمي (المنطقة 6)، ييوو، الصين',
+    submitBtn: '✅ إرسال الطلب إلى Leo Faux', excelBtn: '📥 تحميل ملف الطلب Excel',
+    lblPrice: 'السعر', lblQtyCtn: 'الكمية/كرتون', lblInner: 'داخلي', lblSize: 'المقاس', lblMeas: 'مقاس الكرتون', lblCbm: 'الحجم م³', lblMoq: 'أقل كمية', lblGw: 'الوزن الإجمالي',
+    primary: { single:'زهور مفردة', bouquets:'باقات زهور', orchids:'أوركيد فالاينوبسيس', greenery:'أوراق ونباتات خضراء', vines:'أكاليل ومتسلقات', walls:'جدران الزهور', trees:'أشجار صناعية' },
+    sub: { rose:'الورد', peony:'الفاوانيا', hydrangea:'الكوبية', orchid:'الأوركيد', tulip:'التوليب', lily_calla:'الزنبق والكالا', cherry_blossom:'أزهار الكرز', delphinium:'الدلفينيوم', sunflower_daisy:'عباد الشمس والأقحوان', magnolia_camellia:'الماغنوليا', reed_gypsophila:'القصب والتوت', flower_head:'رؤوس الزهور', eucalyptus:'الأوكالبتوس', fern_foliage:'السرخس والأوراق', wisteria_garland:'المتسلقات والأكاليل', wall_grass:'صفوف وجدران الزهور', potted_tree:'الأشجار والمزروعات', other:'أصناف أخرى' }
+  },
+  es: {
+    dir: 'ltr', brand: 'LEO FAUX — COTIZACIÓN MAYORISTA', search: '🔍 Buscar código o nombre...',
+    all: 'Todas las Categorías', allSub: 'Todas las Variedades', addCtn: '➕ Añadir 1 Caja', ctnsUnit: 'Cajas',
+    reviewBtn: 'Ver Pedido', modalTitle: 'Resumen del Pedido y Contenedor',
+    moqWarn: 'Inferior al MOQ estándar de {n} cajas — sujeto a confirmación de stock',
+    hangtagOpt: 'Añadir etiquetas colgantes a color (+{fee}/ud.)',
+    hangtagInc: 'Los precios ya incluyen etiquetas colgantes a color.',
+    truckingNote: 'Entrega local en Yiwu (<{th} cajas): {fee} (Gratis desde {th} cajas)',
+    taxNote: 'Nota: Todos los precios son entrega en almacén de Yiwu, sin impuestos ni flete fuera de Yiwu.',
+    showroom: 'Showroom Yiwu: Local 1088, Piso 1, Edificio T6, Centro Mundial de Comercio Digital (Distrito 6), Yiwu, China',
+    submitBtn: '✅ Enviar Pedido a Leo Faux', excelBtn: '📥 Descargar Excel',
+    lblPrice: 'Precio', lblQtyCtn: 'PZS/CAJA', lblInner: 'Int.', lblSize: 'Tamaño', lblMeas: 'Caja', lblCbm: 'CBM', lblMoq: 'MOQ', lblGw: 'P.Bruto',
+    primary: { single:'Tallos Sueltos', bouquets:'Ramos', orchids:'Orquídeas', greenery:'Follaje Verde', vines:'Guirnaldas', walls:'Muros Florales', trees:'Árboles' },
+    sub: { rose:'Rosas', peony:'Peonías', hydrangea:'Hortensias', orchid:'Orquídeas', tulip:'Tulipanes', lily_calla:'Lirios y Calas', cherry_blossom:'Flores de Cerezo', delphinium:'Delphinium', sunflower_daisy:'Girasoles y Margaritas', magnolia_camellia:'Magnolias', reed_gypsophila:'Pampas y Bayas', flower_head:'Cabezas Florales', eucalyptus:'Eucalipto', fern_foliage:'Helechos y Hojas', wisteria_garland:'Enredaderas y Coronas', wall_grass:'Muros y Césped', potted_tree:'Árboles y Macetas', other:'Otras Variedades' }
+  },
+  th: {
+    dir: 'ltr', brand: 'LEO FAUX — ใบเสนอราคาขายส่ง', search: '🔍 ค้นหารหัสสินค้า / ชื่อดอกไม้...',
+    all: 'ทุกหมวดหมู่', allSub: 'ทุกสายพันธุ์', addCtn: '➕ เพิ่ม 1 ลัง', ctnsUnit: 'ลัง',
+    reviewBtn: 'สรุปรายการสั่งซื้อ', modalTitle: 'สรุปรายการและคำนวณคิวตู้คอนเทนเนอร์',
+    moqWarn: 'ต่ำกว่าขั้นต่ำปกติ ({n} ลัง) — กรุณาติดต่อเช็คสต็อกพร้อมส่ง',
+    hangtagOpt: 'เพิ่มป้ายห้อยสีสั่งทำ (+{fee}/ชิ้น)',
+    hangtagInc: 'ราคาข้างต้นรวมค่าป้ายห้อยสีเรียบร้อยแล้ว',
+    truckingNote: 'ค่ารถส่งโกดังในอี้อู (สั่งไม่ถึง {th} ลัง): {fee} (ครบ {th} ลังขึ้นไป ส่งฟรี)',
+    taxNote: 'หมายเหตุ: ราคาทั้งหมดเป็นราคาส่งมอบหน้าโกดังในเมืองอี้อู ไม่รวมภาษีและค่าขนส่งนอกเมืองอี้อู',
+    showroom: 'โชว์รูมอี้อู: ห้อง 1088 ชั้น 1 อาคาร T6 ศูนย์การค้าดิจิทัลระดับโลก (เขต 6 ตลาดอี้อู) จีน',
+    submitBtn: '✅ ส่งรายการสั่งซื้อให้ Leo Faux', excelBtn: '📥 ดาวน์โหลดไฟล์ Excel',
+    lblPrice: 'ราคา', lblQtyCtn: 'ชิ้น/ลัง', lblInner: 'กล่องใน', lblSize: 'ขนาด', lblMeas: 'ขนาดลัง', lblCbm: 'คิว(CBM)', lblMoq: 'ขั้นต่ำ', lblGw: 'น.น.รวม',
+    primary: { single:'ดอกไม้ก้านเดี่ยว', bouquets:'ช่อดอกไม้', orchids:'กล้วยไม้ฟาแลนนอปซิส', greenery:'ใบไม้สีเขียว', vines:'เถาวัลย์และพวงมาลัย', walls:'ผนังดอกไม้', trees:'ต้นไม้ประดิษฐ์' },
+    sub: { rose:'กุหลาบ', peony:'โบตั๋น', hydrangea:'ไฮเดรนเยีย', orchid:'กล้วยไม้', tulip:'ทิวลิป', lily_calla:'ลิลลี่และคาลล่า', cherry_blossom:'ซากุระและดอกท้อ', delphinium:'เดลฟิเนียม', sunflower_daisy:'ทานตะวันและเดซี่', magnolia_camellia:'แมกโนเลีย', reed_gypsophila:'ดอกหญ้าและเบอร์รี่', flower_head:'หัวดอกไม้', eucalyptus:'ยูคาลิปตัส', fern_foliage:'เฟิร์นและใบไม้', wisteria_garland:'เถาดอกไม้และพวงหรีด', wall_grass:'แผงดอกไม้และหญ้า', potted_tree:'ไม้กระถางและต้นไม้', other:'สายพันธุ์อื่นๆ' }
+  },
+  zh: {
+    dir: 'ltr', brand: 'LEO FAUX 荔欧仿真花 — 专属批发报价单', search: '🔍 搜索货号 / 花材品名...',
+    all: '全部大类', allSub: '全部细分品种', addCtn: '➕ 加购 1 箱', ctnsUnit: '箱',
+    reviewBtn: '查看选品清单', modalTitle: '选品订单与货柜体积毛重汇总',
+    moqWarn: '未达 {n} 箱常规起订量，需联系确认是否有现货',
+    hangtagOpt: '定制彩色吊卡并逐一挂牌 (+{fee}/支)',
+    hangtagInc: '以上单价已含定制彩色吊卡及人工挂牌费。',
+    truckingNote: '小单送仓车费（整单不满 {th} 箱）：加收 {fee}（满 {th} 箱免市内车费）',
+    taxNote: '不含税声明：本报价表所列价格均为义乌交付价格（义乌指定仓库交货），不含税费和外地运费。',
+    showroom: '义乌展厅地址：浙江省金华市义乌市国际商贸城六区全球数贸中心T6写字楼一楼商业街1088号',
+    submitBtn: '✅ 一键提交订单给 Leo', excelBtn: '📥 导出带图订单 Excel',
+    lblPrice: '单价', lblQtyCtn: '装箱数', lblInner: '内盒', lblSize: '尺寸', lblMeas: '箱规', lblCbm: '体积', lblMoq: '起订量', lblGw: '毛重',
+    primary: { single:'单枝花', bouquets:'把束花', orchids:'蝴蝶兰花', greenery:'绿植绿叶', vines:'花藤花条', walls:'花墙植物墙', trees:'仿真树' },
+    sub: { rose:'玫瑰', peony:'牡丹·洋牡丹', hydrangea:'绣球', orchid:'蝴蝶兰·兰花', tulip:'郁金香', lily_calla:'百合·马蹄莲', cherry_blossom:'樱花·桃花', delphinium:'飞燕草·风信子', sunflower_daisy:'向日葵·菊花', magnolia_camellia:'玉兰·山茶', reed_gypsophila:'芦苇·浆果', flower_head:'花头配件', eucalyptus:'尤加利', fern_foliage:'蕨叶·阔叶', wisteria_garland:'紫藤·花环', wall_grass:'花排·植物墙', potted_tree:'盆栽·仿真树', other:'其他花材' }
+  }
+};
+
+const params = new URLSearchParams(window.location.search);
+const token = (params.get('s') || params.get('token') || '').trim();
+let accessCode = '';
+let currentLang = 'en';
+let quoteMeta = null;
+let allItems = [];
+let filteredItems = [];
+let selectedPrimary = 'all';
+let selectedSub = 'all';
+let visibleLimit = 60;
+const BATCH_SIZE = 60;
+let cart = {}; // sku -> integer cartons
+
+function round2(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+function sym() { return (quoteMeta && quoteMeta.currency === 'USD') ? '$' : '¥'; }
+function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+function pickName(it) {
+  return it['name_' + currentLang] || it.name_en || it.name_zh || it.sku;
+}
+
+function sortItemsClient(list) {
+  return [...list].sort((a, b) => {
+    const pa = PRIMARY_ORDER.indexOf(a.primary_cat);
+    const pb = PRIMARY_ORDER.indexOf(b.primary_cat);
+    if (pa !== pb) return (pa === -1 ? 99 : pa) - (pb === -1 ? 99 : pb);
+    const sa = SUB_ORDER.indexOf(a.sub_cat);
+    const sb = SUB_ORDER.indexOf(b.sub_cat);
+    if (sa !== sb) return (sa === -1 ? 99 : sa) - (sb === -1 ? 99 : sb);
+    return String(a.sku).localeCompare(String(b.sku), undefined, { numeric: true });
+  });
+}
+
+async function loadQuote() {
+  if (!token) {
+    showErrorState('Invalid quotation link. Please contact Leo Faux for your exclusive link.');
+    return;
+  }
+  try {
+    const savedCart = localStorage.getItem('leo_qcart_' + token);
+    if (savedCart) cart = JSON.parse(savedCart) || {};
+  } catch {}
+
+  try {
+    const qUrl = `/api/quote-view?s=${encodeURIComponent(token)}${accessCode ? '&code=' + encodeURIComponent(accessCode) : ''}`;
+    const res = await fetch(qUrl);
+    const data = await res.json();
+
+    if (res.status === 403 && data.requires_code) {
+      document.getElementById('state-container').style.display = 'none';
+      document.getElementById('code-container').style.display = 'block';
+      if (accessCode) {
+        const err = document.getElementById('code-err');
+        err.textContent = 'Incorrect passcode, please try again.';
+        err.style.display = 'block';
+      }
+      return;
+    }
+    if (!res.ok || !data.ok) {
+      showErrorState(data.error || 'This quotation link has expired or is unavailable.');
+      return;
+    }
+
+    quoteMeta = data.quoteMeta;
+    allItems = sortItemsClient(data.items || []);
+    currentLang = I18N[quoteMeta.lang] ? quoteMeta.lang : 'en';
+    document.getElementById('lang-select').value = currentLang;
+    if (quoteMeta.client_name) {
+      document.getElementById('ord-name').value = quoteMeta.client_name;
+    }
+
+    document.getElementById('state-container').style.display = 'none';
+    document.getElementById('code-container').style.display = 'none';
+    document.getElementById('catalog-main').style.display = 'block';
+    applyLangUI();
+  } catch (err) {
+    showErrorState('Network error loading quotation. Please refresh the page.');
+  }
+}
+
+function showErrorState(msg) {
+  document.getElementById('code-container').style.display = 'none';
+  document.getElementById('catalog-main').style.display = 'none';
+  const box = document.getElementById('state-container');
+  box.style.display = 'block';
+  box.innerHTML = `
+    <div style="font-size:40px;margin-bottom:10px;">⏳</div>
+    <div style="font-size:15.5px;font-weight:700;color:#1e293b;line-height:1.5;">${esc(msg)}</div>
+    <a class="wa-btn" href="https://wa.me/8618657926791" target="_blank">WhatsApp: +86 186 5792 6791</a>
+  `;
+}
+
+function submitCode() {
+  accessCode = document.getElementById('access-code-input').value.trim();
+  if (!accessCode) return;
+  loadQuote();
+}
+
+function switchLang(lang) {
+  currentLang = I18N[lang] ? lang : 'en';
+  applyLangUI();
+}
+
+function applyLangUI() {
+  const t = I18N[currentLang];
+  document.documentElement.lang = currentLang;
+  document.documentElement.dir = t.dir;
+  document.getElementById('ui-brand-title').textContent = t.brand;
+  document.getElementById('ui-client-sub').textContent =
+    (quoteMeta.client_name ? `Prepared for: ${quoteMeta.client_name}  •  ` : '') + `Currency: ${quoteMeta.currency}`;
+  document.getElementById('search-input').placeholder = t.search;
+  document.getElementById('ui-review-btn').textContent = t.reviewBtn;
+  document.getElementById('ui-modal-title').textContent = t.modalTitle;
+  document.getElementById('btn-submit-order').textContent = t.submitBtn;
+  document.getElementById('btn-export-excel').textContent = t.excelBtn;
+
+  const clauses = [];
+  if (quoteMeta.hangtag_mode === 'optional' && quoteMeta.optional_hangtag_fee_per_pc > 0) {
+    clauses.push(t.hangtagOpt.replace('{fee}', sym() + quoteMeta.optional_hangtag_fee_per_pc.toFixed(2)));
+  } else if (quoteMeta.hangtag_mode === 'included') {
+    clauses.push(t.hangtagInc);
+  }
+  if (quoteMeta.trucking_enabled && quoteMeta.trucking_fee > 0) {
+    clauses.push(t.truckingNote.replace(/\{th\}/g, quoteMeta.trucking_threshold_ctns).replace('{fee}', sym() + quoteMeta.trucking_fee.toFixed(2)));
+  }
+  if (quoteMeta.tax_disclaimer_enabled) {
+    clauses.push(t.taxNote);
+  }
+  clauses.push(t.showroom);
+  document.getElementById('disclaimer-box').innerHTML = clauses.map(c => `<div>• ${esc(c)}</div>`).join('');
+
+  renderCategoryPills();
+  applyFilters();
+  updateFloatBar();
+}
+
+function renderCategoryPills() {
+  const t = I18N[currentLang];
+  const counts = { all: allItems.length };
+  allItems.forEach(it => { counts[it.primary_cat] = (counts[it.primary_cat] || 0) + 1; });
+
+  const pRow = document.getElementById('primary-pills');
+  const pills = [`<button class="pill ${selectedPrimary === 'all' ? 'active' : ''}" onclick="setPrimary('all')">${esc(t.all)} (${counts.all})</button>`];
+  PRIMARY_ORDER.forEach(c => {
+    if (counts[c]) {
+      pills.push(`<button class="pill ${selectedPrimary === c ? 'active' : ''}" onclick="setPrimary('${c}')">${esc(t.primary[c] || c)} (${counts[c]})</button>`);
+    }
+  });
+  pRow.innerHTML = pills.join('');
+
+  // Sub-category pills based on selected primary category
+  const baseForSub = selectedPrimary === 'all' ? allItems : allItems.filter(x => x.primary_cat === selectedPrimary);
+  const subCounts = {};
+  baseForSub.forEach(it => { subCounts[it.sub_cat] = (subCounts[it.sub_cat] || 0) + 1; });
+  const subKeys = SUB_ORDER.filter(sc => subCounts[sc] > 0);
+  const sRow = document.getElementById('sub-pills');
+  if (subKeys.length > 1) {
+    sRow.style.display = 'flex';
+    const sp = [`<button class="pill sub ${selectedSub === 'all' ? 'active' : ''}" onclick="setSub('all')">${esc(t.allSub)}</button>`];
+    subKeys.forEach(sc => {
+      sp.push(`<button class="pill sub ${selectedSub === sc ? 'active' : ''}" onclick="setSub('${sc}')">${esc(t.sub[sc] || sc)} (${subCounts[sc]})</button>`);
+    });
+    sRow.innerHTML = sp.join('');
+  } else {
+    sRow.style.display = 'none';
+  }
+}
+
+function setPrimary(cat) {
+  selectedPrimary = cat;
+  selectedSub = 'all';
+  renderCategoryPills();
+  applyFilters();
+}
+
+function setSub(sc) {
+  selectedSub = sc;
+  renderCategoryPills();
+  applyFilters();
+}
+
+function applyFilters() {
+  const kwRaw = document.getElementById('search-input').value.toLowerCase().trim();
+  const kws = kwRaw ? kwRaw.split(/\s+/) : [];
+  filteredItems = allItems.filter(it => {
+    if (selectedPrimary !== 'all' && it.primary_cat !== selectedPrimary) return false;
+    if (selectedSub !== 'all' && it.sub_cat !== selectedSub) return false;
+    if (kws.length > 0) {
+      const hay = `${it.sku} ${it.name_zh} ${it.name_en} ${it.name_es} ${it.name_ar} ${it.name_th}`.toLowerCase();
+      if (!kws.every(k => hay.includes(k))) return false;
+    }
+    return true;
+  });
+  visibleLimit = BATCH_SIZE;
+  renderGrid();
+}
+
+function loadMore() {
+  visibleLimit += BATCH_SIZE;
+  renderGrid();
+}
+
+function renderGrid() {
+  const t = I18N[currentLang];
+  const slice = filteredItems.slice(0, visibleLimit);
+  document.getElementById('count-stat').textContent = `${slice.length} / ${filteredItems.length}`;
+
+  const grid = document.getElementById('product-grid');
+  grid.innerHTML = slice.map(it => {
+    const ctns = cart[it.sku] || 0;
+    const belowMoq = ctns > 0 && ctns < it.moq_ctns;
+    const subLabel = t.sub[it.sub_cat] || it.sub_cat;
+    const gwStr = it.gross_weight_kg ? `<span>${esc(t.lblGw)}: <b>${it.gross_weight_kg}kg</b></span>` : '';
+
+    return `
+      <div class="card ${ctns > 0 ? 'in-cart' : ''}" id="card-${esc(it.sku)}">
+        <div class="card-img-wrap" onclick="openLightbox('${esc(it.image_url)}', '${esc(it.sku)} — ${esc(pickName(it))}')">
+          <img class="card-img" src="${esc(it.image_url)}" loading="lazy" alt="${esc(it.sku)}">
+          <span class="cat-tag">${esc(subLabel)}</span>
+        </div>
+        <div class="card-body">
+          <div class="sku-price-row">
+            <span class="sku-badge">${esc(it.sku)}</span>
+            <span class="price-tag">${sym()}${Number(it.unit_price).toFixed(2)}<span class="price-unit">/pc</span></span>
+          </div>
+          <div class="p-title">${esc(pickName(it))}</div>
+          <div class="specs">
+            <span>${esc(t.lblQtyCtn)}: <b>${it.qty_per_ctn}</b></span>
+            <span>${esc(t.lblMoq)}: <b>${it.moq_pcs}pcs (${it.moq_ctns}CTN)</b></span>
+            <span>${esc(t.lblSize)}: <b>${esc(it.size_text || '-')}</b></span>
+            <span>${esc(t.lblCbm)}: <b>${it.cbm ?? '-'}</b></span>
+            <span style="grid-column:1/-1;">${esc(t.lblMeas)}: <b>${esc(it.carton_dim_display || '-')}</b></span>
+            ${gwStr}
+          </div>
+          <div class="stepper-row">
+            ${ctns === 0
+              ? `<button class="btn-add-first" onclick="setCartons('${esc(it.sku)}', 1)">${esc(t.addCtn)}</button>`
+              : `<div class="stepper">
+                   <button class="st-btn" onclick="setCartons('${esc(it.sku)}', ${ctns - 1})">−</button>
+                   <input class="st-input" type="number" min="0" step="1" value="${ctns}" onchange="setCartons('${esc(it.sku)}', parseInt(this.value,10)||0)">
+                   <span class="st-unit">${esc(t.ctnsUnit)}</span>
+                   <button class="st-btn" onclick="setCartons('${esc(it.sku)}', ${ctns + 1})">+</button>
+                 </div>`
+            }
+          </div>
+          ${belowMoq ? `<div class="moq-warn">⚠️ ${esc(t.moqWarn.replace('{n}', it.moq_ctns))}</div>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const moreBox = document.getElementById('load-more-box');
+  if (visibleLimit < filteredItems.length) {
+    moreBox.style.display = 'block';
+    document.getElementById('btn-load-more').textContent = `Load More (${filteredItems.length - visibleLimit})`;
+  } else {
+    moreBox.style.display = 'none';
+  }
+}
+
+function setCartons(sku, val) {
+  const n = Math.max(0, Math.floor(Number(val) || 0));
+  if (n <= 0) delete cart[sku];
+  else cart[sku] = n;
+  try { localStorage.setItem('leo_qcart_' + token, JSON.stringify(cart)); } catch {}
+  renderGrid();
+  updateFloatBar();
+  if (document.getElementById('cart-modal').style.display === 'flex') {
+    renderCartSummary();
+  }
+}
+
+function calcTotals() {
+  const map = new Map(allItems.map(x => [x.sku, x]));
+  let totalCartons = 0, totalPcs = 0, totalCbm = 0, totalGw = 0, goodsAmt = 0;
+  const lines = [];
+
+  for (const [sku, ctns] of Object.entries(cart)) {
+    const it = map.get(sku);
+    if (!it || ctns < 1) continue;
+    const pcs = ctns * it.qty_per_ctn;
+    const lineAmt = round2(it.unit_price * pcs);
+    const lineCbm = it.cbm ? Number(it.cbm) * ctns : 0;
+    const lineGw = it.gross_weight_kg ? Number(it.gross_weight_kg) * ctns : 0;
+
+    totalCartons += ctns;
+    totalPcs += pcs;
+    totalCbm += lineCbm;
+    totalGw += lineGw;
+    goodsAmt = round2(goodsAmt + lineAmt);
+    lines.push({ it, ctns, pcs, lineAmt, lineCbm, belowMoq: ctns < it.moq_ctns });
+  }
+
+  const hangtagChecked = document.getElementById('chk-hangtag')?.checked;
+  const hangtagAmt = (quoteMeta?.hangtag_mode === 'optional' && hangtagChecked)
+    ? round2(quoteMeta.optional_hangtag_fee_per_pc * totalPcs)
+    : 0;
+
+  const truckingAmt = (quoteMeta?.trucking_enabled && totalCartons > 0 && totalCartons < quoteMeta.trucking_threshold_ctns)
+    ? quoteMeta.trucking_fee
+    : 0;
+
+  return {
+    lines,
+    totalCartons,
+    totalPcs,
+    totalCbm: round2(totalCbm),
+    pct20gp: round2(totalCbm / 28 * 100),
+    pct40hq: round2(totalCbm / 68 * 100),
+    totalGw: Math.round(totalGw * 10) / 10,
+    goodsAmt,
+    hangtagAmt,
+    truckingAmt,
+    grandTotal: round2(goodsAmt + hangtagAmt + truckingAmt),
+  };
+}
+
+function updateFloatBar() {
+  const bar = document.getElementById('float-bar');
+  const s = calcTotals();
+  if (s.lines.length === 0) {
+    bar.style.display = 'none';
+    return;
+  }
+  bar.style.display = 'flex';
+  document.getElementById('fb-stats').innerHTML = `
+    <span>Styles: <b>${s.lines.length}</b></span>
+    <span>Cartons: <b>${s.totalCartons}</b></span>
+    <span>CBM: <b>${s.totalCbm} m³</b> (${s.pct20gp}% 20GP / ${s.pct40hq}% 40HQ)</span>
+    <span>Est. Total: <b>${sym()}${s.grandTotal.toFixed(2)}</b></span>
+  `;
+}
+
+function openCartModal() {
+  const t = I18N[currentLang];
+  const htWrap = document.getElementById('hangtag-opt-wrap');
+  if (quoteMeta.hangtag_mode === 'optional' && quoteMeta.optional_hangtag_fee_per_pc > 0) {
+    htWrap.style.display = 'block';
+    document.getElementById('ui-hangtag-label').textContent =
+      t.hangtagOpt.replace('{fee}', sym() + quoteMeta.optional_hangtag_fee_per_pc.toFixed(2));
+  } else {
+    htWrap.style.display = 'none';
+  }
+  renderCartSummary();
+  document.getElementById('cart-modal').style.display = 'flex';
+}
+
+function closeCartModal() {
+  document.getElementById('cart-modal').style.display = 'none';
+}
+
+function renderCartSummary() {
+  const t = I18N[currentLang];
+  const s = calcTotals();
+  if (s.lines.length === 0) {
+    closeCartModal();
+    return;
+  }
+
+  document.getElementById('cart-lines-list').innerHTML = s.lines.map(({ it, ctns, pcs, lineAmt, belowMoq }) => `
+    <div class="cart-item">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <img src="${esc(it.image_url)}" alt="">
+        <div>
+          <div style="font-weight:700;">${esc(it.sku)} — ${esc(pickName(it))}</div>
+          <div style="font-size:12px;color:#64748b;">${sym()}${it.unit_price.toFixed(2)} × ${it.qty_per_ctn}/CTN × ${ctns} CTNs = <b>${sym()}${lineAmt.toFixed(2)}</b> (${pcs} pcs)</div>
+          ${belowMoq ? `<div style="font-size:11px;color:#b45309;font-weight:600;">⚠️ ${esc(t.moqWarn.replace('{n}', it.moq_ctns))}</div>` : ''}
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button class="st-btn" style="width:24px;height:24px;font-size:14px;" onclick="setCartons('${esc(it.sku)}', ${ctns - 1})">−</button>
+        <b style="min-width:22px;text-align:center;">${ctns}</b>
+        <button class="st-btn" style="width:24px;height:24px;font-size:14px;" onclick="setCartons('${esc(it.sku)}', ${ctns + 1})">+</button>
+      </div>
+    </div>
+  `).join('');
+
+  const truckHtml = quoteMeta.trucking_enabled && quoteMeta.trucking_fee > 0
+    ? (s.truckingAmt > 0
+        ? `<div style="color:#b45309;">🚚 Small Order Local Delivery (<${quoteMeta.trucking_threshold_ctns} CTNs): <b>+${sym()}${s.truckingAmt.toFixed(2)}</b></div>`
+        : `<div style="color:#059669;">🚚 Local Yiwu Warehouse Delivery: <b>FREE (${quoteMeta.trucking_threshold_ctns}+ CTNs)</b></div>`)
+    : '';
+
+  document.getElementById('cart-totals-breakdown').innerHTML = `
+    <div>📦 Total Cartons: <b>${s.totalCartons} CTNs</b> (${s.totalPcs} pcs) | Volume: <b>${s.totalCbm} CBM</b> (${s.pct20gp}% of 20GP / ${s.pct40hq}% of 40HQ)${s.totalGw > 0 ? ` | Est. G.W.: <b>${s.totalGw} kg</b>` : ''}</div>
+    <div>💰 Goods Subtotal: <b>${sym()}${s.goodsAmt.toFixed(2)}</b></div>
+    ${s.hangtagAmt > 0 ? `<div>🏷️ Custom Hangtags: <b>+${sym()}${s.hangtagAmt.toFixed(2)}</b></div>` : ''}
+    ${truckHtml}
+    <div style="font-size:16px;color:var(--wine);margin-top:4px;border-top:1px solid #cbd5e1;padding-top:6px;">Grand Total (${quoteMeta.currency}): <b>${sym()}${s.grandTotal.toFixed(2)}</b></div>
+  `;
+}
+
+async function submitOrderCloud() {
+  const clientName = document.getElementById('ord-name').value.trim();
+  const contact = document.getElementById('ord-contact').value.trim();
+  const note = document.getElementById('ord-note').value.trim();
+  const fb = document.getElementById('ord-feedback');
+  fb.style.display = 'none';
+
+  if (!clientName || !contact) {
+    fb.style.display = 'block';
+    fb.style.color = '#dc2626';
+    fb.textContent = 'Please fill in your Name/Company and Contact (WhatsApp or Email).';
+    return;
+  }
+
+  const s = calcTotals();
+  const btn = document.getElementById('btn-submit-order');
+  btn.disabled = true;
+
+  try {
+    const res = await fetch('/api/quote-submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        token,
+        code: accessCode,
+        lang: currentLang,
+        client_name: clientName,
+        contact,
+        note,
+        optional_hangtag_selected: Boolean(document.getElementById('chk-hangtag')?.checked),
+        lines: s.lines.map(x => ({ sku: x.it.sku, cartons: x.ctns })),
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || 'Submission failed');
+    }
+
+    fb.style.display = 'block';
+    fb.style.color = '#059669';
+    fb.innerHTML = `✅ Order <b>${esc(data.order.order_id)}</b> submitted to Leo Faux! You can also message us directly on <a href="https://wa.me/8618657926791?text=${encodeURIComponent('Hi Leo, I just submitted order ' + data.order.order_id + ' (' + s.totalCartons + ' CTNs).')}" target="_blank" style="color:#059669;font-weight:700;">WhatsApp</a>.`;
+  } catch (err) {
+    fb.style.display = 'block';
+    fb.style.color = '#dc2626';
+    fb.textContent = err.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function exportOrderExcel() {
+  if (typeof ExcelJS === 'undefined') {
+    alert('Excel engine is still loading, please try again in 2 seconds.');
+    return;
+  }
+  const s = calcTotals();
+  if (s.lines.length === 0) return;
+
+  const t = I18N[currentLang];
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet('Order List');
+  if (t.dir === 'rtl') ws.views = [{ rightToLeft: true }];
+
+  ws.columns = [
+    { header: 'Item No.', key: 'sku', width: 15 },
+    { header: 'Product Name', key: 'name', width: 30 },
+    { header: `Unit Price (${quoteMeta.currency})`, key: 'price', width: 15 },
+    { header: 'QTY/CTN', key: 'qty', width: 12 },
+    { header: 'Order CTNs', key: 'ctns', width: 13 },
+    { header: 'Total PCS', key: 'pcs', width: 13 },
+    { header: 'Total CBM', key: 'cbm', width: 13 },
+    { header: 'Subtotal', key: 'amt', width: 16 },
+  ];
+
+  const r1 = ws.addRow([`LEO FAUX ORDER LIST — Client: ${document.getElementById('ord-name').value || quoteMeta.client_name || ''}`]);
+  r1.font = { bold: true, size: 13, color: { argb: 'FF7F1D2D' } };
+  ws.mergeCells(1, 1, 1, 8);
+
+  const r2 = ws.addRow([t.showroom]);
+  r2.font = { size: 10 };
+  ws.mergeCells(2, 1, 2, 8);
+
+  const hdrRow = ws.addRow(['Item No.', 'Product Name', `Unit Price (${quoteMeta.currency})`, 'QTY/CTN', 'Order CTNs', 'Total PCS', 'Total CBM', `Subtotal (${quoteMeta.currency})`]);
+  hdrRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+  hdrRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF7F1D2D' } };
+
+  for (const ln of s.lines) {
+    ws.addRow([ln.it.sku, pickName(ln.it), ln.it.unit_price, ln.it.qty_per_ctn, ln.ctns, ln.pcs, round2(ln.lineCbm), ln.lineAmt]);
+  }
+  if (s.hangtagAmt > 0) ws.addRow(['', 'Custom Color Hangtag Service', '', '', '', '', '', s.hangtagAmt]);
+  if (s.truckingAmt > 0) ws.addRow(['', 'Small Order Local Yiwu Delivery Fee', '', '', '', '', '', s.truckingAmt]);
+  const totRow = ws.addRow(['TOTAL', '', '', '', s.totalCartons, s.totalPcs, s.totalCbm, s.grandTotal]);
+  totRow.font = { bold: true };
+  ws.addRow([t.taxNote]);
+
+  const buf = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `LeoFaux_Order_${new Date().toISOString().slice(0,10)}.xlsx`;
+  a.click();
+}
+
+function openLightbox(url, cap) {
+  if (!url) return;
+  document.getElementById('lb-img').src = url;
+  document.getElementById('lb-cap').textContent = cap || '';
+  document.getElementById('lightbox').style.display = 'flex';
+}
+function closeLightbox() {
+  document.getElementById('lightbox').style.display = 'none';
+}
+
+loadQuote();
+</script>
+</body>
+</html>
