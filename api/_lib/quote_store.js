@@ -91,6 +91,21 @@ const prodAdapter = {
       return { sent: false };
     }
   },
+
+  async recordInquiryRow(payload) {
+    try {
+      const { supabaseRest } = require('./supabase');
+      return await supabaseRest('inquiries', {
+        method: 'POST',
+        body: payload,
+        prefer: 'return=minimal',
+        useServiceRole: true,
+      });
+    } catch (err) {
+      console.warn('Inquiry table sync warning:', err.message);
+      return { ok: false };
+    }
+  },
 };
 
 let activeAdapter = prodAdapter;
@@ -171,12 +186,14 @@ function buildSanitizedQuotePayload(linkDoc, masterItems) {
 
   const sanitizedItems = [];
   for (const [rawSku, lockedBase] of Object.entries(lockedMap)) {
+    const baseNum = Number(lockedBase);
+    if (!(baseNum > 0)) continue;
     const sku = String(rawSku || '').toUpperCase();
     const src = bySku.get(sku);
-    if (!src || src.status !== 'active') continue;
+    if (!src || src.status !== 'active' || !(Number(src.base_price_rmb) > 0)) continue;
 
     const unitPrice = computeFinalUnitPrice({
-      basePriceRmb: Number(lockedBase),
+      basePriceRmb: baseNum,
       priceFactor: Number(linkDoc.price_factor || 1.0),
       fixedAddRmb: Number(linkDoc.fixed_add_rmb || 0.0),
       hangtagMode,
@@ -184,6 +201,7 @@ function buildSanitizedQuotePayload(linkDoc, masterItems) {
       currency,
       exchangeRate,
     });
+    if (!(unitPrice > 0)) continue;
 
     sanitizedItems.push({
       sku: src.sku,

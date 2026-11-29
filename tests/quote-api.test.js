@@ -274,3 +274,93 @@ test('Public repository secret scan: zero hardcoded credentials in leo-flora', (
     }
   }
 });
+
+test('Review fixes C1, C4, I1, I5, I6: admin email whitelist, zero-price guard, inquiries sync, and safe DOM handlers', async () => {
+  const mem = setupInMemoryStore();
+  let inquiriesRecorded = 0;
+
+  // Inject an active item with 0 price into master catalog (C4)
+  const master = JSON.parse(mem.get('catalog/master.json'));
+  master.items.push({
+    sku: 'HZERO',
+    status: 'active',
+    name_zh: '零元异常款',
+    name_en: "Baby's Breath Zero",
+    primary_cat: 'single',
+    sub_cat: 'other',
+    base_price_rmb: 0,
+    qty_per_ctn: 100,
+    moq_pcs: 300,
+    moq_ctns: 3,
+  });
+  mem.set('catalog/master.json', JSON.stringify(master));
+
+  _setStorageAdapterForTest({
+    async getJson(key, def = null) { return mem.has(key) ? JSON.parse(mem.get(key)) : def; },
+    async putJson(key, obj) { mem.set(key, JSON.stringify(obj)); },
+    async deleteKey(key) { mem.delete(key); },
+    async notifyOrderEmail() { return { sent: true }; },
+    async recordInquiryRow() { inquiriesRecorded += 1; return { ok: true }; },
+    mem,
+  });
+
+  // C1: Non-admin authenticated user email MUST be rejected with 403!
+  const origFetch = global.fetch;
+  global.fetch = async (url) => {
+    if (String(url).includes('/auth/v1/user')) {
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ id: 'u2', email: 'intruder@example.com' }),
+        text: async () => JSON.stringify({ id: 'u2', email: 'intruder@example.com' }),
+      };
+    }
+    throw new Error('Unexpected fetch: ' + url);
+  };
+  try {
+    const resIntruder = createMockRes();
+    await quoteManageHandler({
+      method: 'GET',
+      headers: { authorization: 'Bearer fake_user_jwt' },
+      query: {},
+    }, resIntruder);
+    assert.equal(resIntruder.statusCode, 403);
+  } finally {
+    global.fetch = origFetch;
+  }
+
+  // C4: Zero-price item excluded from created link & quote-view!
+  process.env.AI_API_KEY = 'unit_test_admin_key';
+  const resCreate = createMockRes();
+  await quoteManageHandler({
+    method: 'POST',
+    headers: { 'x-api-key': 'unit_test_admin_key' },
+    body: { client_name: 'Safe Test', currency: 'USD', exchange_rate: 7.15 },
+  }, resCreate);
+  const tok = resCreate.body.link.token;
+
+  const resView = createMockRes();
+  await quoteViewHandler({ method: 'GET', query: { s: tok }, headers: {} }, resView);
+  assert.equal(resView.body.items.some((x) => x.sku === 'HZERO'), false);
+
+  // I6: Submitting an order also calls recordInquiryRow for CRM integration!
+  const resOrd = createMockRes();
+  await quoteSubmitHandler({
+    method: 'POST',
+    headers: {},
+    body: {
+      token: tok,
+      client_name: 'Safe Test',
+      contact: 'safe@example.com',
+      lines: [{ sku: 'H001', cartons: 3 }],
+    },
+  }, resOrd);
+  assert.equal(resOrd.statusCode, 200);
+  assert.equal(inquiriesRecorded, 1);
+
+  // I1 & I5 static HTML verification on quote.html
+  const quoteHtml = fs.readFileSync(path.resolve(__dirname, '../quote.html'), 'utf8');
+  assert.equal(quoteHtml.includes("openLightbox('${"), false, 'Must not interpolate raw strings in onclick openLightbox');
+  assert.equal(quoteHtml.includes("{ header: 'Item No.', key: 'sku'"), false, 'Must not set header on ws.columns before row 1 title merge');
+});
+

@@ -47,20 +47,12 @@ module.exports = async (req, res) => {
     const master = await loadMasterCatalog();
     const payload = buildSanitizedQuotePayload(linkDoc, master.items || []);
 
-    // Update view statistics asynchronously / best-effort
+    // Update per-token view statistics without rewriting global links/_index.json (prevents concurrent write race)
     try {
       const nowIso = new Date().toISOString();
       linkDoc.view_count = Number(linkDoc.view_count || 0) + 1;
       linkDoc.last_viewed_at = nowIso;
       await store.putJson(`links/${rawToken}.json`, linkDoc);
-
-      const idx = (await store.getJson('links/_index.json', [])) || [];
-      const idxPos = idx.findIndex((x) => x && x.token === rawToken);
-      if (idxPos !== -1) {
-        idx[idxPos].view_count = linkDoc.view_count;
-        idx[idxPos].last_viewed_at = nowIso;
-        await store.putJson('links/_index.json', idx);
-      }
     } catch (statErr) {
       console.warn('Quote view counter update skipped:', statErr.message);
     }

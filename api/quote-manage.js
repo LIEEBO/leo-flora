@@ -16,6 +16,12 @@ module.exports = async (req, res) => {
   if (!auth.authorized) {
     return res.status(401).json({ ok: false, error: 'Unauthorized. Admin login or x-api-key required.' });
   }
+  if (auth.actor === 'admin') {
+    const allowedAdmin = (process.env.ADMIN_EMAIL || 'yiwuleofaux@gmail.com').trim().toLowerCase();
+    if (String(auth.email || '').trim().toLowerCase() !== allowedAdmin) {
+      return res.status(403).json({ ok: false, error: 'Forbidden: unauthorized user account.' });
+    }
+  }
 
   const store = getStore();
 
@@ -52,6 +58,20 @@ module.exports = async (req, res) => {
 
       const links = (await store.getJson('links/_index.json', [])) || [];
       const orders = (await store.getJson('orders/_index.json', [])) || [];
+      // Enrich top 40 links with live view_count & last_viewed_at from per-token JSON
+      const topSlice = links.slice(0, 40);
+      await Promise.all(
+        topSlice.map(async (l) => {
+          if (!l || !isValidToken(l.token)) return;
+          const liveDoc = await store.getJson(`links/${l.token}.json`, null);
+          if (liveDoc) {
+            l.view_count = liveDoc.view_count || 0;
+            l.last_viewed_at = liveDoc.last_viewed_at || null;
+            l.is_revoked = Boolean(liveDoc.is_revoked);
+            l.expires_at = liveDoc.expires_at;
+          }
+        })
+      );
       const decoratedLinks = links.map((l) => ({
         ...l,
         url: `${SITE_BASE_URL}/quote.html?s=${l.token}`,
@@ -62,7 +82,7 @@ module.exports = async (req, res) => {
     if (req.method === 'POST') {
       const body = parseBody(req);
       const master = await loadMasterCatalog(true);
-      let candidates = (master.items || []).filter((x) => x.status === 'active');
+      let candidates = (master.items || []).filter((x) => x.status === 'active' && Number(x.base_price_rmb) > 0);
 
       if (Array.isArray(body.primary_cats) && body.primary_cats.length > 0) {
         const pset = new Set(body.primary_cats);

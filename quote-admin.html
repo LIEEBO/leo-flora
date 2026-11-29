@@ -293,7 +293,7 @@ async function createQuoteLink() {
     box.innerHTML = `
       <div><b>🎉 已生成并复制到剪贴板（共包含 ${link.sku_count} 款产品）：</b></div>
       <div style="margin:6px 0;font-weight:700;"><a href="${esc(link.url)}" target="_blank">${esc(link.url)}</a></div>
-      <button class="act-btn" onclick="navigator.clipboard.writeText('${esc(shareText)}');this.textContent='✅ 已复制'">📋 再次复制链接</button>
+      <button class="act-btn" data-share="${esc(shareText)}" onclick="navigator.clipboard.writeText(this.dataset.share);this.textContent='✅ 已复制'">📋 再次复制链接</button>
     `;
     loadDashboard();
   } catch (err) {
@@ -324,12 +324,12 @@ async function loadDashboard() {
             👀 打开次数：<b>${l.view_count || 0}</b> 次 ${l.last_viewed_at ? `| 最后浏览：${new Date(l.last_viewed_at).toLocaleString()}` : ''}
           </div>
           <div>
-            <button class="act-btn" onclick="navigator.clipboard.writeText('${esc(l.url)}');this.textContent='✅ 已复制'">复制链接</button>
-            <button class="act-btn" onclick="patchLink('${esc(l.token)}','refresh_prices')">🔄 同步最新总库价</button>
-            <button class="act-btn" onclick="patchLink('${esc(l.token)}','extend')">➕ 延期15天</button>
+            <button class="act-btn" data-url="${esc(l.url)}" onclick="navigator.clipboard.writeText(this.dataset.url);this.textContent='✅ 已复制'">复制链接</button>
+            <button class="act-btn" data-tok="${esc(l.token)}" onclick="patchLink(this.dataset.tok,'refresh_prices')">🔄 同步最新总库价</button>
+            <button class="act-btn" data-tok="${esc(l.token)}" onclick="patchLink(this.dataset.tok,'extend')">➕ 延期15天</button>
             ${l.is_revoked
-              ? `<button class="act-btn" onclick="patchLink('${esc(l.token)}','restore')">恢复生效</button>`
-              : `<button class="act-btn danger" onclick="patchLink('${esc(l.token)}','revoke')">🚫 立即作废</button>`
+              ? `<button class="act-btn" data-tok="${esc(l.token)}" onclick="patchLink(this.dataset.tok,'restore')">恢复生效</button>`
+              : `<button class="act-btn danger" data-tok="${esc(l.token)}" onclick="patchLink(this.dataset.tok,'revoke')">🚫 立即作废</button>`
             }
           </div>
         </div>

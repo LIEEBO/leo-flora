@@ -159,6 +159,23 @@ module.exports = async (req, res) => {
     });
     await store.putJson('orders/_index.json', ordIdx.slice(0, 500));
 
+    if (typeof store.recordInquiryRow === 'function') {
+      await store.recordInquiryRow({
+        customer_name: clientName,
+        contact,
+        items: verifiedLines.map((l) => ({
+          sku: l.sku,
+          name_zh: l.name_zh,
+          name_en: l.name_en,
+          qty: l.pcs,
+          cartons: l.cartons,
+          unit_price: l.unit_price,
+          currency: quoteMeta.currency,
+        })),
+        total_qty: totalPcs,
+      });
+    }
+
     const sym = quoteMeta.currency === 'USD' ? '$' : '¥';
     const mailLines = verifiedLines.map(
       (l) => `- ${l.sku} (${l.name_zh || l.name_en}): ${l.cartons} CTNs (${l.pcs} pcs) @ ${sym}${l.unit_price} = ${sym}${l.line_amount}${l.below_moq ? ' [低于常规起订量需确认现货]' : ''}`

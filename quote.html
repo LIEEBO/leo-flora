@@ -614,7 +614,7 @@ function renderGrid() {
 
     return `
       <div class="card ${ctns > 0 ? 'in-cart' : ''}" id="card-${esc(it.sku)}">
-        <div class="card-img-wrap" onclick="openLightbox('${esc(it.image_url)}', '${esc(it.sku)} — ${esc(pickName(it))}')">
+        <div class="card-img-wrap" data-sku="${esc(it.sku)}" onclick="openLightboxBySku(this.dataset.sku)">
           <img class="card-img" src="${esc(it.image_url)}" loading="lazy" alt="${esc(it.sku)}">
           <span class="cat-tag">${esc(subLabel)}</span>
         </div>
@@ -634,12 +634,12 @@ function renderGrid() {
           </div>
           <div class="stepper-row">
             ${ctns === 0
-              ? `<button class="btn-add-first" onclick="setCartons('${esc(it.sku)}', 1)">${esc(t.addCtn)}</button>`
+              ? `<button class="btn-add-first" data-sku="${esc(it.sku)}" onclick="setCartons(this.dataset.sku, 1)">${esc(t.addCtn)}</button>`
               : `<div class="stepper">
-                   <button class="st-btn" onclick="setCartons('${esc(it.sku)}', ${ctns - 1})">−</button>
-                   <input class="st-input" type="number" min="0" step="1" value="${ctns}" onchange="setCartons('${esc(it.sku)}', parseInt(this.value,10)||0)">
+                   <button class="st-btn" data-sku="${esc(it.sku)}" onclick="setCartons(this.dataset.sku, ${ctns - 1})">−</button>
+                   <input class="st-input" type="number" min="0" step="1" value="${ctns}" data-sku="${esc(it.sku)}" onchange="setCartons(this.dataset.sku, parseInt(this.value,10)||0)">
                    <span class="st-unit">${esc(t.ctnsUnit)}</span>
-                   <button class="st-btn" onclick="setCartons('${esc(it.sku)}', ${ctns + 1})">+</button>
+                   <button class="st-btn" data-sku="${esc(it.sku)}" onclick="setCartons(this.dataset.sku, ${ctns + 1})">+</button>
                  </div>`
             }
           </div>
@@ -768,9 +768,9 @@ function renderCartSummary() {
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;">
-        <button class="st-btn" style="width:24px;height:24px;font-size:14px;" onclick="setCartons('${esc(it.sku)}', ${ctns - 1})">−</button>
+        <button class="st-btn" style="width:24px;height:24px;font-size:14px;" data-sku="${esc(it.sku)}" onclick="setCartons(this.dataset.sku, ${ctns - 1})">−</button>
         <b style="min-width:22px;text-align:center;">${ctns}</b>
-        <button class="st-btn" style="width:24px;height:24px;font-size:14px;" onclick="setCartons('${esc(it.sku)}', ${ctns + 1})">+</button>
+        <button class="st-btn" style="width:24px;height:24px;font-size:14px;" data-sku="${esc(it.sku)}" onclick="setCartons(this.dataset.sku, ${ctns + 1})">+</button>
       </div>
     </div>
   `).join('');
@@ -840,6 +840,23 @@ async function submitOrderCloud() {
   }
 }
 
+async function loadImgBase64(url) {
+  if (!url) return null;
+  try {
+    const res = await fetch(url, { mode: 'cors' });
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    return await new Promise((resolve) => {
+      const r = new FileReader();
+      r.onloadend = () => resolve(r.result);
+      r.onerror = () => resolve(null);
+      r.readAsDataURL(blob);
+    });
+  } catch {
+    return null;
+  }
+}
+
 async function exportOrderExcel() {
   if (typeof ExcelJS === 'undefined') {
     alert('Excel engine is still loading, please try again in 2 seconds.');
@@ -848,55 +865,86 @@ async function exportOrderExcel() {
   const s = calcTotals();
   if (s.lines.length === 0) return;
 
-  const t = I18N[currentLang];
-  const wb = new ExcelJS.Workbook();
-  const ws = wb.addWorksheet('Order List');
-  if (t.dir === 'rtl') ws.views = [{ rightToLeft: true }];
+  const btn = document.getElementById('btn-export-excel');
+  const origTxt = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '⏳ Generating Excel...';
 
-  ws.columns = [
-    { header: 'Item No.', key: 'sku', width: 15 },
-    { header: 'Product Name', key: 'name', width: 30 },
-    { header: `Unit Price (${quoteMeta.currency})`, key: 'price', width: 15 },
-    { header: 'QTY/CTN', key: 'qty', width: 12 },
-    { header: 'Order CTNs', key: 'ctns', width: 13 },
-    { header: 'Total PCS', key: 'pcs', width: 13 },
-    { header: 'Total CBM', key: 'cbm', width: 13 },
-    { header: 'Subtotal', key: 'amt', width: 16 },
-  ];
+  try {
+    const t = I18N[currentLang];
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('Order List');
+    if (t.dir === 'rtl') ws.views = [{ rightToLeft: true }];
 
-  const r1 = ws.addRow([`LEO FAUX ORDER LIST — Client: ${document.getElementById('ord-name').value || quoteMeta.client_name || ''}`]);
-  r1.font = { bold: true, size: 13, color: { argb: 'FF7F1D2D' } };
-  ws.mergeCells(1, 1, 1, 8);
+    // Set column widths ONLY (do NOT pass header: here, so Row 1 stays clean for our title banner!)
+    ws.columns = [
+      { key: 'image', width: 16 },
+      { key: 'sku', width: 15 },
+      { key: 'name', width: 30 },
+      { key: 'price', width: 15 },
+      { key: 'qty', width: 12 },
+      { key: 'ctns', width: 13 },
+      { key: 'pcs', width: 13 },
+      { key: 'cbm', width: 13 },
+      { key: 'amt', width: 16 },
+    ];
 
-  const r2 = ws.addRow([t.showroom]);
-  r2.font = { size: 10 };
-  ws.mergeCells(2, 1, 2, 8);
+    const r1 = ws.addRow([`LEO FAUX ORDER LIST — Client: ${document.getElementById('ord-name').value || quoteMeta.client_name || ''}`]);
+    r1.font = { bold: true, size: 13, color: { argb: 'FF7F1D2D' } };
+    r1.height = 24;
+    ws.mergeCells(1, 1, 1, 9);
 
-  const hdrRow = ws.addRow(['Item No.', 'Product Name', `Unit Price (${quoteMeta.currency})`, 'QTY/CTN', 'Order CTNs', 'Total PCS', 'Total CBM', `Subtotal (${quoteMeta.currency})`]);
-  hdrRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-  hdrRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF7F1D2D' } };
+    const r2 = ws.addRow([t.showroom]);
+    r2.font = { size: 10 };
+    r2.height = 20;
+    ws.mergeCells(2, 1, 2, 9);
 
-  for (const ln of s.lines) {
-    ws.addRow([ln.it.sku, pickName(ln.it), ln.it.unit_price, ln.it.qty_per_ctn, ln.ctns, ln.pcs, round2(ln.lineCbm), ln.lineAmt]);
+    const hdrRow = ws.addRow(['Image', 'Item No.', 'Product Name', `Unit Price (${quoteMeta.currency})`, 'QTY/CTN', 'Order CTNs', 'Total PCS', 'Total CBM', `Subtotal (${quoteMeta.currency})`]);
+    hdrRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+    hdrRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF7F1D2D' } };
+    hdrRow.alignment = { horizontal: 'center', vertical: 'middle' };
+    hdrRow.height = 24;
+
+    let rowIdx = 4;
+    for (const ln of s.lines) {
+      const row = ws.addRow(['', ln.it.sku, pickName(ln.it), ln.it.unit_price, ln.it.qty_per_ctn, ln.ctns, ln.pcs, round2(ln.lineCbm), ln.lineAmt]);
+      row.height = 72;
+      row.alignment = { vertical: 'middle', horizontal: 'center' };
+      const b64 = await loadImgBase64(ln.it.image_url);
+      if (b64 && b64.includes(',')) {
+        const ext = b64.startsWith('data:image/png') ? 'png' : 'jpeg';
+        const imgId = wb.addImage({ base64: b64.split(',')[1], extension: ext });
+        ws.addImage(imgId, { tl: { col: 0.12, row: rowIdx - 1 + 0.08 }, ext: { width: 84, height: 80 }, editAs: 'oneCell' });
+      } else if (ln.it.image_url) {
+        row.getCell(1).value = { text: 'Photo', hyperlink: ln.it.image_url };
+      }
+      rowIdx++;
+    }
+    if (s.hangtagAmt > 0) { ws.addRow(['', '', 'Custom Color Hangtag Service', '', '', '', '', '', s.hangtagAmt]); rowIdx++; }
+    if (s.truckingAmt > 0) { ws.addRow(['', '', 'Small Order Local Yiwu Delivery Fee', '', '', '', '', '', s.truckingAmt]); rowIdx++; }
+    const totRow = ws.addRow(['TOTAL', '', '', '', '', s.totalCartons, s.totalPcs, s.totalCbm, s.grandTotal]);
+    totRow.font = { bold: true };
+    rowIdx++;
+    const discRow = ws.addRow([t.taxNote]);
+    ws.mergeCells(rowIdx, 1, rowIdx, 9);
+
+    const buf = await wb.xlsx.writeBuffer();
+    const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `LeoFaux_Order_${new Date().toISOString().slice(0,10)}.xlsx`;
+    a.click();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = origTxt;
   }
-  if (s.hangtagAmt > 0) ws.addRow(['', 'Custom Color Hangtag Service', '', '', '', '', '', s.hangtagAmt]);
-  if (s.truckingAmt > 0) ws.addRow(['', 'Small Order Local Yiwu Delivery Fee', '', '', '', '', '', s.truckingAmt]);
-  const totRow = ws.addRow(['TOTAL', '', '', '', s.totalCartons, s.totalPcs, s.totalCbm, s.grandTotal]);
-  totRow.font = { bold: true };
-  ws.addRow([t.taxNote]);
-
-  const buf = await wb.xlsx.writeBuffer();
-  const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `LeoFaux_Order_${new Date().toISOString().slice(0,10)}.xlsx`;
-  a.click();
 }
 
-function openLightbox(url, cap) {
-  if (!url) return;
-  document.getElementById('lb-img').src = url;
-  document.getElementById('lb-cap').textContent = cap || '';
+function openLightboxBySku(sku) {
+  const it = allItems.find(x => x.sku === sku);
+  if (!it || !it.image_url) return;
+  document.getElementById('lb-img').src = it.image_url;
+  document.getElementById('lb-cap').textContent = `${it.sku} — ${pickName(it)}`;
   document.getElementById('lightbox').style.display = 'flex';
 }
 function closeLightbox() {
