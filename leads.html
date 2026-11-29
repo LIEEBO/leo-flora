@@ -130,6 +130,7 @@
 <header>
   <h1>🌷 Leo Faux 客户 CRM 后台</h1>
   <div class="header-actions">
+    <a href="/quote-admin.html" class="header-btn" id="quote-admin-link" style="text-decoration:none;background:#7f1d2d;">🔗 私密报价发单台</a>
     <button id="refresh-btn" class="header-btn" onclick="loadData()">🔄 刷新数据</button>
     <button id="logout-btn" class="header-btn" onclick="logout()">退出登录</button>
   </div>
@@ -276,12 +277,14 @@ async function logout() {
   document.getElementById('main-box').style.display = 'none';
   document.getElementById('logout-btn').style.display = 'none';
   document.getElementById('refresh-btn').style.display = 'none';
+  document.getElementById('quote-admin-link').style.display = 'none';
 }
 
 function showMain() {
   document.getElementById('login-box').style.display = 'none';
   document.getElementById('main-box').style.display = 'block';
   document.getElementById('logout-btn').style.display = 'inline-block';
+  document.getElementById('quote-admin-link').style.display = 'inline-block';
   document.getElementById('refresh-btn').style.display = 'inline-block';
   loadData();
 }
