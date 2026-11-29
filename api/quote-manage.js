@@ -1,5 +1,7 @@
 const { authenticateRequest, setCors, parseBody } = require('./_lib/supabase');
 const {
+  roundHalfUp,
+  fetchLiveFxRates,
   generateSecureToken,
   isValidToken,
   getStore,
@@ -28,8 +30,13 @@ module.exports = async (req, res) => {
   try {
     if (req.method === 'GET') {
       const mode = String((req.query || {}).mode || 'dashboard');
+      if (mode === 'fx_rates') {
+        const liveFx = await fetchLiveFxRates(String((req.query || {}).refresh || '') === '1');
+        return res.status(200).json({ ok: true, live_fx: liveFx });
+      }
+
       if (mode === 'catalog_summary') {
-        const master = await loadMasterCatalog(true);
+        const [master, liveFx] = await Promise.all([loadMasterCatalog(true), fetchLiveFxRates()]);
         const activeItems = (master.items || []).filter((x) => x.status === 'active');
         const catCounts = {};
         const subCounts = {};
@@ -43,6 +50,7 @@ module.exports = async (req, res) => {
           updated_at: master.updated_at || null,
           cat_counts: catCounts,
           sub_counts: subCounts,
+          live_fx: liveFx,
         });
       }
 
@@ -117,12 +125,19 @@ module.exports = async (req, res) => {
           ? new Date(now.getTime() + Number(vDays) * 86400 * 1000).toISOString()
           : null;
 
+      const curCode = String(body.currency || 'RMB').toUpperCase();
+      let resolvedRate = Number(body.exchange_rate);
+      if (!(resolvedRate > 0)) {
+        const fx = await fetchLiveFxRates();
+        resolvedRate = curCode === 'THB' ? roundHalfUp(fx.cny_thb, 2) : (curCode === 'USD' ? roundHalfUp(fx.usd_cny, 2) : 1.0);
+      }
+
       const linkDoc = {
         token,
         client_name: String(body.client_name || '').trim(),
         lang: String(body.lang || 'en').toLowerCase(),
-        currency: String(body.currency || 'RMB').toUpperCase(),
-        exchange_rate: Number(body.exchange_rate) > 0 ? Number(body.exchange_rate) : 7.15,
+        currency: curCode,
+        exchange_rate: resolvedRate,
         price_factor: Number(body.price_factor) > 0 ? Number(body.price_factor) : 1.0,
         fixed_add_rmb: Number(body.fixed_add_rmb || 0),
         hangtag_mode: String(body.hangtag_mode || 'none'),

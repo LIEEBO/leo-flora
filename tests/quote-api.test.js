@@ -364,3 +364,71 @@ test('Review fixes C1, C4, I1, I5, I6: admin email whitelist, zero-price guard, 
   assert.equal(quoteHtml.includes("{ header: 'Item No.', key: 'sku'"), false, 'Must not set header on ws.columns before row 1 title merge');
 });
 
+test('Live FX rates & THB Thai Baht pricing across quote-manage, quote-view, and quote-submit', async () => {
+  setupInMemoryStore();
+  process.env.AI_API_KEY = 'unit_test_admin_key';
+
+  // 1. quote-manage catalog_summary includes live_fx (usd_cny & cny_thb)
+  const resSummary = createMockRes();
+  await quoteManageHandler({
+    method: 'GET',
+    headers: { 'x-api-key': 'unit_test_admin_key' },
+    query: { mode: 'catalog_summary' },
+  }, resSummary);
+  assert.equal(resSummary.statusCode, 200);
+  assert.equal(typeof resSummary.body.live_fx?.usd_cny, 'number');
+  assert.equal(resSummary.body.live_fx.usd_cny > 5 && resSummary.body.live_fx.usd_cny < 9, true);
+  assert.equal(typeof resSummary.body.live_fx?.cny_thb, 'number');
+  assert.equal(resSummary.body.live_fx.cny_thb > 3 && resSummary.body.live_fx.cny_thb < 8, true);
+
+  // 2. Create THB quotation (1 RMB = 5.10 THB): H002 base_price_rmb = 10.0 -> 51.00 THB, hangtag 0.20 * 5.10 = 1.02 THB
+  const resThb = createMockRes();
+  await quoteManageHandler({
+    method: 'POST',
+    headers: { 'x-api-key': 'unit_test_admin_key' },
+    body: {
+      client_name: 'Chiang Mai Decor',
+      lang: 'th',
+      currency: 'THB',
+      exchange_rate: 5.10,
+      price_factor: 1.0,
+      hangtag_mode: 'optional',
+      hangtag_rmb_per_pc: 0.20,
+      trucking_enabled: true,
+      trucking_threshold_ctns: 3,
+      trucking_fee_in_currency: 400,
+      skus: ['H002'],
+    },
+  }, resThb);
+  assert.equal(resThb.statusCode, 200);
+  const thbTok = resThb.body.link.token;
+
+  // 3. quote-view returns THB prices, optional hangtag in THB, AND live_fx for customer FX banner
+  const resView = createMockRes();
+  await quoteViewHandler({ method: 'GET', query: { s: thbTok }, headers: {} }, resView);
+  assert.equal(resView.statusCode, 200);
+  assert.equal(resView.body.quoteMeta.currency, 'THB');
+  assert.equal(resView.body.quoteMeta.optional_hangtag_fee_per_pc, 1.02);
+  assert.equal(typeof resView.body.quoteMeta.live_fx?.usd_cny, 'number');
+  assert.equal(resView.body.items[0].unit_price, 51.00);
+
+  // 4. quote-submit calculates THB order accurately (1 carton * 80 pcs * 51.00 = 4080 + 400 trucking = 4480 THB)
+  const resSub = createMockRes();
+  await quoteSubmitHandler({
+    method: 'POST',
+    headers: {},
+    body: {
+      token: thbTok,
+      client_name: 'Chiang Mai Decor',
+      contact: '+66899999999',
+      optional_hangtag_selected: false,
+      lines: [{ sku: 'H002', cartons: 1 }],
+    },
+  }, resSub);
+  assert.equal(resSub.statusCode, 200);
+  assert.equal(resSub.body.order.currency, 'THB');
+  assert.equal(resSub.body.order.goods_amount, 4080.00);
+  assert.equal(resSub.body.order.trucking_fee_applied, 400.00);
+  assert.equal(resSub.body.order.grand_total, 4480.00);
+});
+

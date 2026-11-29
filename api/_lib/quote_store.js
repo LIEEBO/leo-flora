@@ -131,6 +131,75 @@ async function loadMasterCatalog(forceFresh = false) {
   return doc || { items: [] };
 }
 
+function currencySymbol(currency) {
+  const c = String(currency || 'RMB').toUpperCase();
+  if (c === 'USD') return '$';
+  if (c === 'THB') return '฿';
+  return '¥';
+}
+
+let cachedFx = { data: null, ts: 0 };
+async function fetchLiveFxRates(forceFresh = false) {
+  const now = Date.now();
+  if (!forceFresh && cachedFx.data && now - cachedFx.ts < 15 * 60 * 1000) {
+    return cachedFx.data;
+  }
+
+  const endpoints = [
+    {
+      url: 'https://api.frankfurter.dev/v1/latest?base=USD&symbols=CNY,THB',
+      parse: (d) => ({
+        usd_cny: Number(d?.rates?.CNY),
+        usd_thb: Number(d?.rates?.THB),
+        updated_date: d?.date || new Date().toISOString().slice(0, 10),
+        source: 'ecb_frankfurter',
+      }),
+    },
+    {
+      url: 'https://open.er-api.com/v6/latest/USD',
+      parse: (d) => ({
+        usd_cny: Number(d?.rates?.CNY),
+        usd_thb: Number(d?.rates?.THB),
+        updated_date: new Date().toISOString().slice(0, 10),
+        source: 'er_api',
+      }),
+    },
+  ];
+
+  for (const ep of endpoints) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 3200);
+      const res = await fetch(ep.url, { signal: ctrl.signal, headers: { Accept: 'application/json' } });
+      clearTimeout(timer);
+      if (!res || !res.ok) continue;
+      const raw = await res.json();
+      const p = ep.parse(raw);
+      if (p.usd_cny > 3 && p.usd_thb > 10) {
+        const fx = {
+          usd_cny: roundHalfUp(p.usd_cny, 4),
+          cny_thb: roundHalfUp(p.usd_thb / p.usd_cny, 4),
+          usd_thb: roundHalfUp(p.usd_thb, 4),
+          updated_date: p.updated_date,
+          source: p.source,
+        };
+        cachedFx = { data: fx, ts: now };
+        return fx;
+      }
+    } catch {
+      // Try next FX provider
+    }
+  }
+
+  return cachedFx.data || {
+    usd_cny: 6.65,
+    cny_thb: 5.09,
+    usd_thb: 33.93,
+    updated_date: new Date().toISOString().slice(0, 10),
+    source: 'fallback',
+  };
+}
+
 function computeFinalUnitPrice({
   basePriceRmb,
   priceFactor = 1.0,
@@ -138,16 +207,21 @@ function computeFinalUnitPrice({
   hangtagMode = 'none',
   hangtagRmbPerPc = 0.0,
   currency = 'RMB',
-  exchangeRate = 7.15,
+  exchangeRate = 6.65,
 }) {
   let adj = Number(basePriceRmb || 0) * Number(priceFactor || 1) + Number(fixedAddRmb || 0);
   if (hangtagMode === 'included' && Number(hangtagRmbPerPc || 0) > 0) {
     adj += Number(hangtagRmbPerPc);
   }
   adj = Math.max(0, adj);
-  if (String(currency || 'RMB').toUpperCase() === 'USD') {
-    const rate = Number(exchangeRate) > 0 ? Number(exchangeRate) : 7.15;
+  const cur = String(currency || 'RMB').toUpperCase();
+  if (cur === 'USD') {
+    const rate = Number(exchangeRate) > 0 ? Number(exchangeRate) : 6.65;
     return roundHalfUp(adj / rate, 2);
+  }
+  if (cur === 'THB') {
+    const rate = Number(exchangeRate) > 0 ? Number(exchangeRate) : 5.09;
+    return roundHalfUp(adj * rate, 2);
   }
   return roundHalfUp(adj, 2);
 }
@@ -166,7 +240,7 @@ function checkLinkState(linkDoc) {
   return { ok: true };
 }
 
-function buildSanitizedQuotePayload(linkDoc, masterItems) {
+function buildSanitizedQuotePayload(linkDoc, masterItems, liveFx = null) {
   const lockedMap = linkDoc.locked_prices || {};
   const bySku = new Map();
   for (const it of masterItems || []) {
@@ -176,13 +250,16 @@ function buildSanitizedQuotePayload(linkDoc, masterItems) {
   }
 
   const currency = String(linkDoc.currency || 'RMB').toUpperCase();
-  const exchangeRate = Number(linkDoc.exchange_rate) > 0 ? Number(linkDoc.exchange_rate) : 7.15;
+  const defaultRate = currency === 'THB' ? 5.09 : (currency === 'USD' ? 6.65 : 1.0);
+  const exchangeRate = Number(linkDoc.exchange_rate) > 0 ? Number(linkDoc.exchange_rate) : defaultRate;
   const hangtagMode = String(linkDoc.hangtag_mode || 'none');
   const hangtagRmb = Number(linkDoc.hangtag_rmb_per_pc || 0);
-  const optionalHangtagFeeInCurrency =
-    hangtagMode === 'optional' && hangtagRmb > 0
-      ? (currency === 'USD' ? roundHalfUp(hangtagRmb / exchangeRate, 2) : roundHalfUp(hangtagRmb, 2))
-      : 0;
+  let optionalHangtagFeeInCurrency = 0;
+  if (hangtagMode === 'optional' && hangtagRmb > 0) {
+    if (currency === 'USD') optionalHangtagFeeInCurrency = roundHalfUp(hangtagRmb / exchangeRate, 2);
+    else if (currency === 'THB') optionalHangtagFeeInCurrency = roundHalfUp(hangtagRmb * exchangeRate, 2);
+    else optionalHangtagFeeInCurrency = roundHalfUp(hangtagRmb, 2);
+  }
 
   const sanitizedItems = [];
   for (const [rawSku, lockedBase] of Object.entries(lockedMap)) {
@@ -234,6 +311,8 @@ function buildSanitizedQuotePayload(linkDoc, masterItems) {
       client_name: linkDoc.client_name || '',
       lang: linkDoc.lang || 'en',
       currency,
+      exchange_rate: exchangeRate,
+      live_fx: liveFx,
       hangtag_mode: hangtagMode,
       optional_hangtag_fee_per_pc: optionalHangtagFeeInCurrency,
       trucking_enabled: Boolean(linkDoc.trucking_enabled !== false),
@@ -248,6 +327,8 @@ function buildSanitizedQuotePayload(linkDoc, masterItems) {
 
 module.exports = {
   roundHalfUp,
+  currencySymbol,
+  fetchLiveFxRates,
   generateSecureToken,
   isValidToken,
   getStore,

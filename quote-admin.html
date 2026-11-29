@@ -67,11 +67,11 @@
         </div>
         <div>
           <label>报价单默认语言</label>
-          <select id="f-lang">
+          <select id="f-lang" onchange="onLangChange()">
             <option value="en">英文 (English)</option>
             <option value="ar">阿拉伯语 (العربية RTL)</option>
             <option value="es">西班牙语 (Español)</option>
-            <option value="th">泰语 (ภาษาไทย)</option>
+            <option value="th">泰语 (ภาษาไทย — 自动切泰铢)</option>
             <option value="zh">简体中文 (义乌外贸)</option>
           </select>
         </div>
@@ -109,14 +109,19 @@
           <label>报价币种</label>
           <select id="f-currency" onchange="onCurrencyChange()">
             <option value="USD">美金 USD ($)</option>
+            <option value="THB">泰铢 THB (฿)</option>
             <option value="RMB">人民币 RMB (¥)</option>
           </select>
         </div>
         <div>
-          <label>美金结算汇率</label>
-          <input type="number" id="f-rate" step="0.01" value="7.15">
+          <label style="display:flex;justify-content:space-between;align-items:center;">
+            <span id="lbl-f-rate">美金实时汇率 (1 USD = ? RMB)</span>
+            <a href="javascript:void(0)" onclick="refreshLiveFx(true)" style="font-size:11.5px;color:#0f766e;text-decoration:none;">🔄 刷新实时</a>
+          </label>
+          <input type="number" id="f-rate" step="0.01" value="6.65">
         </div>
       </div>
+      <div id="fx-live-tip" style="font-size:11.5px;color:#059669;margin-top:5px;font-weight:600;">🟢 正在同步国际实时牌价...</div>
 
       <div class="row2">
         <div>
@@ -153,7 +158,7 @@
           </select>
         </div>
         <div>
-          <label>不满 3 箱小单送仓车费</label>
+          <label id="lbl-f-truck">不满 3 箱小单送仓车费 ($ USD)</label>
           <input type="number" id="f-truck" value="12" step="1">
         </div>
       </div>
@@ -193,11 +198,86 @@ const SUPABASE_URL = "https://pdenhgnxrgngwvqtrmhk.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBkZW5oZ254cmduZ3d2cXRybWhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIwNDUwODUsImV4cCI6MjA5NzYyMTA4NX0.RUPqVRCE-sLsFJT64SuiWhtLvC_bho3Po4dTDlnKrgI";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+let LIVE_FX = { usd_cny: 6.65, cny_thb: 5.10, updated_date: '' };
+
 function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function curSym(c) { return c === 'USD' ? '$' : (c === 'THB' ? '฿' : '¥'); }
+
+function applyLiveFxUI(fx) {
+  if (!fx) return;
+  if (Number(fx.usd_cny) > 0) LIVE_FX.usd_cny = Number(fx.usd_cny);
+  if (Number(fx.cny_thb) > 0) LIVE_FX.cny_thb = Number(fx.cny_thb);
+  if (fx.updated_date) LIVE_FX.updated_date = fx.updated_date;
+
+  const tip = document.getElementById('fx-live-tip');
+  if (tip) {
+    tip.textContent = `🟢 实时汇率已同步：1 USD ≈ ¥${LIVE_FX.usd_cny.toFixed(2)} RMB ｜ 1 RMB ≈ ฿${LIVE_FX.cny_thb.toFixed(2)} THB`;
+  }
+  syncRateInputForCurrency(document.getElementById('f-currency').value);
+}
+
+function syncRateInputForCurrency(cur) {
+  const rateEl = document.getElementById('f-rate');
+  const lblRate = document.getElementById('lbl-f-rate');
+  const lblTruck = document.getElementById('lbl-f-truck');
+  const truckEl = document.getElementById('f-truck');
+
+  if (cur === 'THB') {
+    lblRate.textContent = '泰铢实时汇率 (1 RMB = ? THB)';
+    rateEl.disabled = false;
+    rateEl.value = LIVE_FX.cny_thb.toFixed(2);
+    lblTruck.textContent = '不满 3 箱小单送仓车费 (฿ THB)';
+    truckEl.value = String(Math.round(80 * LIVE_FX.cny_thb / 10) * 10 || 400);
+  } else if (cur === 'RMB') {
+    lblRate.textContent = '人民币本币结算 (固定 1.00)';
+    rateEl.value = '1.00';
+    rateEl.disabled = true;
+    lblTruck.textContent = '不满 3 箱小单送仓车费 (¥ RMB)';
+    truckEl.value = '80';
+  } else {
+    lblRate.textContent = '美金实时汇率 (1 USD = ? RMB)';
+    rateEl.disabled = false;
+    rateEl.value = LIVE_FX.usd_cny.toFixed(2);
+    lblTruck.textContent = '不满 3 箱小单送仓车费 ($ USD)';
+    truckEl.value = '12';
+  }
+}
+
+function onLangChange() {
+  const lang = document.getElementById('f-lang').value;
+  const curEl = document.getElementById('f-currency');
+  if (lang === 'th') curEl.value = 'THB';
+  else if (lang === 'zh') curEl.value = 'RMB';
+  else curEl.value = 'USD';
+  syncRateInputForCurrency(curEl.value);
+}
 
 function onCurrencyChange() {
-  const cur = document.getElementById('f-currency').value;
-  document.getElementById('f-truck').value = cur === 'USD' ? '12' : '80';
+  syncRateInputForCurrency(document.getElementById('f-currency').value);
+}
+
+async function refreshLiveFx(force = false) {
+  try {
+    const tok = await getToken();
+    if (tok) {
+      const d = await apiFetch(`/api/quote-manage?mode=fx_rates${force ? '&refresh=1' : ''}`);
+      if (d && d.ok && d.live_fx) {
+        applyLiveFxUI(d.live_fx);
+        return;
+      }
+    }
+    const r = await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=CNY,THB');
+    if (r.ok) {
+      const raw = await r.json();
+      if (raw?.rates?.CNY && raw?.rates?.THB) {
+        applyLiveFxUI({
+          usd_cny: raw.rates.CNY,
+          cny_thb: raw.rates.THB / raw.rates.CNY,
+          updated_date: raw.date,
+        });
+      }
+    }
+  } catch {}
 }
 
 async function getToken() {
@@ -206,6 +286,7 @@ async function getToken() {
 }
 
 async function init() {
+  refreshLiveFx(false);
   const tok = await getToken();
   if (tok) showApp();
 }
@@ -248,6 +329,7 @@ async function loadSummary() {
   const d = await apiFetch('/api/quote-manage?mode=catalog_summary');
   if (d.ok) {
     document.getElementById('cat-stat-tip').textContent = `✅ 云端总库在线可发商品：${d.total_active} 款（电脑关机也可随时发单）`;
+    if (d.live_fx) applyLiveFxUI(d.live_fx);
   }
 }
 
@@ -270,7 +352,7 @@ async function createQuoteLink() {
         tag: document.getElementById('f-tag').value,
         max_price: document.getElementById('f-maxprice').value,
         currency: document.getElementById('f-currency').value,
-        exchange_rate: Number(document.getElementById('f-rate').value || 7.15),
+        exchange_rate: Number(document.getElementById('f-rate').value || 6.65),
         price_factor: Number(document.getElementById('f-factor').value || 1.0),
         validity_days: daysVal === '' ? null : Number(daysVal),
         hangtag_mode: document.getElementById('f-hangtag').value,
@@ -345,7 +427,7 @@ async function loadDashboard() {
       <div class="link-item">
         <div><b>${esc(o.order_id)}</b> — ${esc(o.client_name)} (${esc(o.contact)})</div>
         <div style="font-size:12.5px;color:#7f1d2d;font-weight:700;margin-top:3px;">
-          共 ${o.total_cartons} 箱 | ${o.total_cbm} CBM | 总额: ${o.currency === 'USD' ? '$' : '¥'}${o.grand_total}
+          共 ${o.total_cartons} 箱 | ${o.total_cbm} CBM | 总额: ${curSym(o.currency)}${o.grand_total}
         </div>
       </div>
     `).join('');

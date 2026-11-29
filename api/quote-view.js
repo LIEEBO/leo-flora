@@ -3,6 +3,7 @@ const {
   isValidToken,
   getStore,
   loadMasterCatalog,
+  fetchLiveFxRates,
   checkLinkState,
   buildSanitizedQuotePayload,
 } = require('./_lib/quote_store');
@@ -44,8 +45,8 @@ module.exports = async (req, res) => {
       }
     }
 
-    const master = await loadMasterCatalog();
-    const payload = buildSanitizedQuotePayload(linkDoc, master.items || []);
+    const [master, liveFx] = await Promise.all([loadMasterCatalog(), fetchLiveFxRates()]);
+    const payload = buildSanitizedQuotePayload(linkDoc, master.items || [], liveFx);
 
     // Update per-token view statistics without rewriting global links/_index.json (prevents concurrent write race)
     try {

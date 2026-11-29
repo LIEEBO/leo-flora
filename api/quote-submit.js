@@ -2,6 +2,7 @@ const crypto = require('node:crypto');
 const { setCors, parseBody } = require('./_lib/supabase');
 const {
   roundHalfUp,
+  currencySymbol,
   isValidToken,
   getStore,
   loadMasterCatalog,
@@ -176,7 +177,7 @@ module.exports = async (req, res) => {
       });
     }
 
-    const sym = quoteMeta.currency === 'USD' ? '$' : '¥';
+    const sym = currencySymbol(quoteMeta.currency);
     const mailLines = verifiedLines.map(
       (l) => `- ${l.sku} (${l.name_zh || l.name_en}): ${l.cartons} CTNs (${l.pcs} pcs) @ ${sym}${l.unit_price} = ${sym}${l.line_amount}${l.below_moq ? ' [低于常规起订量需确认现货]' : ''}`
     );

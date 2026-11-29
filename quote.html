@@ -41,7 +41,20 @@
     .brand-logo { height: 42px; width: auto; border-radius: 5px; object-fit: contain; background: #fff; padding: 2px; border: 1px solid #f1e4d1; }
     .brand-title { font-size: 16px; font-weight: 800; color: var(--wine); line-height: 1.25; }
     .brand-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .hdr-controls { display: flex; align-items: center; gap: 8px; }
+    .hdr-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .fx-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46;
+      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      white-space: nowrap;
+    }
+    .fx-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16,185,129,0.22); flex-shrink: 0;
+    }
+    @media (max-width: 640px) {
+      .fx-badge { font-size: 11px; padding: 5px 9px; white-space: normal; line-height: 1.3; }
+    }
     .lang-sel {
       padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
       background: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
@@ -225,6 +238,10 @@
       </div>
     </div>
     <div class="hdr-controls">
+      <div id="live-fx-badge" class="fx-badge" style="display:none;">
+        <span class="fx-dot"></span>
+        <span id="live-fx-text"></span>
+      </div>
       <select id="lang-select" class="lang-sel" onchange="switchLang(this.value)">
         <option value="en">English</option>
         <option value="ar">العربية</option>
@@ -331,6 +348,8 @@ const I18N = {
     truckingNote: 'Small Order Yiwu Delivery Fee (<{th} CTNs): {fee} (Waived for {th}+ CTNs)',
     taxNote: 'Important Notice: All prices listed are Yiwu local warehouse delivery prices, excluding taxes and freight outside Yiwu.',
     showroom: 'Yiwu Showroom: Shop 1088, 1F Commercial Street, T6 Office Building, Global Digital Trade Center (District 6, Yiwu International Trade City), Yiwu, China',
+    fxRef: 'Live FX Ref: 1 USD ≈ ¥{usd} CNY',
+    fxThbExtra: ' • 1 CNY ≈ ฿{thb} THB',
     submitBtn: '✅ Submit Order to Leo Faux', excelBtn: '📥 Download Order Excel',
     lblPrice: 'Price', lblQtyCtn: 'QTY/CTN', lblInner: 'Inner', lblSize: 'Size', lblMeas: 'Carton', lblCbm: 'CBM', lblMoq: 'MOQ', lblGw: 'G.W.',
     primary: { single:'Single Stems', bouquets:'Bouquets & Bunches', orchids:'Phalaenopsis & Orchids', greenery:'Greenery & Leaves', vines:'Garlands & Vines', walls:'Flower & Plant Walls', trees:'Artificial Trees' },
@@ -346,6 +365,8 @@ const I18N = {
     truckingNote: 'رسوم توصيل الطلبات الصغيرة (أقل من {th} كراتين): {fee} (مجاناً لـ {th} كراتين فأكثر)',
     taxNote: 'ملاحظة هامة: جميع الأسعار تسليم مستودع ييوو فقط، غير شاملة الضرائب والشحن خارج ييوو.',
     showroom: 'صالة عرض ييوو: متجر 1088، الطابق الأول، الشارع التجاري، مبنى T6، مركز التجارة الرقمية العالمي (المنطقة 6)، ييوو، الصين',
+    fxRef: 'سعر الصرف الفوري: 1 USD ≈ ¥{usd} CNY',
+    fxThbExtra: ' • 1 CNY ≈ ฿{thb} THB',
     submitBtn: '✅ إرسال الطلب إلى Leo Faux', excelBtn: '📥 تحميل ملف الطلب Excel',
     lblPrice: 'السعر', lblQtyCtn: 'الكمية/كرتون', lblInner: 'داخلي', lblSize: 'المقاس', lblMeas: 'مقاس الكرتون', lblCbm: 'الحجم م³', lblMoq: 'أقل كمية', lblGw: 'الوزن الإجمالي',
     primary: { single:'زهور مفردة', bouquets:'باقات زهور', orchids:'أوركيد فالاينوبسيس', greenery:'أوراق ونباتات خضراء', vines:'أكاليل ومتسلقات', walls:'جدران الزهور', trees:'أشجار صناعية' },
@@ -361,6 +382,8 @@ const I18N = {
     truckingNote: 'Entrega local en Yiwu (<{th} cajas): {fee} (Gratis desde {th} cajas)',
     taxNote: 'Nota: Todos los precios son entrega en almacén de Yiwu, sin impuestos ni flete fuera de Yiwu.',
     showroom: 'Showroom Yiwu: Local 1088, Piso 1, Edificio T6, Centro Mundial de Comercio Digital (Distrito 6), Yiwu, China',
+    fxRef: 'Tipo de cambio actual: 1 USD ≈ ¥{usd} CNY',
+    fxThbExtra: ' • 1 CNY ≈ ฿{thb} THB',
     submitBtn: '✅ Enviar Pedido a Leo Faux', excelBtn: '📥 Descargar Excel',
     lblPrice: 'Precio', lblQtyCtn: 'PZS/CAJA', lblInner: 'Int.', lblSize: 'Tamaño', lblMeas: 'Caja', lblCbm: 'CBM', lblMoq: 'MOQ', lblGw: 'P.Bruto',
     primary: { single:'Tallos Sueltos', bouquets:'Ramos', orchids:'Orquídeas', greenery:'Follaje Verde', vines:'Guirnaldas', walls:'Muros Florales', trees:'Árboles' },
@@ -376,6 +399,8 @@ const I18N = {
     truckingNote: 'ค่ารถส่งโกดังในอี้อู (สั่งไม่ถึง {th} ลัง): {fee} (ครบ {th} ลังขึ้นไป ส่งฟรี)',
     taxNote: 'หมายเหตุ: ราคาทั้งหมดเป็นราคาส่งมอบหน้าโกดังในเมืองอี้อู ไม่รวมภาษีและค่าขนส่งนอกเมืองอี้อู',
     showroom: 'โชว์รูมอี้อู: ห้อง 1088 ชั้น 1 อาคาร T6 ศูนย์การค้าดิจิทัลระดับโลก (เขต 6 ตลาดอี้อู) จีน',
+    fxRef: 'อัตราแลกเปลี่ยนเรียลไทม์: 1 USD ≈ ¥{usd} CNY',
+    fxThbExtra: ' • 1 CNY ≈ ฿{thb} THB',
     submitBtn: '✅ ส่งรายการสั่งซื้อให้ Leo Faux', excelBtn: '📥 ดาวน์โหลดไฟล์ Excel',
     lblPrice: 'ราคา', lblQtyCtn: 'ชิ้น/ลัง', lblInner: 'กล่องใน', lblSize: 'ขนาด', lblMeas: 'ขนาดลัง', lblCbm: 'คิว(CBM)', lblMoq: 'ขั้นต่ำ', lblGw: 'น.น.รวม',
     primary: { single:'ดอกไม้ก้านเดี่ยว', bouquets:'ช่อดอกไม้', orchids:'กล้วยไม้ฟาแลนนอปซิส', greenery:'ใบไม้สีเขียว', vines:'เถาวัลย์และพวงมาลัย', walls:'ผนังดอกไม้', trees:'ต้นไม้ประดิษฐ์' },
@@ -391,6 +416,8 @@ const I18N = {
     truckingNote: '小单送仓车费（整单不满 {th} 箱）：加收 {fee}（满 {th} 箱免市内车费）',
     taxNote: '不含税声明：本报价表所列价格均为义乌交付价格（义乌指定仓库交货），不含税费和外地运费。',
     showroom: '义乌展厅地址：浙江省金华市义乌市国际商贸城六区全球数贸中心T6写字楼一楼商业街1088号',
+    fxRef: '实时参考汇率：1 USD ≈ ¥{usd} RMB',
+    fxThbExtra: ' • 1 RMB ≈ ฿{thb} THB',
     submitBtn: '✅ 一键提交订单给 Leo', excelBtn: '📥 导出带图订单 Excel',
     lblPrice: '单价', lblQtyCtn: '装箱数', lblInner: '内盒', lblSize: '尺寸', lblMeas: '箱规', lblCbm: '体积', lblMoq: '起订量', lblGw: '毛重',
     primary: { single:'单枝花', bouquets:'把束花', orchids:'蝴蝶兰花', greenery:'绿植绿叶', vines:'花藤花条', walls:'花墙植物墙', trees:'仿真树' },
@@ -412,7 +439,12 @@ const BATCH_SIZE = 60;
 let cart = {}; // sku -> integer cartons
 
 function round2(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
-function sym() { return (quoteMeta && quoteMeta.currency === 'USD') ? '$' : '¥'; }
+function sym() {
+  const c = quoteMeta && quoteMeta.currency;
+  if (c === 'USD') return '$';
+  if (c === 'THB') return '฿';
+  return '¥';
+}
 function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 
 function pickName(it) {
@@ -507,7 +539,20 @@ function applyLangUI() {
   document.documentElement.dir = t.dir;
   document.getElementById('ui-brand-title').textContent = t.brand;
   document.getElementById('ui-client-sub').textContent =
-    (quoteMeta.client_name ? `Prepared for: ${quoteMeta.client_name}  •  ` : '') + `Currency: ${quoteMeta.currency}`;
+    (quoteMeta.client_name ? `Prepared for: ${quoteMeta.client_name}  •  ` : '') + `Currency: ${quoteMeta.currency} (${sym()})`;
+
+  const fx = quoteMeta.live_fx;
+  const fxBadge = document.getElementById('live-fx-badge');
+  if (fx && Number(fx.usd_cny) > 0) {
+    const usdStr = Number(fx.usd_cny).toFixed(2);
+    const thbStr = Number(fx.cny_thb || 5.09).toFixed(2);
+    let fxTxt = (t.fxRef || 'Live FX Ref: 1 USD ≈ ¥{usd} CNY').replace('{usd}', usdStr);
+    if (quoteMeta.currency === 'THB' || currentLang === 'th') {
+      fxTxt += (t.fxThbExtra || ' • 1 CNY ≈ ฿{thb} THB').replace('{thb}', thbStr);
+    }
+    document.getElementById('live-fx-text').textContent = fxTxt;
+    fxBadge.style.display = 'inline-flex';
+  }
   document.getElementById('search-input').placeholder = t.search;
   document.getElementById('ui-review-btn').textContent = t.reviewBtn;
   document.getElementById('ui-modal-title').textContent = t.modalTitle;
