@@ -221,9 +221,9 @@ function computeFinalUnitPrice({
   }
   if (cur === 'THB') {
     const rate = Number(exchangeRate) > 0 ? Number(exchangeRate) : 5.09;
-    return roundHalfUp(adj * rate, 2);
+    return roundHalfUp(adj * rate, 1);
   }
-  return roundHalfUp(adj, 2);
+  return roundHalfUp(adj, 1);
 }
 
 function checkLinkState(linkDoc) {

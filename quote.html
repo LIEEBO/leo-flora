@@ -441,6 +441,8 @@ const BATCH_SIZE = 60;
 let cart = {}; // sku -> integer cartons
 
 function round2(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+function priceDecimals() { return (quoteMeta && quoteMeta.currency === 'USD') ? 2 : 1; }
+function fmtPrice(n) { return Number(n || 0).toFixed(priceDecimals()); }
 function sym() {
   const c = quoteMeta && quoteMeta.currency;
   if (c === 'USD') return '$';
@@ -690,7 +692,7 @@ function renderGrid() {
         <div class="card-body">
           <div class="sku-price-row">
             <span class="sku-badge">${esc(it.sku)}</span>
-            <span class="price-tag">${sym()}${Number(it.unit_price).toFixed(2)}<span class="price-unit">/pc</span></span>
+            <span class="price-tag">${sym()}${fmtPrice(it.unit_price)}<span class="price-unit">/pc</span></span>
           </div>
           <div class="p-title">${esc(pickName(it))}</div>
           <div class="specs">
@@ -796,7 +798,7 @@ function updateFloatBar() {
     <span>Styles: <b>${s.lines.length}</b></span>
     <span>Cartons: <b>${s.totalCartons}</b></span>
     <span>CBM: <b>${s.totalCbm} m³</b> (${s.pct20gp}% 20GP / ${s.pct40hq}% 40HQ)</span>
-    <span>Est. Total: <b>${sym()}${s.grandTotal.toFixed(2)}</b></span>
+    <span>Est. Total: <b>${sym()}${fmtPrice(s.grandTotal)}</b></span>
   `;
 }
 
@@ -832,7 +834,7 @@ function renderCartSummary() {
         <img src="${esc(it.image_url)}" alt="">
         <div>
           <div style="font-weight:700;">${esc(it.sku)} — ${esc(pickName(it))}</div>
-          <div style="font-size:12px;color:#64748b;">${sym()}${it.unit_price.toFixed(2)} × ${it.qty_per_ctn}/CTN × ${ctns} CTNs = <b>${sym()}${lineAmt.toFixed(2)}</b> (${pcs} pcs)</div>
+          <div style="font-size:12px;color:#64748b;">${sym()}${fmtPrice(it.unit_price)} × ${it.qty_per_ctn}/CTN × ${ctns} CTNs = <b>${sym()}${fmtPrice(lineAmt)}</b> (${pcs} pcs)</div>
           ${belowMoq ? `<div style="font-size:11px;color:#b45309;font-weight:600;">⚠️ ${esc(t.moqWarn.replace('{n}', it.moq_ctns))}</div>` : ''}
         </div>
       </div>
@@ -852,10 +854,10 @@ function renderCartSummary() {
 
   document.getElementById('cart-totals-breakdown').innerHTML = `
     <div>📦 Total Cartons: <b>${s.totalCartons} CTNs</b> (${s.totalPcs} pcs) | Volume: <b>${s.totalCbm} CBM</b> (${s.pct20gp}% of 20GP / ${s.pct40hq}% of 40HQ)${s.totalGw > 0 ? ` | Est. G.W.: <b>${s.totalGw} kg</b>` : ''}</div>
-    <div>💰 Goods Subtotal: <b>${sym()}${s.goodsAmt.toFixed(2)}</b></div>
-    ${s.hangtagAmt > 0 ? `<div>🏷️ Custom Hangtags: <b>+${sym()}${s.hangtagAmt.toFixed(2)}</b></div>` : ''}
+    <div>💰 Goods Subtotal: <b>${sym()}${fmtPrice(s.goodsAmt)}</b></div>
+    ${s.hangtagAmt > 0 ? `<div>🏷️ Custom Hangtags: <b>+${sym()}${fmtPrice(s.hangtagAmt)}</b></div>` : ''}
     ${truckHtml}
-    <div style="font-size:16px;color:var(--wine);margin-top:4px;border-top:1px solid #cbd5e1;padding-top:6px;">Grand Total (${quoteMeta.currency}): <b>${sym()}${s.grandTotal.toFixed(2)}</b></div>
+    <div style="font-size:16px;color:var(--wine);margin-top:4px;border-top:1px solid #cbd5e1;padding-top:6px;">Grand Total (${quoteMeta.currency}): <b>${sym()}${fmtPrice(s.grandTotal)}</b></div>
   `;
 }
 
