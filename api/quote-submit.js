@@ -122,6 +122,13 @@ module.exports = async (req, res) => {
     const dateTag = nowIso.slice(0, 10).replace(/-/g, '');
     const orderId = `ORD-${dateTag}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 
+    const internalPricing = {
+      price_factor: Number(linkDoc.price_factor || 1.0),
+      fixed_add_rmb: Number(linkDoc.fixed_add_rmb || 0.0),
+      hangtag_mode: String(linkDoc.hangtag_mode || 'none'),
+      exchange_rate: Number(linkDoc.exchange_rate || 6.65),
+    };
+
     const orderDoc = {
       order_id: orderId,
       token: rawToken,
@@ -130,6 +137,7 @@ module.exports = async (req, res) => {
       note,
       lang: body.lang || quoteMeta.lang || 'en',
       currency: quoteMeta.currency,
+      internal_pricing: internalPricing,
       optional_hangtag_selected: optHangtagSelected,
       total_styles: verifiedLines.length,
       total_cartons: totalCartons,
@@ -153,6 +161,7 @@ module.exports = async (req, res) => {
       client_name: clientName,
       contact,
       currency: quoteMeta.currency,
+      internal_pricing: internalPricing,
       total_cartons: totalCartons,
       total_cbm: orderDoc.total_cbm,
       grand_total: grandTotal,
@@ -197,7 +206,9 @@ module.exports = async (req, res) => {
       ].filter(Boolean).join('\n'),
     });
 
-    return res.status(200).json({ ok: true, order: orderDoc });
+    // Strip internal_pricing before sending HTTP response to buyer browser (zero commission/factor leak!)
+    const { internal_pricing: _hiddenPricing, ...publicOrder } = orderDoc;
+    return res.status(200).json({ ok: true, order: publicOrder });
   } catch (err) {
     console.error('quote-submit error:', err);
     return res.status(500).json({ ok: false, error: 'Failed to submit order.' });
