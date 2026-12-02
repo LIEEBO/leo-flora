@@ -76,6 +76,12 @@
       padding: 3px 10px; border-radius: 999px; white-space: nowrap;
     }
     .expiry-banner.urgent .expiry-pill { background: #dc2626; }
+    .trust-banner {
+      display: flex; align-items: center; gap: 8px;
+      background: #f0f9ff; border: 1px solid #bae6fd; color: #0369a1;
+      border-radius: 10px; padding: 9px 14px; margin-bottom: 12px;
+      font-size: 13px; font-weight: 600; line-height: 1.5;
+    }
     .filter-card {
       background: #fff; border: 1px solid var(--border); border-radius: 12px;
       padding: 12px 14px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.03);
@@ -289,6 +295,7 @@
       <span class="expiry-pill" id="expiry-pill"></span>
       <span id="expiry-note"></span>
     </div>
+    <div id="trust-banner" class="trust-banner"></div>
     <div class="filter-card">
       <div class="search-row">
         <input type="text" id="search-input" class="search-input" placeholder="🔍 Search Item No. / Product Name..." oninput="applyFilters()">
@@ -337,6 +344,7 @@
         <input type="text" id="ord-contact" class="form-input" placeholder="WhatsApp / Email / WeChat *">
         <input type="text" id="ord-note" class="form-input" placeholder="Order Notes / Shipping Mark (Optional)">
         <div id="ord-feedback" style="font-size:13px;margin:6px 0;display:none;"></div>
+        <div id="modal-trust-note" style="font-size:12px;color:#0369a1;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:7px 10px;margin-bottom:8px;line-height:1.45;"></div>
         <div class="btn-row">
           <button class="btn-submit" id="btn-submit-order" onclick="submitOrderCloud()">✅ Submit Order to Leo Faux</button>
           <button class="btn-excel" id="btn-export-excel" onclick="exportOrderExcel()">📥 Download Order Excel</button>
@@ -372,6 +380,7 @@ const I18N = {
     fxThbExtra: ' • 1 CNY ≈ ฿{thb} THB',
     expDays: '⏳ {d} day(s) left', expHours: '⏰ Final Day: {h}h {m}m left', expDone: 'Expired',
     expReminder: 'Valid until {date} — Please export your selected quotation list or submit it to Leo Faux before this link expires, so you won\'t need to re-select items.',
+    trustNote: '🛡️ No Payment Required: This page is for building a selection & inquiry list only — no online payment is involved. Feel free to browse, pick items, and submit your list to Leo Faux.',
     submitBtn: '✅ Submit Order to Leo Faux', excelBtn: '📥 Download Order Excel',
     lblPrice: 'Price', lblQtyCtn: 'QTY/CTN', lblInner: 'Inner', lblSize: 'Size', lblMeas: 'Carton', lblCbm: 'CBM', lblMoq: 'MOQ', lblGw: 'G.W.',
     primary: { single:'Single Stems', bouquets:'Bouquets & Bunches', orchids:'Phalaenopsis & Orchids', greenery:'Greenery & Leaves', vines:'Garlands & Vines', walls:'Flower & Plant Walls', trees:'Artificial Trees' },
@@ -391,6 +400,7 @@ const I18N = {
     fxThbExtra: ' • 1 CNY ≈ ฿{thb} THB',
     expDays: '⏳ متبقي {d} يوم', expHours: '⏰ اليوم الأخير: {h} س {m} د', expDone: 'منتهي الصلاحية',
     expReminder: 'صالح حتى {date} — يرجى تصدير قائمة المنتجات المختارة أو إرسالها إلى Leo Faux قبل انتهاء صلاحية الرابط لتجنب إعادة الاختيار.',
+    trustNote: '🛡️ لا يتطلب أي دفع: هذه الصفحة مخصصة لإعداد قائمة اختيار مبدئية فقط ولا تتضمن أي عملية دفع عبر الإنترنت. تفضل بالاختيار بكل أمان وإرسال قائمتك إلى Leo Faux.',
     submitBtn: '✅ إرسال الطلب إلى Leo Faux', excelBtn: '📥 تحميل ملف الطلب Excel',
     lblPrice: 'السعر', lblQtyCtn: 'الكمية/كرتون', lblInner: 'داخلي', lblSize: 'المقاس', lblMeas: 'مقاس الكرتون', lblCbm: 'الحجم م³', lblMoq: 'أقل كمية', lblGw: 'الوزن الإجمالي',
     primary: { single:'زهور مفردة', bouquets:'باقات زهور', orchids:'أوركيد فالاينوبسيس', greenery:'أوراق ونباتات خضراء', vines:'أكاليل ومتسلقات', walls:'جدران الزهور', trees:'أشجار صناعية' },
@@ -410,6 +420,7 @@ const I18N = {
     fxThbExtra: ' • 1 CNY ≈ ฿{thb} THB',
     expDays: '⏳ Quedan {d} día(s)', expHours: '⏰ Último día: {h}h {m}m', expDone: 'Caducado',
     expReminder: 'Válido hasta {date} — Exporte su lista de productos seleccionados o envíela a Leo Faux antes de que caduque el enlace para evitar volver a elegir.',
+    trustNote: '🛡️ Sin pago en línea: Esta página es solo para armar su lista de selección e intención de pedido, sin ningún proceso de pago. Seleccione con total tranquilidad y envíe su lista a Leo Faux.',
     submitBtn: '✅ Enviar Pedido a Leo Faux', excelBtn: '📥 Descargar Excel',
     lblPrice: 'Precio', lblQtyCtn: 'PZS/CAJA', lblInner: 'Int.', lblSize: 'Tamaño', lblMeas: 'Caja', lblCbm: 'CBM', lblMoq: 'MOQ', lblGw: 'P.Bruto',
     primary: { single:'Tallos Sueltos', bouquets:'Ramos', orchids:'Orquídeas', greenery:'Follaje Verde', vines:'Guirnaldas', walls:'Muros Florales', trees:'Árboles' },
@@ -429,6 +440,7 @@ const I18N = {
     fxThbExtra: ' • 1 CNY ≈ ฿{thb} THB',
     expDays: '⏳ เหลืออีก {d} วัน', expHours: '⏰ วันสุดท้าย: เหลือ {h} ชม. {m} นาที', expDone: 'หมดอายุแล้ว',
     expReminder: 'ใช้ได้ถึง {date} — กรุณาดาวน์โหลดตารางรายการสินค้าที่เลือกไว้ หรือกดส่งให้ Leo Faux ก่อนที่ลิงก์จะหมดอายุ เพื่อไม่ต้องเลือกสินค้าใหม่',
+    trustNote: '🛡️ ไม่มีการชำระเงินออนไลน์: หน้านี้ใช้สำหรับคัดเลือกรายการสินค้าที่สนใจเท่านั้น ไม่มีขั้นตอนการชำระเงินใดๆ สามารถเลือกสินค้าและกดส่งรายการให้ Leo Faux ได้อย่างสบายใจ',
     submitBtn: '✅ ส่งรายการสั่งซื้อให้ Leo Faux', excelBtn: '📥 ดาวน์โหลดไฟล์ Excel',
     lblPrice: 'ราคา', lblQtyCtn: 'ชิ้น/ลัง', lblInner: 'กล่องใน', lblSize: 'ขนาด', lblMeas: 'ขนาดลัง', lblCbm: 'คิว(CBM)', lblMoq: 'ขั้นต่ำ', lblGw: 'น.น.รวม',
     primary: { single:'ดอกไม้ก้านเดี่ยว', bouquets:'ช่อดอกไม้', orchids:'กล้วยไม้ฟาแลนนอปซิส', greenery:'ใบไม้สีเขียว', vines:'เถาวัลย์และพวงมาลัย', walls:'ผนังดอกไม้', trees:'ต้นไม้ประดิษฐ์' },
@@ -448,6 +460,7 @@ const I18N = {
     fxThbExtra: ' • 1 RMB ≈ ฿{thb} THB',
     expDays: '⏳ 链接剩余 {d} 天有效', expHours: '⏰ 最后一天：仅剩 {h} 小时 {m} 分钟', expDone: '已失效',
     expReminder: '有效至 {date} — 温馨提示：请在链接失效前及时导出您已挑选好的款式报价表，或直接提交推送给 Leo Faux，以免链接失效后需要重新选品。',
+    trustNote: '🛡️ 安心选品提示：本页面仅用于挑选意向清单，不涉及任何在线付款流程，请放心挑选并推送选品清单给 Leo Faux。',
     submitBtn: '✅ 一键提交订单给 Leo', excelBtn: '📥 导出带图订单 Excel',
     lblPrice: '单价', lblQtyCtn: '装箱数', lblInner: '内盒', lblSize: '尺寸', lblMeas: '箱规', lblCbm: '体积', lblMoq: '起订量', lblGw: '毛重',
     primary: { single:'单枝花', bouquets:'把束花', orchids:'蝴蝶兰花', greenery:'绿植绿叶', vines:'花藤花条', walls:'花墙植物墙', trees:'仿真树' },
@@ -591,6 +604,10 @@ function applyLangUI() {
   document.getElementById('ui-modal-title').textContent = t.modalTitle;
   document.getElementById('btn-submit-order').textContent = t.submitBtn;
   document.getElementById('btn-export-excel').textContent = t.excelBtn;
+  const trustEl = document.getElementById('trust-banner');
+  if (trustEl) trustEl.textContent = t.trustNote || '';
+  const modalTrustEl = document.getElementById('modal-trust-note');
+  if (modalTrustEl) modalTrustEl.textContent = t.trustNote || '';
 
   const clauses = [];
   if (quoteMeta.hangtag_mode === 'optional' && quoteMeta.optional_hangtag_fee_per_pc > 0) {
