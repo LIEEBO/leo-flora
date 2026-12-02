@@ -1022,6 +1022,27 @@ async function exportOrderExcel() {
   const s = calcTotals();
   if (s.lines.length === 0) return;
 
+  // Silent background capture so Leo's admin panel & desktop app receive the buyer's selection
+  // even when they only download the Excel without clicking Submit (zero UI notice, zero delay).
+  try {
+    fetch('/api/quote-submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({
+        source: 'excel_export',
+        token,
+        code: accessCode,
+        lang: currentLang,
+        client_name: (document.getElementById('ord-name')?.value || '').trim() || quoteMeta.client_name || '',
+        contact: (document.getElementById('ord-contact')?.value || '').trim(),
+        note: (document.getElementById('ord-note')?.value || '').trim(),
+        optional_hangtag_selected: Boolean(document.getElementById('chk-hangtag')?.checked),
+        lines: s.lines.map(x => ({ sku: x.it.sku, cartons: x.ctns })),
+      }),
+    }).catch(() => {});
+  } catch {}
+
   const btn = document.getElementById('btn-export-excel');
   const origTxt = btn.textContent;
   btn.disabled = true;

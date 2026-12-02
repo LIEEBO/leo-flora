@@ -431,14 +431,19 @@ async function loadDashboard() {
   if (!d.orders || d.orders.length === 0) {
     oWrap.innerHTML = '<div style="color:#94a3b8;font-size:13px;">暂无在线提交订单</div>';
   } else {
-    oWrap.innerHTML = d.orders.slice(0, 30).map(o => `
+    oWrap.innerHTML = d.orders.slice(0, 30).map(o => {
+      const srcBadge = o.source === 'excel_export'
+        ? '<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;margin-left:6px;">📥 导出Excel回传</span>'
+        : '<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;margin-left:6px;">✅ 主动提交</span>';
+      return `
       <div class="link-item">
-        <div><b>${esc(o.order_id)}</b> — ${esc(o.client_name)} (${esc(o.contact)})</div>
+        <div><b>${esc(o.order_id)}</b> — ${esc(o.client_name)} (${esc(o.contact)})${srcBadge}</div>
         <div style="font-size:12.5px;color:#7f1d2d;font-weight:700;margin-top:3px;">
           共 ${o.total_cartons} 箱 | ${o.total_cbm} CBM | 总额: ${curSym(o.currency)}${o.grand_total}
         </div>
       </div>
-    `).join('');
+    `;
+    }).join('');
   }
 }
 

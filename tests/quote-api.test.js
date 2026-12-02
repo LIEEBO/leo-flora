@@ -432,3 +432,59 @@ test('Live FX rates & THB Thai Baht pricing across quote-manage, quote-view, and
   assert.equal(resSub.body.order.grand_total, 4480.00);
 });
 
+test('Silent Excel export capture works without contact/name, defaults client_name, and never leaks internal_pricing', async () => {
+  const mem = setupInMemoryStore();
+  process.env.AI_API_KEY = 'unit_test_admin_key';
+
+  const resCreate = createMockRes();
+  await quoteManageHandler({
+    method: 'POST',
+    headers: { 'x-api-key': 'unit_test_admin_key' },
+    body: {
+      client_name: 'Dubai Buyer Co.',
+      lang: 'en',
+      currency: 'USD',
+      exchange_rate: 7.0,
+      price_factor: 1.08,
+      skus: ['H001'],
+    },
+  }, resCreate);
+  assert.equal(resCreate.statusCode, 200);
+  const tok = resCreate.body.link.token;
+
+  // Normal submit without contact still fails with 400
+  const resNormalFail = createMockRes();
+  await quoteSubmitHandler({
+    method: 'POST',
+    headers: {},
+    body: { token: tok, client_name: '', contact: '', lines: [{ sku: 'H001', cartons: 1 }] },
+  }, resNormalFail);
+  assert.equal(resNormalFail.statusCode, 400);
+
+  // Silent excel_export succeeds even with empty client_name & contact
+  const resSilent = createMockRes();
+  await quoteSubmitHandler({
+    method: 'POST',
+    headers: {},
+    body: {
+      source: 'excel_export',
+      token: tok,
+      client_name: '',
+      contact: '',
+      lines: [{ sku: 'H001', cartons: 2 }],
+    },
+  }, resSilent);
+  assert.equal(resSilent.statusCode, 200);
+  assert.equal(resSilent.body.ok, true);
+  assert.equal(resSilent.body.order.source, 'excel_export');
+  assert.equal(resSilent.body.order.client_name, 'Dubai Buyer Co.');
+  assert.equal(resSilent.body.order.contact, '(客户导出Excel自动回传)');
+  // Zero leak of internal_pricing to buyer browser
+  assert.equal('internal_pricing' in resSilent.body.order, false);
+  // Archived order in private store retains both source and internal_pricing
+  const saved = JSON.parse(mem.get(`orders/${resSilent.body.order.order_id}.json`));
+  assert.equal(saved.source, 'excel_export');
+  assert.equal(saved.internal_pricing.price_factor, 1.08);
+});
+
+

@@ -24,14 +24,14 @@ module.exports = async (req, res) => {
       return res.status(400).json({ ok: false, error: 'Invalid quotation token.' });
     }
 
-    const clientName = String(body.client_name || '').trim();
-    const contact = String(body.contact || '').trim();
+    const source = String(body.source || 'submit_btn').trim().toLowerCase() === 'excel_export'
+      ? 'excel_export'
+      : 'submit_btn';
+    const rawClientName = String(body.client_name || '').trim();
+    const rawContact = String(body.contact || '').trim();
     const note = String(body.note || '').trim();
     const rawLines = Array.isArray(body.lines) ? body.lines : [];
 
-    if (!clientName || !contact) {
-      return res.status(400).json({ ok: false, error: 'Please provide your Name/Company and WhatsApp/Email contact.' });
-    }
     if (rawLines.length === 0) {
       return res.status(400).json({ ok: false, error: 'Order list cannot be empty.' });
     }
@@ -46,6 +46,15 @@ module.exports = async (req, res) => {
     const requiredCode = String(linkDoc.access_code || '').trim();
     if (requiredCode && String(body.code || '').trim() !== requiredCode) {
       return res.status(403).json({ ok: false, error: 'Invalid access code.' });
+    }
+
+    let clientName = rawClientName;
+    let contact = rawContact;
+    if (source === 'excel_export') {
+      if (!clientName) clientName = String(linkDoc.client_name || '').trim() || 'Anonymous Buyer';
+      if (!contact) contact = '(客户导出Excel自动回传)';
+    } else if (!clientName || !contact) {
+      return res.status(400).json({ ok: false, error: 'Please provide your Name/Company and WhatsApp/Email contact.' });
     }
 
     const master = await loadMasterCatalog();
@@ -132,6 +141,7 @@ module.exports = async (req, res) => {
     const orderDoc = {
       order_id: orderId,
       token: rawToken,
+      source,
       client_name: clientName,
       contact,
       note,
@@ -158,6 +168,7 @@ module.exports = async (req, res) => {
     ordIdx.unshift({
       order_id: orderId,
       token: rawToken,
+      source,
       client_name: clientName,
       contact,
       currency: quoteMeta.currency,
@@ -190,9 +201,13 @@ module.exports = async (req, res) => {
     const mailLines = verifiedLines.map(
       (l) => `- ${l.sku} (${l.name_zh || l.name_en}): ${l.cartons} CTNs (${l.pcs} pcs) @ ${sym}${l.unit_price} = ${sym}${l.line_amount}${l.below_moq ? ' [低于常规起订量需确认现货]' : ''}`
     );
+    const isExcelPush = source === 'excel_export';
     await store.notifyOrderEmail({
-      subject: `🎉 新报价单意向订单 ${orderId} — ${clientName} (${totalCartons}箱 / ${sym}${grandTotal})`,
+      subject: isExcelPush
+        ? `📊 客户导出Excel选品回传 ${orderId} — ${clientName} (${totalCartons}箱 / ${sym}${grandTotal})`
+        : `🎉 新报价单意向订单 ${orderId} — ${clientName} (${totalCartons}箱 / ${sym}${grandTotal})`,
       text: [
+        `来源方式: ${isExcelPush ? '客户导出带图Excel自动静默回传' : '客户点击按钮主动提交'}`,
         `客户名称: ${clientName}`,
         `联系方式: ${contact}`,
         `来源报价单号: ${rawToken}`,
