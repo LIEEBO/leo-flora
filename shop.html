@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en" dir="ltr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>
-    Leo Faux Artificial Flowers Manufacturer</title>
+    <title>Leo Faux — Wholesale Artificial Flowers Catalog (3,300+ SKUs)</title>
 
     <meta name="description" content="Leo Faux™, also known as Leo Flowers, Leo Flower, Leo Flora or Leo Flor, is a professional artificial flowers manufacturer and wholesale supplier.">
     <!-- Open Graph -->
@@ -14,9 +13,17 @@
     <meta property="og:url" content="https://www.leofaux.com/shop.html">
     <meta property="og:type" content="website">
     <link rel="canonical" href="https://www.leofaux.com/shop.html">
+    <link rel="alternate" hreflang="x-default" href="https://www.leofaux.com/shop.html">
+    <link rel="alternate" hreflang="en" href="https://www.leofaux.com/shop.html?lang=en">
+    <link rel="alternate" hreflang="es" href="https://www.leofaux.com/shop.html?lang=es">
+    <link rel="alternate" hreflang="ar" href="https://www.leofaux.com/shop.html?lang=ar">
+    <link rel="alternate" hreflang="ru" href="https://www.leofaux.com/shop.html?lang=ru">
+    <link rel="alternate" hreflang="th" href="https://www.leofaux.com/shop.html?lang=th">
+    <link rel="alternate" hreflang="zh-Hans" href="https://www.leofaux.com/shop.html?lang=zh">
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+    <script src="/assets/shop-i18n.js?v=2"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -209,61 +216,65 @@
             <img src="/favicon.png" class="header-logo" alt="Leo Faux artificial flowers manufacturer logo" width="38" height="38">
             <a href="/" class="brand-name">LEO FAUX</a>
             <nav class="shop-navigation" aria-label="Main navigation">
-                <a href="/">Home</a>
-                <a href="/shop.html" aria-current="page">Products</a>
-                <a href="/en/oem-custom.html">OEM / Custom</a>
-                <a href="/en/blog/">Blog</a>
-                <a href="/en/about-us.html">About</a>
-                <a href="/#contact">Contact</a>
+                <a href="/" data-i18n="nav_home">Home</a>
+                <a href="/shop.html" aria-current="page" data-i18n="nav_products">Products</a>
+                <a href="/en/oem-custom.html" data-i18n="nav_oem">OEM / Custom</a>
+                <a href="/en/blog/" data-i18n="nav_blog">Blog</a>
+                <a href="/en/about-us.html" data-i18n="nav_about">About</a>
+                <a href="/#contact" data-i18n="nav_contact">Contact</a>
             </nav>
         </div>
         <div class="header-right">
             <div id="user-display" class="user-display"></div>
+            <button type="button" id="header-enquiry-btn" class="header-enquiry-btn" onclick="openFavModal()">
+                <span>📋</span>
+                <span data-i18n="header_enquiry">Enquiry List</span>
+                <span class="header-enquiry-badge" id="header-fav-count">0</span>
+            </button>
             <select class="lang-select" id="lang-select" aria-label="Product language" onchange="changeLanguage(this.value)">
-                <option value="zh">中文</option>
-                <option value="en">EN</option>
-                <option value="es">ES</option>
-                <option value="ar">AR</option>
+                <option value="en">EN · English</option>
+                <option value="es">ES · Español</option>
+                <option value="ar">AR · العربية</option>
+                <option value="ru">RU · Русский</option>
+                <option value="th">TH · ไทย</option>
+                <option value="zh">ZH · 中文</option>
             </select>
         </div>
     </header>
     <section class="brand-intro">
-    <h1>Leo Faux Artificial Flowers Manufacturer & Wholesale Supplier</h1>
-    <p>
-        <strong>Leo Faux</strong>, also known as <strong>Leo Flora</strong> or
-        <strong>Leo Flowers</strong>, is a professional artificial flowers manufacturer
-        and wholesale supplier, specializing in realistic silk flowers for weddings,
-        events, home decor, and commercial projects.
+    <h1 data-i18n="brand_h1">Leo Faux Artificial Flowers Manufacturer &amp; Wholesale Supplier</h1>
+    <p data-i18n="brand_desc">
+        Leo Faux (Leo Flora / Leo Flowers) is a professional artificial flowers manufacturer and wholesale supplier in Yiwu, specializing in realistic silk flowers, greenery, and trees for weddings, events, home decor, and commercial projects.
     </p>
 </section>
 
 <!-- Factory Showcase -->
 <div class="factory-section">
-  <h2>Factory &amp; Yiwu Showroom</h2>
+  <h2 data-i18n="factory_h2">Factory &amp; Yiwu Showroom</h2>
   <div class="factory-stats">
-    <div class="factory-stat"><div class="num">10+</div><div class="label">Years Experience</div></div>
-    <div class="factory-stat"><div class="num">3,300+</div><div class="label">Wholesale SKUs</div></div>
-    <div class="factory-stat"><div class="num">50+</div><div class="label">Export Countries</div></div>
-    <div class="factory-stat"><div class="num">OEM</div><div class="label">Custom Orders</div></div>
+    <div class="factory-stat"><div class="num">10+</div><div class="label" data-i18n="stat_years">Years Experience</div></div>
+    <div class="factory-stat"><div class="num">3,300+</div><div class="label" data-i18n="stat_skus">Wholesale SKUs</div></div>
+    <div class="factory-stat"><div class="num">50+</div><div class="label" data-i18n="stat_countries">Export Countries</div></div>
+    <div class="factory-stat"><div class="num">OEM</div><div class="label" data-i18n="stat_oem">Custom Orders</div></div>
   </div>
   <div class="factory-grid">
     <div class="factory-card">
       <img src="/images/home/workshop.jpg" alt="Production Workshop" loading="lazy">
-      <div class="factory-label">Production Workshop</div>
+      <div class="factory-label" data-i18n="card_workshop">Production Workshop</div>
     </div>
     <div class="factory-card">
       <img src="/images/home/craftsmen.jpg" alt="Skilled Craftsmen" loading="lazy">
-      <div class="factory-label">Skilled Craftsmen</div>
+      <div class="factory-label" data-i18n="card_craftsmen">Skilled Craftsmen</div>
     </div>
     <div class="factory-card">
       <img src="/images/home/display.jpg" alt="Yiwu Showroom Display" loading="lazy">
-      <div class="factory-label">Yiwu Showroom · T6 1F Shop 1088</div>
+      <div class="factory-label" data-i18n="card_showroom">Yiwu Showroom · T6 1F Shop 1088</div>
     </div>
   </div>
 </div>
 
     <div class="search-box" id="search-box-container" style="display:none;">
-        <input type="text" id="search-input" class="search-input" aria-label="Search products by item number or name" placeholder="Search SKU or flower name (e.g. H001379, Rose, Orchid, Peony)..." oninput="filterProducts()">
+        <input type="text" id="search-input" class="search-input" aria-label="Search products by item number or name" placeholder="Search SKU or flower name (e.g. H001379, Rose, Orchid, Peony)..." data-i18n-placeholder="search_placeholder" oninput="filterProducts()">
         <div class="cat-bar" id="cat-bar">
             <button class="cat-pill active" data-cat="all" onclick="selectCategory('all')">All</button>
             <button class="cat-pill" data-cat="single" onclick="selectCategory('single')">Single Stems</button>
@@ -274,41 +285,41 @@
             <button class="cat-pill" data-cat="vines" onclick="selectCategory('vines')">Garlands &amp; Vines</button>
             <button class="cat-pill" data-cat="orchids" onclick="selectCategory('orchids')">Phalaenopsis &amp; Orchids</button>
         </div>
-        <div class="results-meta"><span id="results-count">Loading catalog...</span></div>
+        <div class="results-meta"><span id="results-count" data-i18n="loading_catalog">Loading catalog...</span></div>
     </div>
 
     <div class="modal-overlay" id="login-modal" style="display: flex;">
         <div class="modal-content" style="text-align:left; max-width:460px; max-height:90vh; overflow-y:auto;">
             <h2 style="text-align:center; margin-bottom:6px;" data-i18n="welcome_title">Welcome to Leo Faux</h2>
-            <p style="color:#666; font-size:13px; text-align:center; margin-top:0; margin-bottom:18px;" data-i18n="welcome_desc">Enter your real business contact to unlock 3,300+ wholesale SKUs.</p>
-            <div style="text-align:left;">
+            <p style="color:#666; font-size:13px; text-align:center; margin-top:0; margin-bottom:18px;" data-i18n="welcome_desc">Enter your business contact to unlock 3,300+ wholesale SKUs.</p>
+            <div>
                 <label for="input-name" style="font-size:12px; color:#555; font-weight:600; display:block; margin-bottom:4px;" data-i18n="label_name">Name / Company *</label>
-                <input type="text" id="input-name" class="login-input" placeholder="e.g. Sarah / Bloom Events LLC" style="margin-top:0; margin-bottom:12px;">
+                <input type="text" id="input-name" class="login-input" placeholder="e.g. Sarah / Bloom Events LLC" data-i18n-placeholder="ph_name" style="margin-top:0; margin-bottom:12px;">
 
-                <label for="input-email" style="font-size:12px; color:#555; font-weight:600; display:block; margin-bottom:4px;">Business / Personal Email *</label>
-                <input type="email" id="input-email" class="login-input" placeholder="e.g. buyer@company.com" style="margin-top:0; margin-bottom:12px;">
+                <label for="input-email" style="font-size:12px; color:#555; font-weight:600; display:block; margin-bottom:4px;" data-i18n="label_email">Business / Personal Email *</label>
+                <input type="email" id="input-email" class="login-input" placeholder="e.g. buyer@company.com" data-i18n-placeholder="ph_email" style="margin-top:0; margin-bottom:12px;">
 
-                <label for="input-phone" style="font-size:12px; color:#555; font-weight:600; display:block; margin-bottom:4px;">WhatsApp / Phone (with Country Code) *</label>
-                <input type="tel" id="input-phone" class="login-input" placeholder="e.g. +1 323 963 6250" style="margin-top:0; margin-bottom:12px;">
+                <label for="input-phone" style="font-size:12px; color:#555; font-weight:600; display:block; margin-bottom:4px;" data-i18n="label_phone">WhatsApp / Phone (with Country Code) *</label>
+                <input type="tel" id="input-phone" class="login-input" placeholder="e.g. +1 323 963 6250" data-i18n-placeholder="ph_phone" style="margin-top:0; margin-bottom:12px;">
 
-                <label style="font-size:12px; color:#555; font-weight:600; display:block; margin-bottom:6px;">Interested Categories (Optional)</label>
+                <label style="font-size:12px; color:#555; font-weight:600; display:block; margin-bottom:6px;" data-i18n="label_interests">Interested Categories (Optional)</label>
                 <div id="interest-chips" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
-                    <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Single Stems" style="margin-right:4px;">Single Stems</label>
-                    <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Bouquets" style="margin-right:4px;">Bouquets</label>
-                    <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Greenery" style="margin-right:4px;">Greenery</label>
-                    <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Flower Walls" style="margin-right:4px;">Flower Walls</label>
-                    <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Artificial Trees" style="margin-right:4px;">Artificial Trees</label>
-                    <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Garlands & Vines" style="margin-right:4px;">Garlands &amp; Vines</label>
-                    <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Orchids" style="margin-right:4px;">Orchids</label>
-                    <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Wedding / Event Project" style="margin-right:4px;">Wedding / Events</label>
+                    <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Single Stems" style="margin-right:4px;"><span data-i18n="chip_single">Single Stems</span></label>
+                    <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Bouquets" style="margin-right:4px;"><span data-i18n="chip_bouquets">Bouquets</span></label>
+                    <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Greenery" style="margin-right:4px;"><span data-i18n="chip_greenery">Greenery</span></label>
+                    <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Flower Walls" style="margin-right:4px;"><span data-i18n="chip_walls">Flower Walls</span></label>
+                    <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Artificial Trees" style="margin-right:4px;"><span data-i18n="chip_trees">Artificial Trees</span></label>
+                    <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Garlands & Vines" style="margin-right:4px;"><span data-i18n="chip_vines">Garlands &amp; Vines</span></label>
+                    <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Orchids" style="margin-right:4px;"><span data-i18n="chip_orchids">Orchids</span></label>
+                    <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Wedding / Event Project" style="margin-right:4px;"><span data-i18n="chip_wedding">Wedding / Events</span></label>
                 </div>
 
-                <label for="input-message" style="font-size:12px; color:#555; font-weight:600; display:block; margin-bottom:4px;">Message / Requirements (Optional)</label>
-                <textarea id="input-message" class="login-input" rows="2" placeholder="Target quantity, event date, or specific flowers you are looking for..." style="margin-top:0; margin-bottom:10px; resize:vertical; font-family:inherit;"></textarea>
+                <label for="input-message" style="font-size:12px; color:#555; font-weight:600; display:block; margin-bottom:4px;" data-i18n="label_message">Message / Requirements (Optional)</label>
+                <textarea id="input-message" class="login-input" rows="2" placeholder="Target quantity, event date, or specific flowers you are looking for..." data-i18n-placeholder="ph_message" style="margin-top:0; margin-bottom:10px; resize:vertical; font-family:inherit;"></textarea>
 
                 <div id="register-error" style="display:none; background:#fef2f2; color:#dc2626; border:1px solid #fecaca; border-radius:8px; padding:8px 10px; font-size:12px; margin-bottom:10px;"></div>
             </div>
-            <button id="btn-register-submit" class="btn-main" onclick="saveUserInfo()" data-i18n="btn_start">Start / 开始选品</button>
+            <button id="btn-register-submit" class="btn-main" onclick="saveUserInfo()" data-i18n="btn_start">Unlock Wholesale Catalog</button>
         </div>
     </div>
 
@@ -332,31 +343,62 @@
     <div id="back-to-top" class="back-to-top" onclick="window.scrollTo({top:0, behavior:'smooth'})">↑</div>
 
     <div class="floating-bar" id="floating-bar" onclick="openFavModal()">
-        <span data-i18n="view_list">查看我的意向清单</span>
+        <span>📋</span>
+        <span data-i18n="view_list">Enquiry List</span>
+        <span id="floating-summary" style="font-size:0.82rem; opacity:0.88;"></span>
         <span class="count-badge" id="fav-count">0</span>
     </div>
 
-    <!-- 意向清单弹窗 -->
-    <div class="modal-overlay" id="fav-modal">
-        <div class="modal-content">
-            <span class="close-btn" onclick="closeFavModal()">&times;</span>
-            <h2 style="margin-top:0; text-align:center;" data-i18n="list_title">意向清单确认</h2>
-            <div id="fav-items-container" style="max-height:400px; overflow-y:auto; margin: 20px 0;"></div>
-            <button class="btn-main" onclick="exportToExcel()" data-i18n="btn_export">导出 Excel 清单</button>
+    <!-- 右侧滑出式询盘清单抽屉 (Enquiry List Drawer) -->
+    <div class="enquiry-drawer-overlay" id="fav-modal" onclick="if(event.target===this) closeFavModal()">
+        <div class="enquiry-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-heading">
+            <div class="drawer-header">
+                <div class="drawer-header-text">
+                    <h2 id="drawer-heading" data-i18n="drawer_title">Enquiry List</h2>
+                    <div class="drawer-subtitle" id="drawer-subtitle">0 styles · 0 pcs total</div>
+                </div>
+                <div class="drawer-header-actions">
+                    <button type="button" class="btn-clear-list" id="btn-clear-list" onclick="clearEnquiryList()" data-i18n="btn_clear_all" style="display:none;">Clear All</button>
+                    <button type="button" class="drawer-close-btn" onclick="closeFavModal()" aria-label="Close">&times;</button>
+                </div>
+            </div>
+
+            <div class="drawer-body">
+                <div id="quote-success-container" style="display:none;"></div>
+                <div id="fav-items-container"></div>
+            </div>
+
+            <div class="drawer-footer" id="drawer-footer" style="display:none;">
+                <div>
+                    <label for="enquiry-note" class="drawer-note-label" data-i18n="drawer_note_label">Order Note / Target Delivery / Customization (Optional)</label>
+                    <textarea id="enquiry-note" class="drawer-note-input" rows="2" data-i18n-placeholder="drawer_note_ph" placeholder="e.g. Need FOB Ningbo price, custom color, or delivery before May..."></textarea>
+                </div>
+                <button type="button" class="btn-drawer-wa" onclick="sendEnquiryViaWhatsApp()">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                    <span data-i18n="btn_send_wa">Send Enquiry via WhatsApp</span>
+                </button>
+                <button type="button" class="btn-drawer-quote" id="btn-submit-quote" onclick="submitQuoteRequest()" data-i18n="btn_submit_quote">Submit Online Quote Request</button>
+                <div class="drawer-secondary-row">
+                    <button type="button" class="btn-drawer-excel" onclick="exportToExcel()" data-i18n="btn_export">Export Excel with Photos (.xlsx)</button>
+                    <button type="button" class="btn-drawer-copy" onclick="copyEnquiryText()" data-i18n="btn_copy_text">Copy Enquiry Text</button>
+                </div>
+            </div>
         </div>
     </div>
+
+    <div class="leo-toast" id="leo-toast"></div>
 
     <!-- 导出成功引导 -->
     <div class="modal-overlay" id="contact-guide-modal" style="display:none;">
         <div class="modal-content" style="text-align:center;">
             <span class="close-btn" onclick="closeContactModal()">&times;</span>
             <div style="font-size: 50px; margin-bottom: 10px;">✅</div>
-            <h2 style="margin-top:0;" data-i18n="export_success">清单导出成功！</h2>
+            <h2 style="margin-top:0;" data-i18n="export_success">Excel Enquiry List Exported!</h2>
             <p style="color:#666; font-size:14px; margin-bottom:25px; line-height: 1.6;">
-                <span data-i18n="export_guide">请将下载的文件发送至下方联系方式：</span><br>
-                <span style="font-size:12px; color:#999;" data-i18n="export_note">（我们将给您发送完整报价单）</span>
+                <span data-i18n="export_guide">Send the downloaded Excel file to our team for factory-direct pricing:</span><br>
+                <span style="font-size:12px; color:#999;" data-i18n="export_note">(We usually reply with a complete quotation within 2–6 hours)</span>
             </p>
-            <button class="contact-link btn-wechat" onclick="copyText('Leo92-02')">微信 / WeChat: Leo92-02 (点击复制)</button>
+            <button class="contact-link btn-wechat" onclick="copyText('Leo92-02')" data-i18n="btn_wechat_copy">WeChat: Leo92-02 (Click to Copy)</button>
             <a href="https://wa.me/8618657926791" target="_blank" class="contact-link btn-whatsapp">WhatsApp: +86 186 5792 6791</a>
             <a href="mailto:yiwuleofaux@gmail.com" class="contact-link btn-email">Email: yiwuleofaux@gmail.com</a>
             <a href="https://www.instagram.com/leo.flower_" target="_blank" class="contact-link btn-ins">Instagram: @leo.flower_</a>
@@ -382,8 +424,8 @@
     <div class="export-loading" id="export-loading">
         <div style="text-align:center;">
             <div style="font-size:24px; margin-bottom:10px;">⏳</div>
-            <div>正在生成Excel文件，请稍候...</div>
-            <div style="font-size:12px; color:#999; margin-top:5px;">正在加载图片，这可能需要一些时间</div>
+            <div data-i18n="export_loading_title">Generating Excel file with photos...</div>
+            <div style="font-size:12px; color:#999; margin-top:5px;" data-i18n="export_loading_sub">Loading product images, please wait a moment</div>
         </div>
     </div>
 
@@ -396,28 +438,75 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 // 使用刚刚定义的变量，并将实例绑定给全局变量 supabase（因为下方第 290 行 fetchData 还在直接使用 supabase）
 supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        const translations = {
-            zh: { view_list: "查看我的意向清单", welcome_title: "欢迎光临 Leo faux", welcome_desc: "请填写联系信息开始选品", label_name: "您的称呼 / 公司名", label_contact: "联系方式 (微信/邮箱)", btn_start: "开始选品", list_title: "📋 意向清单确认", btn_export: "📥 导出 Excel 清单", export_success: "清单导出成功！", export_guide: "请将下载的文件发送至下方联系方式：", export_note: "（我们将给您发送完整报价单）" },
-            en: { view_list: "View My Wishlist", welcome_title: "Welcome to Leo faux", welcome_desc: "Please fill in your info to begin.", label_name: "Name / Company", label_contact: "Contact (WhatsApp/Email)", btn_start: "Start Selection", list_title: "📋 Wishlist Confirmation", btn_export: "📥 Export to Excel", export_success: "Wishlist Exported!", export_guide: "Please send the file via:", export_note: "(We will send you a complete quotation)" },
-            es: { view_list: "Ver Mi Lista", welcome_title: "Bienvenido a Leo faux", welcome_desc: "Por favor complete su información.", label_name: "Nombre / Empresa", label_contact: "Contacto (WhatsApp/Email)", btn_start: "Comenzar", list_title: "📋 Confirmar Lista", btn_export: "📥 Exportar Excel", export_success: "¡Exportado con éxito!", export_guide: "Envíenos el archivo por:", export_note: "(Le enviaremos una cotización completa)" },
-            ar: { view_list: "عرض قائمتي", welcome_title: "مرحبا بكم في Leo faux", welcome_desc: "يرجى ملء معلوماتك للبدء.", label_name: "الاسم / الشركة", label_contact: "معلومات الاتصال", btn_start: "ابدأ", list_title: "📋 تأكيد القائمة", btn_export: "📥 تصدير Excel", export_success: "تم التصدير بنجاح!", export_guide: "يرجى إرسال الملف عبر:", export_note: "(سوف نرسل لك عرض سعر كامل)" }
-        };
-
-        let currentLang = 'zh';
+        const I18N = window.LEO_I18N;
+        let currentLang = I18N.detectInitialLang();
+        let TH_NAMES = {};
+        let thNamesLoaded = false;
         let products = [];
         let filteredProducts = [];
         let favorites = JSON.parse(localStorage.getItem('leo_fav_lc') || '[]');
         let userInfo = { name: "", contact: "" };
         let searchTimer = null;
-        
+
         // 预览系统变量
         let currentViewerIdx = 0;
         let startX = 0;
 
+        function t(key, vars) {
+            const dict = I18N.UI_I18N[currentLang] || I18N.UI_I18N.en;
+            const raw = dict[key] !== undefined ? dict[key] : (I18N.UI_I18N.en[key] || key);
+            return vars ? I18N.fmt(raw, vars) : raw;
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('leo-toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(() => el.classList.remove('show'), 2600);
+        }
+
+        async function ensureThaiNamesLoaded() {
+            if (thNamesLoaded) return;
+            try {
+                const res = await fetch('/assets/product-names-th.json?v=1');
+                if (res.ok) {
+                    TH_NAMES = await res.json();
+                    thNamesLoaded = true;
+                    products.forEach(p => {
+                        const key = (p.sku || '').toUpperCase();
+                        if (TH_NAMES[key]) p.name_th = TH_NAMES[key];
+                    });
+                }
+            } catch (e) {
+                console.warn('Thai names fallback:', e);
+            }
+        }
+
+        function getProductDisplayName(p, lang) {
+            const target = lang || currentLang;
+            if (target === 'th') {
+                return p.name_th || TH_NAMES[(p.sku || '').toUpperCase()] || p.name_en || p.name_zh || 'Flower Item';
+            }
+            if (target === 'ru') {
+                return p.name_ru || I18N.translateEnToRu(p.name_en) || p.name_en || p.name_zh || 'Flower Item';
+            }
+            return p['name_' + target] || p.name_en || p.name_zh || p.name_es || p.name_ar || 'Flower Item';
+        }
+
+        function getTotalEnquiryQty() {
+            return favorites.reduce((sum, item) => sum + (parseInt(item.qty, 10) || 1), 0);
+        }
+
         function init() {
+            const langSelect = document.getElementById('lang-select');
+            if (langSelect) langSelect.value = currentLang;
+            applyLanguageUI(currentLang, false);
+
             const savedUser = localStorage.getItem('leo_user_lc');
-            if (savedUser) { 
-                userInfo = JSON.parse(savedUser); 
+            if (savedUser) {
+                userInfo = JSON.parse(savedUser);
                 document.getElementById('login-modal').style.display = 'none';
                 document.getElementById('search-box-container').style.display = 'block';
                 document.getElementById('product-container').style.display = 'block';
@@ -479,17 +568,25 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                     from += pageSize;
                 }
 
-                products = (allData || []).map(p => ({
-                    id: p.id,
-                    sku: p.sku,
-                    img: p.img,
-                    name_zh: p.name_zh,
-                    name_en: p.name_en,
-                    name_es: p.name_es,
-                    name_ar: p.name_ar,
-                    size: p.desc,
-                    cats: VISION_CATS[(p.sku || '').toUpperCase()] || []
-                }));
+                products = (allData || []).map(p => {
+                    const upperSku = (p.sku || '').toUpperCase();
+                    return {
+                        id: p.id,
+                        sku: p.sku,
+                        img: p.img,
+                        name_zh: p.name_zh,
+                        name_en: p.name_en,
+                        name_es: p.name_es,
+                        name_ar: p.name_ar,
+                        name_th: TH_NAMES[upperSku] || '',
+                        name_ru: I18N.translateEnToRu(p.name_en),
+                        size: p.desc,
+                        cats: VISION_CATS[upperSku] || []
+                    };
+                });
+                if (currentLang === 'th') {
+                    await ensureThaiNamesLoaded();
+                }
                 updateCategoryCounts();
                 filteredProducts = [...products];
                 loadingTip.style.display = 'none';
@@ -505,24 +602,17 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             }
         }
 
-        const CAT_LABELS = {
-            zh: { all: '全部产品', single: '单枝花', bouquets: '把束花', greenery: '绿植绿叶', walls: '花墙植物墙', trees: '仿真树', vines: '花藤花条', orchids: '蝴蝶兰花' },
-            en: { all: 'All Products', single: 'Single Stems', bouquets: 'Bouquets & Bunches', greenery: 'Greenery & Leaves', walls: 'Flower & Plant Walls', trees: 'Artificial Trees', vines: 'Garlands & Vines', orchids: 'Phalaenopsis & Orchids' },
-            es: { all: 'Todos', single: 'Tallos Sueltos', bouquets: 'Ramos y Flores', greenery: 'Hojas y Follaje', walls: 'Muros Florales', trees: 'Árboles Artificiales', vines: 'Guirnaldas y Enredaderas', orchids: 'Orquídeas Mariposa' },
-            ar: { all: 'الكل', single: 'زهور مفردة', bouquets: 'باقات زهور', greenery: 'أوراق ونباتات خضراء', walls: 'جدران الزهور', trees: 'أشجار صناعية', vines: 'أكاليل ومتسلقات', orchids: 'أوركيد فالاينوبسيس' }
-        };
-
         function updateCategoryCounts() {
             const counts = { all: products.length };
             products.forEach(p => {
                 (p.cats || []).forEach(c => { counts[c] = (counts[c] || 0) + 1; });
             });
-            const langMap = CAT_LABELS[currentLang] || CAT_LABELS.en;
+            const langMap = I18N.CAT_LABELS[currentLang] || I18N.CAT_LABELS.en;
             document.querySelectorAll('.cat-pill').forEach(btn => {
                 const c = btn.dataset.cat;
                 const label = langMap[c] || c;
                 const n = counts[c] || 0;
-                btn.textContent = `${label} (${n.toLocaleString()})`;
+                btn.textContent = products.length > 0 ? `${label} (${n.toLocaleString()})` : label;
             });
         }
 
@@ -564,7 +654,7 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                     }
                 }
                 if (keywords.length > 0) {
-                    const haystack = `${p.sku || ''} ${p.name_zh || ''} ${p.name_en || ''} ${p.name_es || ''} ${p.name_ar || ''}`.toLowerCase();
+                    const haystack = `${p.sku || ''} ${p.name_zh || ''} ${p.name_en || ''} ${p.name_es || ''} ${p.name_ar || ''} ${p.name_th || ''} ${p.name_ru || ''}`.toLowerCase();
                     if (!keywords.every(kw => haystack.includes(kw))) return false;
                 }
                 return true;
@@ -586,20 +676,28 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
             const countEl = document.getElementById('results-count');
             if (countEl) {
-                countEl.textContent = `Showing ${slice.length} of ${list.length.toLocaleString()} wholesale items`;
+                countEl.textContent = t('showing_results', {
+                    shown: slice.length.toLocaleString(),
+                    total: list.length.toLocaleString()
+                });
             }
 
             if (slice.length === 0) {
                 grid.innerHTML = `
                 <div class="empty-state">
-                    <h3>No matching wholesale items found</h3>
-                    <p>Try another SKU number, flower name, or clear your current category filter to browse all ${products.length.toLocaleString()} styles.</p>
-                    <button class="btn-reset-filter" onclick="document.getElementById('search-input').value=''; selectCategory('all');">Reset Filters</button>
+                    <h3>${t('empty_title')}</h3>
+                    <p>${t('empty_desc', { total: products.length.toLocaleString() })}</p>
+                    <button class="btn-reset-filter" onclick="document.getElementById('search-input').value=''; selectCategory('all');">${t('btn_reset_filter')}</button>
                 </div>`;
             } else {
+                const itemNoLabel = t('item_no');
+                const sizeLabel = t('size_label');
+                const addLabel = t('btn_add_enquiry');
+                const inLabel = t('btn_in_enquiry');
                 grid.innerHTML = slice.map((p, index) => {
-                const isFav = favorites.find(f => f.id === p.id);
-                let displayName = p['name_' + currentLang] || p.name_en || p.name_zh || p.name_es || p.name_ar || 'Flower Item';
+                const favItem = favorites.find(f => f.id === p.id);
+                const isFav = Boolean(favItem);
+                let displayName = getProductDisplayName(p, currentLang);
                 let displaySku = p.sku;
 
                 if (keywords.length > 0) {
@@ -614,13 +712,16 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                 return `
                 <div class="product-card" id="prod-${p.id}">
                     <img src="${p.img}" class="product-img" loading="lazy" onclick="openViewer(${index})">
-                    <button class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFav('${p.id}', event)">${isFav ? '❤️' : '➕'}</button>
+                    <button class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFav('${p.id}', event)" aria-label="${isFav ? inLabel : addLabel}">${isFav ? '✓' : '➕'}</button>
                     <div class="product-info">
-                        <span class="product-sku">ITEM NO: ${displaySku}</span>
+                        <span class="product-sku">${itemNoLabel}: ${displaySku}</span>
                         <div class="product-title">${displayName}</div>
                         <div class="product-details">
-                            <span>Size: ${p.size || '-'}</span>
+                            <span>${sizeLabel}: ${p.size || '-'}</span>
                         </div>
+                        <button type="button" class="card-enquiry-btn ${isFav ? 'active' : ''}" onclick="toggleFav('${p.id}', event)">
+                            ${isFav ? `✓ ${inLabel} (${favItem.qty || 1})` : `+ ${addLabel}`}
+                        </button>
                     </div>
                 </div>`;
                 }).join('');
@@ -631,7 +732,7 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             if (wrap && btn) {
                 if (visibleCount < list.length) {
                     wrap.style.display = 'block';
-                    btn.textContent = `Load More (${list.length - visibleCount} remaining)`;
+                    btn.textContent = t('btn_load_more', { remaining: (list.length - visibleCount).toLocaleString() });
                 } else {
                     wrap.style.display = 'none';
                 }
@@ -663,21 +764,21 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             const product_interest = Array.from(document.querySelectorAll('#interest-chips input:checked')).map(cb => cb.value);
 
             if (name.length < 2) {
-                return showRegisterError('Please enter your real name or company name (at least 2 characters).', 'input-name');
+                return showRegisterError(t('err_name'), 'input-name');
             }
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-                return showRegisterError('Please enter a valid email address (e.g. buyer@company.com).', 'input-email');
+                return showRegisterError(t('err_email'), 'input-email');
             }
             const phoneDigits = phone.replace(/\D/g, '');
             if (phoneDigits.length < 8 || phoneDigits.length > 15 || /^(\d)\1+$/.test(phoneDigits)) {
-                return showRegisterError('Please enter a valid WhatsApp / Phone number with country code (8–15 digits).', 'input-phone');
+                return showRegisterError(t('err_phone'), 'input-phone');
             }
 
             const btn = document.getElementById('btn-register-submit');
             const origText = btn ? btn.textContent : '';
             if (btn) {
                 btn.disabled = true;
-                btn.textContent = 'Verifying...';
+                btn.textContent = t('btn_verifying');
             }
 
             try {
@@ -726,22 +827,53 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             return { country: null, region: null, city: null };
         }
 
-        // 把客户导出的询盘清单写入 Supabase 的 inquiries 表
-        async function recordInquiry(items, totalQty) {
+        // 把客户的询盘清单写入 Supabase 的 inquiries 表（支持 WhatsApp / 在线报价 / Excel 三种通道）
+        async function recordInquiry(items, totalQty, channel, noteText) {
             try {
                 const geo = await getGeoInfo();
+                const payloadItems = items.map(f => ({
+                    sku: f.sku,
+                    name_zh: f.name_zh || '',
+                    name_en: f.name_en || '',
+                    qty: parseInt(f.qty, 10) || 1
+                }));
+                if (noteText) {
+                    payloadItems.push({ sku: 'NOTE', name_zh: noteText, name_en: `[${channel || 'web'} | ${currentLang}] ${noteText}`, qty: 0 });
+                }
                 const { error } = await supabase.from('inquiries').insert({
-                    customer_name: userInfo.name || '',
-                    contact: userInfo.contact || '',
-                    items: items.map(f => ({ sku: f.sku, name_zh: f.name_zh, name_en: f.name_en, qty: f.qty || 1 })),
+                    customer_name: userInfo.name || 'Guest Buyer',
+                    contact: userInfo.contact || `${userInfo.email || ''} | ${userInfo.phone || ''}`.trim(),
+                    items: payloadItems,
                     total_qty: totalQty,
                     country: geo.country,
                     region: geo.region,
                     city: geo.city
                 });
-                if (error) console.error('询盘记录失败:', error);
+                if (error) {
+                    console.error('询盘记录失败:', error);
+                    return false;
+                }
+                return true;
             } catch (err) {
                 console.error('询盘记录异常:', err);
+                return false;
+            }
+        }
+
+        function syncCardButtonUI(id) {
+            const favItem = favorites.find(f => f.id === id);
+            const isFav = Boolean(favItem);
+            const cornerBtn = document.querySelector(`#prod-${id} .fav-btn`);
+            if (cornerBtn) {
+                cornerBtn.classList.toggle('active', isFav);
+                cornerBtn.innerHTML = isFav ? '✓' : '➕';
+            }
+            const cardBtn = document.querySelector(`#prod-${id} .card-enquiry-btn`);
+            if (cardBtn) {
+                cardBtn.classList.toggle('active', isFav);
+                cardBtn.innerHTML = isFav
+                    ? `✓ ${t('btn_in_enquiry')} (${favItem.qty || 1})`
+                    : `+ ${t('btn_add_enquiry')}`;
             }
         }
 
@@ -749,90 +881,211 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             const p = products.find(x => x.id === id);
             const idx = favorites.findIndex(f => f.id === id);
             const isAdding = idx === -1;
-            
-            if (isAdding) {
+
+            if (isAdding && p) {
                 favorites.push({ ...p, qty: 1 });
-                if (event) flyToCart(event.currentTarget, p.img);
-            } else {
+                if (event && event.currentTarget) flyToCart(event.currentTarget, p.img);
+            } else if (!isAdding) {
                 favorites.splice(idx, 1);
             }
-            
+
             localStorage.setItem('leo_fav_lc', JSON.stringify(favorites));
             updateBadge();
-            
-            // 更新按钮状态而不重新渲染整个列表
-            const btn = document.querySelector(`#prod-${id} .fav-btn`);
-            if (btn) {
-                btn.classList.toggle('active', isAdding);
-                btn.innerHTML = isAdding ? '❤️' : '➕';
-            }
-        }
-
-        function flyToCart(btn, imgUrl) {
-            const rect = btn.getBoundingClientRect();
-            const cart = document.getElementById('floating-bar');
-            const cartRect = cart.getBoundingClientRect();
-            
-            const flyItem = document.createElement('img');
-            flyItem.src = imgUrl;
-            flyItem.className = 'fly-item';
-            flyItem.style.left = rect.left + 'px';
-            flyItem.style.top = rect.top + 'px';
-            flyItem.style.width = '40px';
-            flyItem.style.height = '40px';
-            document.body.appendChild(flyItem);
-            
-            // 强制重绘
-            flyItem.offsetWidth;
-            
-            flyItem.style.left = (cartRect.left + cartRect.width / 2 - 20) + 'px';
-            flyItem.style.top = (cartRect.top - 20) + 'px';
-            flyItem.style.transform = 'scale(0.1) rotate(360deg)';
-            flyItem.style.opacity = '0';
-            
-            setTimeout(() => {
-                flyItem.remove();
-                cart.style.transform = 'translateX(-50%) scale(1.1)';
-                setTimeout(() => cart.style.transform = 'translateX(-50%) scale(1)', 200);
-            }, 800);
+            syncCardButtonUI(id);
         }
 
         function updateQty(id, delta) {
             const idx = favorites.findIndex(f => f.id === id);
             if (idx !== -1) {
-                favorites[idx].qty = Math.max(1, (parseInt(favorites[idx].qty) || 1) + delta);
+                favorites[idx].qty = Math.max(1, (parseInt(favorites[idx].qty, 10) || 1) + delta);
                 localStorage.setItem('leo_fav_lc', JSON.stringify(favorites));
-                openFavModal();
+                updateBadge();
+                syncCardButtonUI(id);
+                renderEnquiryDrawer();
             }
         }
 
         function handleQtyInput(id, val) {
             const idx = favorites.findIndex(f => f.id === id);
             if (idx !== -1) {
-                let num = parseInt(val.replace(/[^\d]/g, '')) || 1;
+                const num = parseInt(String(val).replace(/[^\d]/g, ''), 10) || 1;
                 favorites[idx].qty = Math.max(1, num);
                 localStorage.setItem('leo_fav_lc', JSON.stringify(favorites));
-                // 不调用 openFavModal 以免失去焦点，仅在失去焦点时刷新
+                updateBadge();
+                syncCardButtonUI(id);
             }
         }
 
-        function updateBadge() {
-            const bar = document.getElementById('floating-bar');
-            document.getElementById('fav-count').innerText = favorites.length;
-            bar.style.display = favorites.length > 0 ? 'flex' : 'none';
+        function clearEnquiryList() {
+            if (favorites.length === 0) return;
+            if (!confirm(t('confirm_clear'))) return;
+            const prevIds = favorites.map(f => f.id);
+            favorites = [];
+            localStorage.setItem('leo_fav_lc', JSON.stringify(favorites));
+            updateBadge();
+            prevIds.forEach(syncCardButtonUI);
+            renderEnquiryDrawer();
         }
 
-        function changeLanguage(lang) {
-            currentLang = lang;
-            const t = translations[lang];
+        function updateBadge() {
+            const styles = favorites.length;
+            const totalQty = getTotalEnquiryQty();
+
+            const bar = document.getElementById('floating-bar');
+            const favCount = document.getElementById('fav-count');
+            const floatingSummary = document.getElementById('floating-summary');
+            if (favCount) favCount.innerText = styles;
+            if (floatingSummary) {
+                floatingSummary.textContent = styles > 0 ? t('floating_summary', { styles, qty: totalQty }) : '';
+            }
+            if (bar) bar.style.display = styles > 0 ? 'flex' : 'none';
+
+            const headerBadge = document.getElementById('header-fav-count');
+            const headerBtn = document.getElementById('header-enquiry-btn');
+            if (headerBadge) headerBadge.textContent = styles;
+            if (headerBtn) headerBtn.classList.toggle('has-items', styles > 0);
+        }
+
+        function applyLanguageUI(lang, updateUrl) {
+            currentLang = I18N.SUPPORTED_LANGS.includes(lang) ? lang : 'en';
+            const dict = I18N.UI_I18N[currentLang] || I18N.UI_I18N.en;
+
+            document.documentElement.lang = dict.html_lang || currentLang;
+            document.documentElement.dir = dict.dir || 'ltr';
+            document.title = dict.page_title || document.title;
+
+            localStorage.setItem('leo_shop_lang', currentLang);
+            if (updateUrl) {
+                try {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('lang', currentLang);
+                    window.history.replaceState({}, '', url.toString());
+                } catch (e) {}
+            }
+
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
-                if (t[key]) el.innerText = t[key];
+                if (dict[key] !== undefined) el.textContent = dict[key];
             });
-            const searchPlaceholders = { zh: "🔍 搜索货号 / 品名...", en: "🔍 Search SKU / Name...", es: "🔍 Buscar SKU / Nombre...", ar: "🔍 البحث عن SKU / الاسم..." };
-            document.getElementById('search-input').placeholder = searchPlaceholders[lang] || searchPlaceholders.en;
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (dict[key] !== undefined) el.setAttribute('placeholder', dict[key]);
+            });
+
+            const waTip = document.querySelector('.wa-tooltip');
+            if (waTip && dict.wa_float_tip) waTip.textContent = dict.wa_float_tip + ' 💬';
+
+            updateBadge();
             updateCategoryCounts();
-            filterProducts();
+        }
+
+        async function changeLanguage(lang) {
+            if (lang === 'th') {
+                await ensureThaiNamesLoaded();
+            }
+            applyLanguageUI(lang, true);
+            if (products.length > 0) {
+                applyFilters();
+            }
+            const drawer = document.getElementById('fav-modal');
+            if (drawer && drawer.classList.contains('open')) {
+                renderEnquiryDrawer();
+            }
+        }
+
+        function buildEnquiryMessage() {
+            const totalQty = getTotalEnquiryQty();
+            const note = (document.getElementById('enquiry-note')?.value || '').trim();
+            const lines = [];
+            lines.push(`Hello Leo Faux! I would like a factory-direct wholesale quote:`);
+            if (userInfo.name) lines.push(`Buyer: ${userInfo.name}`);
+            if (userInfo.contact) lines.push(`Contact: ${userInfo.contact}`);
+            lines.push(`Language: ${currentLang.toUpperCase()} | Total: ${favorites.length} styles (${totalQty} pcs)`);
+            lines.push('---');
+            favorites.forEach((f, idx) => {
+                const displayName = getProductDisplayName(f, currentLang);
+                const enHint = (currentLang !== 'en' && f.name_en && f.name_en !== displayName) ? ` (${f.name_en})` : '';
+                lines.push(`${idx + 1}. ${f.sku} × ${f.qty || 1} pcs — ${displayName}${enHint}`);
+            });
+            if (note) {
+                lines.push('---');
+                lines.push(`Note: ${note}`);
+            }
+            return lines.join('\n');
+        }
+
+        async function sendEnquiryViaWhatsApp() {
+            if (favorites.length === 0) return;
+            const totalQty = getTotalEnquiryQty();
+            const note = (document.getElementById('enquiry-note')?.value || '').trim();
+            const fullText = buildEnquiryMessage();
+
+            // 后台静默记录到 Supabase inquiries 表，方便 leads.html 追踪
+            recordInquiry(favorites, totalQty, 'whatsapp', note);
+
+            // WhatsApp URL 长度安全保护：超过 3500 字符时自动截断并提示可导出 Excel
+            let waText = fullText;
+            if (waText.length > 3500) {
+                waText = waText.slice(0, 3400) + `\n... (${favorites.length} styles total, full list available in Excel)`;
+            }
+            const waUrl = `https://wa.me/8618657926791?text=${encodeURIComponent(waText)}`;
+            window.open(waUrl, '_blank', 'noopener');
+        }
+
+        async function copyEnquiryText() {
+            if (favorites.length === 0) return;
+            const text = buildEnquiryMessage();
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast(t('copied_toast'));
+            } catch (e) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+                showToast(t('copied_toast'));
+            }
+        }
+
+        async function submitQuoteRequest() {
+            if (favorites.length === 0) return;
+            const btn = document.getElementById('btn-submit-quote');
+            const totalQty = getTotalEnquiryQty();
+            const styles = favorites.length;
+            const note = (document.getElementById('enquiry-note')?.value || '').trim();
+
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = t('btn_submitting');
+            }
+
+            const ok = await recordInquiry(favorites, totalQty, 'online_quote', note);
+            const refCode = 'LF-' + String(Date.now()).slice(-5);
+
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = t('btn_submit_quote');
+            }
+
+            const box = document.getElementById('quote-success-container');
+            if (box) {
+                box.style.display = 'block';
+                box.innerHTML = `
+                    <div class="quote-success-box">
+                        <div style="font-size:32px;">✅</div>
+                        <h3>${t('quote_ok_title')}</h3>
+                        <p>${t('quote_ok_desc', { ref: refCode, styles, qty: totalQty })}</p>
+                        <button type="button" class="btn-drawer-wa" style="margin-bottom:8px;" onclick="sendEnquiryViaWhatsApp()">${t('quote_ok_wa')}</button>
+                        <button type="button" class="btn-drawer-copy" style="width:100%;" onclick="closeFavModal()">${t('quote_ok_continue')}</button>
+                    </div>
+                `;
+                box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            if (!ok) {
+                showToast('Saved locally — please also tap WhatsApp for instant reply.');
+            }
         }
 
         // 加载图片并转换为base64
@@ -961,9 +1214,10 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                     currentRow++;
                 }
                 
+                const noteText = (document.getElementById('enquiry-note')?.value || '').trim();
                 // 汇总行
                 worksheet.addRow([]);
-                const summaryRow = worksheet.addRow([`Total Items: ${favorites.length}`, '', '', '', '', totalQty, '']);
+                const summaryRow = worksheet.addRow([`Total Items: ${favorites.length}`, '', '', '', '', totalQty, noteText]);
                 summaryRow.getCell(1).font = { bold: true };
                 summaryRow.getCell(6).font = { bold: true, color: { argb: 'FFFF0000' } };
 
@@ -977,7 +1231,7 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                 link.click();
 
                 // 记录本次询盘（客户导出的清单），方便老板在 leads.html 后台查看
-                recordInquiry(favorites, totalQty);
+                recordInquiry(favorites, totalQty, 'excel', noteText);
 
                 document.getElementById('export-loading').style.display = 'none';
                 setTimeout(() => { document.getElementById('contact-guide-modal').style.display = 'flex'; }, 500);
@@ -989,27 +1243,90 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             }
         }
 
-        function openFavModal() {
-            const container = document.getElementById('fav-items-container');
-            container.innerHTML = favorites.map(f => `
-                <div style="display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--leo-line,#eadfd4); padding:12px 0;">
-                    <img src="${f.img}" style="width:52px; height:52px; object-fit:cover; border-radius:8px; border:1px solid var(--leo-line,#eadfd4);">
-                    <div style="flex:1; min-width:0;">
-                        <div style="font-family:var(--leo-mono,monospace); font-size:12px; font-weight:600; color:var(--leo-wine,#7f1d2d);">${f.sku}</div>
-                        <div style="font-size:13px; color:var(--leo-ink,#251f20); margin-top:2px;">${f.name_zh || f.name_en || ''}</div>
-                    </div>
-                    <div class="qty-control">
-                        <button class="qty-btn" onclick="updateQty('${f.id}', -1)">-</button>
-                        <input type="number" class="qty-input" value="${f.qty || 1}" oninput="handleQtyInput('${f.id}', this.value)" onblur="openFavModal()">
-                        <button class="qty-btn" onclick="updateQty('${f.id}', 1)">+</button>
-                    </div>
-                    <span onclick="toggleFav('${f.id}'); openFavModal();" style="cursor:pointer; color:var(--leo-muted,#6d6263); margin-left:8px; padding:6px;">✕</span>
-                </div>
-            `).join('') || '<p style="text-align:center; color:var(--leo-muted,#6d6263); padding:24px 0;">Your enquiry list is empty.</p>';
-            document.getElementById('fav-modal').style.display = 'flex';
+        function flyToCart(btn, imgUrl) {
+            const rect = btn.getBoundingClientRect();
+            const targetEl = document.getElementById('header-enquiry-btn') || document.getElementById('floating-bar');
+            const targetRect = targetEl ? targetEl.getBoundingClientRect() : { left: window.innerWidth - 60, top: 20, width: 40 };
+
+            const flyItem = document.createElement('img');
+            flyItem.src = imgUrl;
+            flyItem.className = 'fly-item';
+            flyItem.style.left = rect.left + 'px';
+            flyItem.style.top = rect.top + 'px';
+            flyItem.style.width = '40px';
+            flyItem.style.height = '40px';
+            document.body.appendChild(flyItem);
+
+            flyItem.offsetWidth;
+            flyItem.style.left = (targetRect.left + targetRect.width / 2 - 20) + 'px';
+            flyItem.style.top = (targetRect.top + 8) + 'px';
+            flyItem.style.transform = 'scale(0.15) rotate(240deg)';
+            flyItem.style.opacity = '0';
+
+            setTimeout(() => {
+                flyItem.remove();
+            }, 780);
         }
 
-        function closeFavModal() { document.getElementById('fav-modal').style.display = 'none'; }
+        function renderEnquiryDrawer() {
+            const container = document.getElementById('fav-items-container');
+            const subtitle = document.getElementById('drawer-subtitle');
+            const footer = document.getElementById('drawer-footer');
+            const clearBtn = document.getElementById('btn-clear-list');
+            const totalQty = getTotalEnquiryQty();
+
+            if (subtitle) {
+                subtitle.textContent = t('drawer_subtitle', { styles: favorites.length, qty: totalQty });
+            }
+            if (footer) footer.style.display = favorites.length > 0 ? 'flex' : 'none';
+            if (clearBtn) clearBtn.style.display = favorites.length > 0 ? 'inline-block' : 'none';
+
+            if (!container) return;
+            if (favorites.length === 0) {
+                container.innerHTML = `
+                    <div class="drawer-empty">
+                        <div class="drawer-empty-icon">📋</div>
+                        <h3>${t('drawer_empty_title')}</h3>
+                        <p>${t('drawer_empty_desc')}</p>
+                    </div>`;
+                return;
+            }
+
+            const sizeLabel = t('size_label');
+            container.innerHTML = favorites.map(f => {
+                const displayName = getProductDisplayName(f, currentLang);
+                return `
+                <div class="drawer-item">
+                    <img src="${f.img}" alt="${f.sku}">
+                    <div class="drawer-item-info">
+                        <div class="drawer-item-sku">${f.sku}</div>
+                        <div class="drawer-item-name" title="${displayName}">${displayName}</div>
+                        <div class="drawer-item-size">${sizeLabel}: ${f.size || '-'}</div>
+                    </div>
+                    <div class="qty-control">
+                        <button type="button" class="qty-btn" onclick="updateQty('${f.id}', -1)">-</button>
+                        <input type="number" min="1" class="qty-input" value="${f.qty || 1}" oninput="handleQtyInput('${f.id}', this.value)" onblur="renderEnquiryDrawer()">
+                        <button type="button" class="qty-btn" onclick="updateQty('${f.id}', 1)">+</button>
+                    </div>
+                    <button type="button" class="drawer-item-remove" onclick="toggleFav('${f.id}'); renderEnquiryDrawer();" aria-label="Remove">✕</button>
+                </div>`;
+            }).join('');
+        }
+
+        function openFavModal() {
+            const box = document.getElementById('quote-success-container');
+            if (box) box.style.display = 'none';
+            renderEnquiryDrawer();
+            const overlay = document.getElementById('fav-modal');
+            if (overlay) overlay.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeFavModal() {
+            const overlay = document.getElementById('fav-modal');
+            if (overlay) overlay.classList.remove('open');
+            document.body.style.overflow = 'auto';
+        }
         function closeContactModal() { document.getElementById('contact-guide-modal').style.display = 'none'; }
         function copyText(t) { navigator.clipboard.writeText(t).then(() => alert("Copied: " + t)); }
 
@@ -1033,7 +1350,7 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             const img = document.getElementById('viewer-img');
             img.src = p.img;
             document.getElementById('viewer-sku').innerText = p.sku;
-            document.getElementById('viewer-title').innerText = p['name_' + currentLang] || p.name_en || p.name_zh;
+            document.getElementById('viewer-title').innerText = getProductDisplayName(p, currentLang);
             document.getElementById('viewer-counter').innerText = `${currentViewerIdx + 1} / ${filteredProducts.length}`;
         }
 
