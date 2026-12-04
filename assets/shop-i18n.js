@@ -2,7 +2,7 @@
 (function (window) {
   'use strict';
 
-  const SUPPORTED_LANGS = ['en', 'es', 'ar', 'ru', 'th', 'zh'];
+  const SUPPORTED_LANGS = ['en', 'es', 'pt', 'ar', 'ru', 'th', 'zh'];
 
   const UI_I18N = {
     en: {
@@ -178,6 +178,91 @@
       export_note: '(Respondemos con cotización completa en 2–6 horas)',
       btn_wechat_copy: 'WeChat: Leo92-02 (Clic para copiar)',
       wa_float_tip: 'Contáctenos por WhatsApp'
+    },
+    pt: {
+      html_lang: 'pt',
+      dir: 'ltr',
+      page_title: 'Leo Faux — Catálogo Atacado de Flores Artificiais (3.300+ SKUs)',
+      nav_home: 'Início',
+      nav_products: 'Produtos',
+      nav_oem: 'OEM / Sob Medida',
+      nav_blog: 'Blog',
+      nav_about: 'Sobre Nós',
+      nav_contact: 'Contato',
+      header_enquiry: 'Lista de Orçamento',
+      brand_h1: 'Leo Faux Fabricante e Atacadista de Flores Artificiais',
+      brand_desc: 'A Leo Faux (Leo Flora / Leo Flowers) é fabricante profissional e fornecedora atacadista de flores artificiais em Yiwu, especializada em flores de seda realistas, folhagens e árvores para casamentos, eventos, decoração e projetos comerciais.',
+      factory_h2: 'Fábrica e Showroom em Yiwu',
+      stat_years: 'Anos de Experiência',
+      stat_skus: 'SKUs no Atacado',
+      stat_countries: 'Países de Exportação',
+      stat_oem: 'Pedidos Personalizados',
+      card_workshop: 'Linha de Produção',
+      card_craftsmen: 'Artesãos Experientes',
+      card_showroom: 'Showroom Yiwu · T6 1F Loja 1088',
+      search_placeholder: 'Buscar SKU ou nome da flor (ex. H001379, Rosa, Orquídea, Peônia)...',
+      loading_catalog: 'Carregando catálogo...',
+      showing_results: 'Mostrando {shown} de {total} itens no atacado',
+      empty_title: 'Nenhum produto correspondente encontrado',
+      empty_desc: 'Tente outro código SKU, nome de flor ou limpe o filtro de categoria para ver todos os {total} modelos.',
+      btn_reset_filter: 'Limpar Filtros',
+      btn_load_more: 'Carregar Mais ({remaining} restantes)',
+      item_no: 'REF',
+      size_label: 'Tamanho',
+      btn_add_enquiry: 'Adicionar ao Orçamento',
+      btn_in_enquiry: 'Na Lista',
+      view_list: 'Lista de Orçamento',
+      floating_summary: '{styles} modelos · {qty} un.',
+      welcome_title: 'Bem-vindo à Leo Faux',
+      welcome_desc: 'Informe seu contato comercial para liberar mais de 3.300 SKUs direto de fábrica.',
+      label_name: 'Nome / Empresa *',
+      ph_name: 'ex. Mariana / Flora Eventos Ltda',
+      label_email: 'E-mail Comercial ou Pessoal *',
+      ph_email: 'ex. compras@empresa.com.br',
+      label_phone: 'WhatsApp / Telefone (com DDI) *',
+      ph_phone: 'ex. +55 11 98765 4321',
+      label_interests: 'Categorias de Interesse (Opcional)',
+      label_message: 'Mensagem / Requisitos (Opcional)',
+      ph_message: 'Quantidade estimada, data do evento ou flores específicas que procura...',
+      btn_start: 'Liberar Catálogo Atacado',
+      btn_verifying: 'Verificando...',
+      err_name: 'Informe seu nome real ou da empresa (mínimo 2 caracteres).',
+      err_email: 'Informe um endereço de e-mail válido (ex. compras@empresa.com).',
+      err_phone: 'Informe um número de WhatsApp/telefone válido com código do país (8–15 dígitos).',
+      err_network: 'Erro de rede ao verificar seus dados. Tente novamente.',
+      chip_single: 'Hastes Individuais',
+      chip_bouquets: 'Buquês e Ramalhetes',
+      chip_greenery: 'Folhagens Verdes',
+      chip_walls: 'Paredes de Flores',
+      chip_trees: 'Árvores Artificiais',
+      chip_vines: 'Guirlandas e Cipós',
+      chip_orchids: 'Orquídeas',
+      chip_wedding: 'Casamentos / Eventos',
+      drawer_title: 'Lista de Orçamento',
+      drawer_subtitle: '{styles} modelos · {qty} un. no total',
+      btn_clear_all: 'Limpar Tudo',
+      confirm_clear: 'Deseja remover todos os itens da sua lista de orçamento?',
+      drawer_empty_title: 'Sua lista de orçamento está vazia',
+      drawer_empty_desc: 'Clique em "+ Adicionar ao Orçamento" em qualquer produto para montar sua cotação de fábrica.',
+      drawer_note_label: 'Observações / Prazo / Personalização (Opcional)',
+      drawer_note_ph: 'ex. Preço FOB Ningbo, cores personalizadas, envio para Brasil/Portugal...',
+      btn_send_wa: 'Enviar Lista pelo WhatsApp',
+      btn_submit_quote: 'Solicitar Orçamento Online',
+      btn_submitting: 'Enviando...',
+      btn_export: 'Exportar Excel com Fotos (.xlsx)',
+      btn_copy_text: 'Copiar Texto da Lista',
+      copied_toast: 'Texto da lista copiado para a área de transferência!',
+      quote_ok_title: 'Solicitação de Orçamento Recebida!',
+      quote_ok_desc: 'Ref #{ref}. Nossa equipe em Yiwu recebeu seus {styles} modelos ({qty} un.) e enviará os preços de fábrica em breve.',
+      quote_ok_wa: 'Falar Agora no WhatsApp (Mais Rápido)',
+      quote_ok_continue: 'Continuar Navegando',
+      export_loading_title: 'Gerando arquivo Excel com fotos...',
+      export_loading_sub: 'Carregando imagens dos produtos, aguarde um instante',
+      export_success: 'Lista Excel Exportada com Sucesso!',
+      export_guide: 'Envie o arquivo baixado para nossa equipe receber a tabela de preços de fábrica:',
+      export_note: '(Costumamos responder com o orçamento completo em 2–6 horas)',
+      btn_wechat_copy: 'WeChat: Leo92-02 (Clique para copiar)',
+      wa_float_tip: 'Fale conosco no WhatsApp'
     },
     ar: {
       html_lang: 'ar',
@@ -524,6 +609,7 @@
   const CAT_LABELS = {
     en: { all: 'All Products', single: 'Single Stems', bouquets: 'Bouquets & Bunches', greenery: 'Greenery & Leaves', walls: 'Flower & Plant Walls', trees: 'Artificial Trees', vines: 'Garlands & Vines', orchids: 'Phalaenopsis & Orchids' },
     es: { all: 'Todos', single: 'Tallos Sueltos', bouquets: 'Ramos y Flores', greenery: 'Hojas y Follaje', walls: 'Muros Florales', trees: 'Árboles Artificiales', vines: 'Guirnaldas y Enredaderas', orchids: 'Orquídeas Mariposa' },
+    pt: { all: 'Todos os Produtos', single: 'Hastes Individuais', bouquets: 'Buquês e Ramalhetes', greenery: 'Folhagens e Verdes', walls: 'Paredes de Flores', trees: 'Árvores Artificiais', vines: 'Guirlandas e Cipós', orchids: 'Orquídeas Phalaenopsis' },
     ar: { all: 'الكل', single: 'زهور مفردة', bouquets: 'باقات زهور', greenery: 'أوراق ونباتات خضراء', walls: 'جدران الزهور', trees: 'أشجار صناعية', vines: 'أكاليل ومتسلقات', orchids: 'أوركيد فالاينوبسيس' },
     ru: { all: 'Все товары', single: 'Одиночные цветы', bouquets: 'Букеты и ветки', greenery: 'Зелень и листья', walls: 'Цветочные стены', trees: 'Искусственные деревья', vines: 'Гирлянды и лианы', orchids: 'Орхидеи Фаленопсис' },
     th: { all: 'สินค้าทั้งหมด', single: 'ดอกไม้ก้านเดี่ยว', bouquets: 'ช่อดอกไม้', greenery: 'ใบไม้และไม้ประดับ', walls: 'ผนังดอกไม้', trees: 'ต้นไม้ประดิษฐ์', vines: 'เถาวัลย์ดอกไม้', orchids: 'กล้วยไม้ฟาแลนฯ' },
@@ -615,11 +701,98 @@
     return out;
   }
 
+  // High-frequency floral phrase dictionary for Portuguese product title display & search
+  const PT_FLORAL_DICT = [
+    [/\bphalaenopsis\b/gi, 'Phalaenopsis'],
+    [/\bbutterfly orchid\b/gi, 'Orquídea Phalaenopsis'],
+    [/\borchids?\b/gi, 'Orquídea'],
+    [/\bhydrangeas?\b/gi, 'Hortênsia'],
+    [/\bpeonies\b/gi, 'Peônias'],
+    [/\bpeony\b/gi, 'Peônia'],
+    [/\bdouble rose\b/gi, 'Rosa Dobrada'],
+    [/\btea rose\b/gi, 'Rosa Chá'],
+    [/\bvelvet rose\b/gi, 'Rosa Veludo'],
+    [/\bfoam rose\b/gi, 'Rosa EVA'],
+    [/\broses\b/gi, 'Rosas'],
+    [/\brose\b/gi, 'Rosa'],
+    [/\bcalla lily\b/gi, 'Copo-de-leite'],
+    [/\blilies\b/gi, 'Lírios'],
+    [/\blily\b/gi, 'Lírio'],
+    [/\btulips?\b/gi, 'Tulipa'],
+    [/\bsunflowers?\b/gi, 'Girassol'],
+    [/\blavender\b/gi, 'Lavanda'],
+    [/\beucalyptus\b/gi, 'Eucalipto'],
+    [/\bwisteria\b/gi, 'Glicínia'],
+    [/\bcherry blossom\b/gi, 'Flor de Cerejeira'],
+    [/\bmagnolia\b/gi, 'Magnólia'],
+    [/\bcarnation\b/gi, 'Cravo'],
+    [/\bchrysanthemum\b/gi, 'Crisântemo'],
+    [/\bdaisy\b/gi, 'Margarida'],
+    [/\bgerbera\b/gi, 'Gérbera'],
+    [/\blotus\b/gi, 'Lótus'],
+    [/\bcamellia\b/gi, 'Camélia'],
+    [/\bdelphinium\b/gi, 'Delfínio'],
+    [/\branunculus\b/gi, 'Ranúnculo'],
+    [/\bgypsophila|baby'?s breath\b/gi, 'Gipsofila (Mosquitinho)'],
+    [/\bpoppy\b/gi, 'Papoula'],
+    [/\banemone\b/gi, 'Anêmona'],
+    [/\bhibiscus\b/gi, 'Hibisco'],
+    [/\bjasmine\b/gi, 'Jasmim'],
+    [/\blilac\b/gi, 'Lilás'],
+    [/\bolive tree\b/gi, 'Oliveira'],
+    [/\bpalm tree\b/gi, 'Palmeira'],
+    [/\bbamboo\b/gi, 'Bambu'],
+    [/\bfern\b/gi, 'Samambaia'],
+    [/\bmonstera\b/gi, 'Costela-de-Adão'],
+    [/\bivy\b/gi, 'Hera'],
+    [/\bsucculent\b/gi, 'Suculenta'],
+    [/\bflower wall\b/gi, 'Parede de Flores'],
+    [/\bplant wall\b/gi, 'Parede Verde'],
+    [/\bgarland\b/gi, 'Guirlanda'],
+    [/\bwreath\b/gi, 'Coroa de Flores'],
+    [/\bvine\b/gi, 'Cipó'],
+    [/\bbouquet\b/gi, 'Buquê'],
+    [/\bbunch\b/gi, 'Ramalhete'],
+    [/\bsingle stem\b/gi, 'Haste Única'],
+    [/\bstem\b/gi, 'Haste'],
+    [/\bbranch\b/gi, 'Galho'],
+    [/\btree\b/gi, 'Árvore'],
+    [/\bpotted\b/gi, 'Com Vaso'],
+    [/\bleaves?\b/gi, 'Folhas'],
+    [/\bgrass\b/gi, 'Capim'],
+    [/\bgreenery\b/gi, 'Folhagem'],
+    [/\bsilk\b/gi, 'Seda'],
+    [/\breal touch\b/gi, 'Toque Real'],
+    [/\bartificial\b/gi, 'Artificial'],
+    [/\bwhite\b/gi, 'Branco'],
+    [/\bpink\b/gi, 'Rosa'],
+    [/\bred\b/gi, 'Vermelho'],
+    [/\bblue\b/gi, 'Azul'],
+    [/\byellow\b/gi, 'Amarelo'],
+    [/\bpurple\b/gi, 'Roxo'],
+    [/\bgreen\b/gi, 'Verde'],
+    [/\bchampagne\b/gi, 'Champanhe'],
+    [/\borange\b/gi, 'Laranja'],
+    [/\bheads?\b/gi, 'cabeças'],
+    [/\bbranches?\b/gi, 'galhos'],
+    [/\bflowers?\b/gi, 'Flor']
+  ];
+
+  function translateEnToPt(enName) {
+    if (!enName) return '';
+    let out = String(enName);
+    for (let i = 0; i < PT_FLORAL_DICT.length; i++) {
+      out = out.replace(PT_FLORAL_DICT[i][0], PT_FLORAL_DICT[i][1]);
+    }
+    return out;
+  }
+
   function detectInitialLang() {
     const params = new URLSearchParams(window.location.search);
     const urlLang = (params.get('lang') || '').toLowerCase().trim();
     if (SUPPORTED_LANGS.includes(urlLang)) return urlLang;
     if (urlLang === 'zh-cn' || urlLang === 'zh-hans') return 'zh';
+    if (urlLang === 'pt-br' || urlLang === 'pt-pt') return 'pt';
 
     const saved = (localStorage.getItem('leo_shop_lang') || '').toLowerCase().trim();
     if (SUPPORTED_LANGS.includes(saved)) return saved;
@@ -627,6 +800,7 @@
     const nav = (navigator.language || 'en').toLowerCase();
     if (nav.startsWith('ar')) return 'ar';
     if (nav.startsWith('es')) return 'es';
+    if (nav.startsWith('pt')) return 'pt';
     if (nav.startsWith('ru')) return 'ru';
     if (nav.startsWith('th')) return 'th';
     if (nav.startsWith('zh')) return 'zh';
@@ -643,6 +817,7 @@
     UI_I18N,
     CAT_LABELS,
     translateEnToRu,
+    translateEnToPt,
     detectInitialLang,
     fmt
   };

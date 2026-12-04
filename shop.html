@@ -16,6 +16,7 @@
     <link rel="alternate" hreflang="x-default" href="https://www.leofaux.com/shop.html">
     <link rel="alternate" hreflang="en" href="https://www.leofaux.com/shop.html?lang=en">
     <link rel="alternate" hreflang="es" href="https://www.leofaux.com/shop.html?lang=es">
+    <link rel="alternate" hreflang="pt" href="https://www.leofaux.com/shop.html?lang=pt">
     <link rel="alternate" hreflang="ar" href="https://www.leofaux.com/shop.html?lang=ar">
     <link rel="alternate" hreflang="ru" href="https://www.leofaux.com/shop.html?lang=ru">
     <link rel="alternate" hreflang="th" href="https://www.leofaux.com/shop.html?lang=th">
@@ -23,7 +24,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
-    <script src="/assets/shop-i18n.js?v=2"></script>
+    <script src="/assets/shop-i18n.js?v=3"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -234,6 +235,7 @@
             <select class="lang-select" id="lang-select" aria-label="Product language" onchange="changeLanguage(this.value)">
                 <option value="en">EN · English</option>
                 <option value="es">ES · Español</option>
+                <option value="pt">PT · Português</option>
                 <option value="ar">AR · العربية</option>
                 <option value="ru">RU · Русский</option>
                 <option value="th">TH · ไทย</option>
@@ -492,6 +494,9 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             if (target === 'ru') {
                 return p.name_ru || I18N.translateEnToRu(p.name_en) || p.name_en || p.name_zh || 'Flower Item';
             }
+            if (target === 'pt') {
+                return p.name_pt || I18N.translateEnToPt(p.name_en) || p.name_en || p.name_zh || 'Flower Item';
+            }
             return p['name_' + target] || p.name_en || p.name_zh || p.name_es || p.name_ar || 'Flower Item';
         }
 
@@ -580,6 +585,7 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                         name_ar: p.name_ar,
                         name_th: TH_NAMES[upperSku] || '',
                         name_ru: I18N.translateEnToRu(p.name_en),
+                        name_pt: I18N.translateEnToPt(p.name_en),
                         size: p.desc,
                         cats: VISION_CATS[upperSku] || []
                     };
@@ -654,7 +660,7 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                     }
                 }
                 if (keywords.length > 0) {
-                    const haystack = `${p.sku || ''} ${p.name_zh || ''} ${p.name_en || ''} ${p.name_es || ''} ${p.name_ar || ''} ${p.name_th || ''} ${p.name_ru || ''}`.toLowerCase();
+                    const haystack = `${p.sku || ''} ${p.name_zh || ''} ${p.name_en || ''} ${p.name_es || ''} ${p.name_ar || ''} ${p.name_th || ''} ${p.name_ru || ''} ${p.name_pt || ''}`.toLowerCase();
                     if (!keywords.every(kw => haystack.includes(kw))) return false;
                 }
                 return true;
