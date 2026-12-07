@@ -504,6 +504,31 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             return favorites.reduce((sum, item) => sum + (parseInt(item.qty, 10) || 1), 0);
         }
 
+        let currentPage = 1;
+        let totalMatched = 0;
+        let totalAllProducts = 0;
+        let hasMoreProducts = false;
+        let isLoadingProducts = false;
+        let serverCategoryCounts = {};
+        let activeFetchSeq = 0;
+
+        function showRegistrationGate() {
+            products = [];
+            filteredProducts = [];
+            totalMatched = 0;
+            hasMoreProducts = false;
+            const grid = document.getElementById('product-grid');
+            if (grid) grid.innerHTML = '';
+            const loadingTip = document.getElementById('loading-tip');
+            if (loadingTip) loadingTip.style.display = 'none';
+            const searchBox = document.getElementById('search-box-container');
+            if (searchBox) searchBox.style.display = 'none';
+            const prodBox = document.getElementById('product-container');
+            if (prodBox) prodBox.style.display = 'none';
+            const modal = document.getElementById('login-modal');
+            if (modal) modal.style.display = 'flex';
+        }
+
         function init() {
             const langSelect = document.getElementById('lang-select');
             if (langSelect) langSelect.value = currentLang;
@@ -511,14 +536,22 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
             const savedUser = localStorage.getItem('leo_user_lc');
             if (savedUser) {
-                userInfo = JSON.parse(savedUser);
-                document.getElementById('login-modal').style.display = 'none';
-                document.getElementById('search-box-container').style.display = 'block';
-                document.getElementById('product-container').style.display = 'block';
-                updateUserDisplay();
+                try {
+                    userInfo = JSON.parse(savedUser);
+                    updateUserDisplay();
+                } catch (e) {}
             }
+
+            const urlCat = new URLSearchParams(window.location.search).get('cat');
+            if (urlCat && CAT_KEYWORDS[urlCat]) {
+                currentCategory = urlCat;
+                document.querySelectorAll('.cat-pill').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.cat === urlCat);
+                });
+            }
+
             updateBadge();
-            fetchData();
+            fetchProductsPage(1, true);
             initViewerEvents();
         }
 
@@ -530,100 +563,127 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             }
         }
 
-        let VISION_CATS = {};
-
-        async function loadVisionCategories() {
-            try {
-                const res = await fetch('/assets/product-categories.json?v=2');
-                if (res.ok) VISION_CATS = await res.json();
-            } catch (e) {
-                console.warn('Vision categories fallback:', e);
-            }
-            try {
-                const bust = Math.floor(Date.now() / 15000);
-                const liveRes = await fetch(`https://pdenhgnxrgngwvqtrmhk.supabase.co/storage/v1/object/public/quote-product-images/public-categories.json?t=${bust}`, { cache: 'no-store' });
-                if (liveRes.ok) {
-                    const liveCats = await liveRes.json();
-                    if (liveCats && typeof liveCats === 'object') {
-                        VISION_CATS = { ...VISION_CATS, ...liveCats };
-                    }
-                }
-            } catch (e) {
-                // Graceful fallback to static categories
-            }
-        }
-
-        async function fetchData() {
+        async function fetchProductsPage(page = 1, reset = true) {
             const loadingTip = document.getElementById('loading-tip');
+            const btnMore = document.getElementById('btn-load-more');
+            const seq = ++activeFetchSeq;
+            isLoadingProducts = true;
+
+            if (reset && loadingTip && document.getElementById('product-container').style.display !== 'none') {
+                loadingTip.style.display = 'block';
+                loadingTip.innerText = 'Loading catalog...';
+            }
+            if (!reset && btnMore) {
+                btnMore.disabled = true;
+            }
+
             try {
-                await loadVisionCategories();
-                let allData = [];
-                let from = 0;
-                const pageSize = 1000;
-                while (true) {
-                    const { data, error } = await supabase
-                        .from('products')
-                        .select('id, sku, img, name_zh, name_en, name_es, name_ar, desc')
-                        .range(from, from + pageSize - 1);
-
-                    if (error) throw error;
-                    if (!data || data.length === 0) break;
-                    allData = allData.concat(data);
-                    if (data.length < pageSize) break;
-                    from += pageSize;
-                }
-
-                products = (allData || []).map(p => {
-                    const upperSku = (p.sku || '').toUpperCase();
-                    return {
-                        id: p.id,
-                        sku: p.sku,
-                        img: p.img,
-                        name_zh: p.name_zh,
-                        name_en: p.name_en,
-                        name_es: p.name_es,
-                        name_ar: p.name_ar,
-                        name_th: TH_NAMES[upperSku] || '',
-                        name_ru: I18N.translateEnToRu(p.name_en),
-                        name_pt: I18N.translateEnToPt(p.name_en),
-                        size: p.desc,
-                        cats: VISION_CATS[upperSku] || []
-                    };
+                const q = (document.getElementById('search-input')?.value || '').trim();
+                const params = new URLSearchParams({
+                    page: String(page),
+                    limit: String(PAGE_BATCH),
+                    category: currentCategory || 'all'
                 });
-                if (currentLang === 'th') {
-                    await ensureThaiNamesLoaded();
+                if (q) params.set('q', q);
+
+                const res = await fetch(`/api/products?${params.toString()}`, {
+                    method: 'GET',
+                    credentials: 'same-origin',
+                    cache: 'no-store'
+                });
+
+                if (seq !== activeFetchSeq) return;
+
+                if (res.status === 401) {
+                    showRegistrationGate();
+                    return;
                 }
-                updateCategoryCounts();
-                filteredProducts = [...products];
-                loadingTip.style.display = 'none';
-                const urlCat = new URLSearchParams(window.location.search).get('cat');
-                if (urlCat && CAT_KEYWORDS[urlCat]) {
-                    selectCategory(urlCat);
+
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+
+                const data = await res.json();
+                if (seq !== activeFetchSeq) return;
+
+                if (!data || !data.ok) {
+                    throw new Error((data && data.error) || 'Invalid catalog response');
+                }
+
+                document.getElementById('login-modal').style.display = 'none';
+                document.getElementById('search-box-container').style.display = 'block';
+                document.getElementById('product-container').style.display = 'block';
+                if (loadingTip) loadingTip.style.display = 'none';
+
+                if (data.user && data.user.name && !userInfo.name) {
+                    userInfo.name = data.user.name;
+                    if (data.user.email && !userInfo.email) userInfo.email = data.user.email;
+                    updateUserDisplay();
+                }
+
+                const mapped = (data.items || []).map(p => ({
+                    id: p.id,
+                    sku: p.sku,
+                    img: p.img,
+                    name_zh: p.name_zh,
+                    name_en: p.name_en,
+                    name_es: p.name_es,
+                    name_ar: p.name_ar,
+                    name_th: p.name_th || TH_NAMES[(p.sku || '').toUpperCase()] || '',
+                    name_ru: I18N.translateEnToRu(p.name_en),
+                    name_pt: I18N.translateEnToPt(p.name_en),
+                    size: p.size,
+                    cats: p.cats || []
+                }));
+
+                if (reset) {
+                    products = mapped;
                 } else {
-                    renderProducts(filteredProducts, true);
+                    const seen = new Set(products.map(x => x.id));
+                    mapped.forEach(item => {
+                        if (!seen.has(item.id)) products.push(item);
+                    });
                 }
+                filteredProducts = products;
+
+                currentPage = data.page || page;
+                totalMatched = typeof data.total === 'number' ? data.total : products.length;
+                totalAllProducts = typeof data.total_all === 'number' ? data.total_all : totalMatched;
+                hasMoreProducts = Boolean(data.has_more);
+                if (data.category_counts && typeof data.category_counts === 'object') {
+                    serverCategoryCounts = data.category_counts;
+                }
+
+                updateCategoryCounts();
+                renderProducts(filteredProducts, false);
             } catch (err) {
+                if (seq !== activeFetchSeq) return;
                 console.error('加载产品失败:', err);
-                loadingTip.innerText = '加载失败，请刷新页面重试 / Failed to load products.';
+                if (loadingTip) {
+                    loadingTip.style.display = 'block';
+                    loadingTip.innerText = '加载失败，请刷新页面重试 / Failed to load products.';
+                }
+            } finally {
+                if (seq === activeFetchSeq) {
+                    isLoadingProducts = false;
+                    if (btnMore) btnMore.disabled = false;
+                }
             }
         }
 
         function updateCategoryCounts() {
-            const counts = { all: products.length };
-            products.forEach(p => {
-                (p.cats || []).forEach(c => { counts[c] = (counts[c] || 0) + 1; });
-            });
+            const counts = serverCategoryCounts || {};
+            const hasTotal = totalAllProducts > 0;
             const langMap = I18N.CAT_LABELS[currentLang] || I18N.CAT_LABELS.en;
             document.querySelectorAll('.cat-pill').forEach(btn => {
                 const c = btn.dataset.cat;
                 const label = langMap[c] || c;
-                const n = counts[c] || 0;
-                btn.textContent = products.length > 0 ? `${label} (${n.toLocaleString()})` : label;
+                const n = c === 'all' ? (counts.all ?? totalAllProducts) : (counts[c] || 0);
+                btn.textContent = hasTotal ? `${label} (${n.toLocaleString()})` : label;
             });
         }
 
         let currentCategory = 'all';
-        let visibleCount = 48;
         const PAGE_BATCH = 48;
 
         const CAT_KEYWORDS = {
@@ -642,49 +702,29 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             document.querySelectorAll('.cat-pill').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.cat === cat);
             });
-            applyFilters();
+            fetchProductsPage(1, true);
         }
 
         function applyFilters() {
-            const key = document.getElementById('search-input').value.toLowerCase().trim();
-            const keywords = key ? key.split(/\s+/) : [];
-
-            filteredProducts = products.filter(p => {
-                if (currentCategory !== 'all') {
-                    if (p.cats && p.cats.length > 0) {
-                        if (!p.cats.includes(currentCategory)) return false;
-                    } else {
-                        const catKws = CAT_KEYWORDS[currentCategory] || [];
-                        const h = `${p.name_zh || ''} ${p.name_en || ''}`.toLowerCase();
-                        if (catKws.length > 0 && !catKws.some(ck => h.includes(ck))) return false;
-                    }
-                }
-                if (keywords.length > 0) {
-                    const haystack = `${p.sku || ''} ${p.name_zh || ''} ${p.name_en || ''} ${p.name_es || ''} ${p.name_ar || ''} ${p.name_th || ''} ${p.name_ru || ''} ${p.name_pt || ''}`.toLowerCase();
-                    if (!keywords.every(kw => haystack.includes(kw))) return false;
-                }
-                return true;
-            });
-            renderProducts(filteredProducts, true);
+            fetchProductsPage(1, true);
         }
 
         function loadMoreProducts() {
-            visibleCount += PAGE_BATCH;
-            renderProducts(filteredProducts, false);
+            if (isLoadingProducts || !hasMoreProducts) return;
+            fetchProductsPage(currentPage + 1, false);
         }
 
-        function renderProducts(list, resetPage = true) {
-            if (resetPage) visibleCount = PAGE_BATCH;
+        function renderProducts(list, resetPage = false) {
             const grid = document.getElementById('product-grid');
             const key = document.getElementById('search-input').value.toLowerCase().trim();
             const keywords = key ? key.split(/\s+/) : [];
-            const slice = list.slice(0, visibleCount);
+            const slice = list || [];
 
             const countEl = document.getElementById('results-count');
             if (countEl) {
                 countEl.textContent = t('showing_results', {
                     shown: slice.length.toLocaleString(),
-                    total: list.length.toLocaleString()
+                    total: totalMatched.toLocaleString()
                 });
             }
 
@@ -692,7 +732,7 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                 grid.innerHTML = `
                 <div class="empty-state">
                     <h3>${t('empty_title')}</h3>
-                    <p>${t('empty_desc', { total: products.length.toLocaleString() })}</p>
+                    <p>${t('empty_desc', { total: totalAllProducts.toLocaleString() })}</p>
                     <button class="btn-reset-filter" onclick="document.getElementById('search-input').value=''; selectCategory('all');">${t('btn_reset_filter')}</button>
                 </div>`;
             } else {
@@ -736,9 +776,10 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             const wrap = document.getElementById('load-more-wrap');
             const btn = document.getElementById('btn-load-more');
             if (wrap && btn) {
-                if (visibleCount < list.length) {
+                const remaining = Math.max(totalMatched - slice.length, 0);
+                if (hasMoreProducts && remaining > 0) {
                     wrap.style.display = 'block';
-                    btn.textContent = t('btn_load_more', { remaining: (list.length - visibleCount).toLocaleString() });
+                    btn.textContent = t('btn_load_more', { remaining: remaining.toLocaleString() });
                 } else {
                     wrap.style.display = 'none';
                 }
@@ -790,6 +831,7 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             try {
                 const res = await fetch('/api/register-lead', {
                     method: 'POST',
+                    credentials: 'same-origin',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ name, email, phone, product_interest, message })
                 });
@@ -811,6 +853,7 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                 document.getElementById('search-box-container').style.display = 'block';
                 document.getElementById('product-container').style.display = 'block';
                 updateUserDisplay();
+                await fetchProductsPage(1, true);
             } catch (err) {
                 console.error('Register API error:', err);
                 showRegisterError('Network error while verifying your info. Please try again.');
@@ -991,7 +1034,7 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             }
             applyLanguageUI(lang, true);
             if (products.length > 0) {
-                applyFilters();
+                renderProducts(filteredProducts, false);
             }
             const drawer = document.getElementById('fav-modal');
             if (drawer && drawer.classList.contains('open')) {
