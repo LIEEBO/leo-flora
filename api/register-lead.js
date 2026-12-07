@@ -1,5 +1,6 @@
 const { supabaseRest, setCors, parseBody } = require('./_lib/supabase');
 const { validateName, validateEmailStrict, validatePhoneStrict } = require('./_lib/validator');
+const { setCatalogCookie } = require('./_lib/catalog_auth');
 
 function readGeo(req) {
   const country = req.headers['x-vercel-ip-country'] || null;
@@ -131,6 +132,14 @@ module.exports = async (req, res) => {
     if (isNewLead && savedLead) {
       await notifyAiWebhook('lead.created', savedLead);
     }
+
+    // 服务端签发 30 天 HttpOnly 签名凭证 Cookie，用于 /api/products 鉴权
+    const leadIdentity = {
+      id: savedLead ? savedLead.id : null,
+      name: nameCheck.value,
+      email: emailCheck.value,
+    };
+    setCatalogCookie(res, req, leadIdentity);
 
     return res.status(200).json({
       ok: true,
