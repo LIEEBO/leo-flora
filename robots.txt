@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /leads.html
+Disallow: /quote-admin.html
+Disallow: /quote.html
+Disallow: /admin.html
+
+Sitemap: https://www.leofaux.com/sitemap.xml
