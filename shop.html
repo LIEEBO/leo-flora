@@ -38,7 +38,7 @@
         .header-logo { height: 32px; width: auto; border-radius: 4px; }
         
         .header-right { display: flex; align-items: center; gap: 8px; flex-grow: 1; justify-content: flex-end; min-width: 0; }
-        .user-display { font-size: 11px; color: #666; background: #f0f2f5; padding: 4px 8px; border-radius: 4px; display: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100px; }
+        .user-display { font-size: 11px; color: #666; background: #f0f2f5; padding: 4px 8px; border-radius: 4px; display: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; flex-shrink: 0; }
         .lang-select { padding: 4px 6px; border: 1px solid #ddd; border-radius: 4px; font-size: 12px; outline: none; background: white; cursor: pointer; width: auto; min-width: 60px; }
         
         .search-box { width: 100%; max-width: 1200px; margin: 10px auto; padding: 0 20px; box-sizing: border-box; }
@@ -290,7 +290,7 @@
         <div class="results-meta"><span id="results-count" data-i18n="loading_catalog">Loading catalog...</span></div>
     </div>
 
-    <div class="modal-overlay" id="login-modal" style="display: flex;">
+    <div class="modal-overlay" id="login-modal" style="display: none;">
         <div class="modal-content" style="text-align:left; max-width:460px; max-height:90vh; overflow-y:auto;">
             <h2 style="text-align:center; margin-bottom:6px;" data-i18n="welcome_title">Welcome to Leo Faux</h2>
             <p style="color:#666; font-size:13px; text-align:center; margin-top:0; margin-bottom:18px;" data-i18n="welcome_desc">Enter your business contact to unlock 3,300+ wholesale SKUs.</p>
@@ -525,6 +525,8 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             if (searchBox) searchBox.style.display = 'none';
             const prodBox = document.getElementById('product-container');
             if (prodBox) prodBox.style.display = 'none';
+            const userEl = document.getElementById('user-display');
+            if (userEl) userEl.style.display = 'none';
             const modal = document.getElementById('login-modal');
             if (modal) modal.style.display = 'flex';
         }
@@ -615,11 +617,11 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                 document.getElementById('product-container').style.display = 'block';
                 if (loadingTip) loadingTip.style.display = 'none';
 
-                if (data.user && data.user.name && !userInfo.name) {
-                    userInfo.name = data.user.name;
+                if (data.user && data.user.name) {
+                    if (!userInfo.name) userInfo.name = data.user.name;
                     if (data.user.email && !userInfo.email) userInfo.email = data.user.email;
-                    updateUserDisplay();
                 }
+                updateUserDisplay();
 
                 const mapped = (data.items || []).map(p => ({
                     id: p.id,
