@@ -245,6 +245,22 @@
     .lightbox img { max-width: 94vw; max-height: 82vh; object-fit: contain; border-radius: 6px; }
     .lb-close { position: absolute; top: 16px; right: 22px; color: #fff; font-size: 34px; cursor: pointer; }
     .lb-cap { color: #fff; margin-top: 10px; font-size: 14px; font-weight: 600; text-align: center; }
+
+    /* Dynamic Anti-Screenshot Trace Watermark (14% Low-Impact Style) */
+    .lf-wm-layer {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      z-index: 9999 !important;
+      pointer-events: none !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      background-repeat: repeat !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      display: block !important;
+    }
   </style>
 </head>
 <body>
@@ -551,6 +567,7 @@ async function loadQuote() {
     document.getElementById('code-container').style.display = 'none';
     document.getElementById('catalog-main').style.display = 'block';
     applyLangUI();
+    initDynamicWatermark();
   } catch (err) {
     showErrorState('Network error loading quotation. Please refresh the page.');
   }
@@ -1127,6 +1144,100 @@ function openLightboxBySku(sku) {
 }
 function closeLightbox() {
   document.getElementById('lightbox').style.display = 'none';
+}
+
+/* ============================================================
+ * Dynamic Anti-Screenshot Trace Watermark (14% Low-Impact Style)
+ * ============================================================ */
+let _wmObserver = null;
+let _wmDataUrl = '';
+let _wmTileW = 340;
+let _wmTileH = 210;
+
+function buildWatermarkTile(label) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = 340;
+  const h = 210;
+  const cvs = document.createElement('canvas');
+  cvs.width = w * dpr;
+  cvs.height = h * dpr;
+  const ctx = cvs.getContext('2d');
+  if (!ctx) return '';
+  ctx.scale(dpr, dpr);
+
+  ctx.font = '300 13px "Segoe UI Light", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  const drawOne = (cx, cy) => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-25 * Math.PI / 180);
+    // 极微弱浅色偏移（确保在深色花瓣或黑色 Lightbox 背景上细看仍清晰）
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.065)';
+    ctx.fillText(label, 1, 1);
+    // 主暗灰极细字（在白底报价卡片与浅色花瓣上低干扰自然融入）
+    ctx.fillStyle = 'rgba(20, 20, 20, 0.095)';
+    ctx.fillText(label, 0, 0);
+    ctx.restore();
+  };
+
+  // 错行平铺，视觉舒展不压抑
+  drawOne(w * 0.25, h * 0.28);
+  drawOne(w * 0.75, h * 0.78);
+
+  _wmTileW = w;
+  _wmTileH = h;
+  return cvs.toDataURL('image/png');
+}
+
+function mountWatermarkDom() {
+  if (!_wmDataUrl) return;
+  let el = document.getElementById('lf-trace-wm');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'lf-trace-wm';
+    document.body.appendChild(el);
+  }
+  el.className = 'lf-wm-layer';
+  el.setAttribute('aria-hidden', 'true');
+  el.style.backgroundImage = `url("${_wmDataUrl}")`;
+  el.style.backgroundSize = `${_wmTileW}px ${_wmTileH}px`;
+}
+
+function initDynamicWatermark() {
+  const shortTok = (token || 'PRIVATE').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 8).toUpperCase();
+  const clientTag = (quoteMeta && quoteMeta.client_name)
+    ? String(quoteMeta.client_name).trim().slice(0, 18)
+    : '';
+  const dateTag = new Date().toISOString().slice(2, 10).replace(/-/g, '');
+  const label = clientTag
+    ? `LEOFAUX • ${clientTag} • ${shortTok}`
+    : `LEOFAUX • Q-${shortTok} • ${dateTag}`;
+
+  _wmDataUrl = buildWatermarkTile(label);
+  mountWatermarkDom();
+
+  if (_wmObserver) {
+    _wmObserver.disconnect();
+  }
+  _wmObserver = new MutationObserver(() => {
+    const el = document.getElementById('lf-trace-wm');
+    if (
+      !el ||
+      !document.body.contains(el) ||
+      el.className !== 'lf-wm-layer' ||
+      !el.style.backgroundImage.includes('data:image/png')
+    ) {
+      mountWatermarkDom();
+    }
+  });
+  _wmObserver.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['style', 'class', 'hidden'],
+  });
 }
 
 loadQuote();
