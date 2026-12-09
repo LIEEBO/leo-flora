@@ -11,6 +11,7 @@ const CORE_PAGES = [
   { loc: '/en/artificial-flowers.html', changefreq: 'monthly', priority: '0.8' },
   { loc: '/en/silk-flowers.html', changefreq: 'monthly', priority: '0.8' },
   { loc: '/en/wedding-artificial-flowers.html', changefreq: 'monthly', priority: '0.8' },
+  { loc: '/en/holiday-home-decor-guide.html', changefreq: 'monthly', priority: '0.8' },
   { loc: '/en/about-us.html', changefreq: 'monthly', priority: '0.8' },
   { loc: '/en/faq.html', changefreq: 'monthly', priority: '0.8' },
   { loc: '/en/blog/', changefreq: 'daily', priority: '0.8' },
