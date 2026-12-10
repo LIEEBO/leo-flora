@@ -1,6 +1,7 @@
 const crypto = require('node:crypto');
 const { setCors, parseBody } = require('./_lib/supabase');
 const { getStore } = require('./_lib/quote_store');
+const { extractClientIp, isRequestBlocked } = require('./_lib/security');
 
 const CHANNEL_LABELS = {
   excel: '官网导出Excel',
@@ -17,6 +18,14 @@ module.exports = async (req, res) => {
 
   try {
     const body = parseBody(req);
+    const clientIp = extractClientIp(req);
+    const blockCheck = await isRequestBlocked({
+      ip: clientIp,
+      email: String(body.email || '').trim().toLowerCase(),
+    });
+    if (blockCheck.blocked) {
+      return res.status(403).json({ ok: false, error: 'Access denied.' });
+    }
     const rawItems = Array.isArray(body.items) ? body.items : [];
     const validItems = [];
     let totalQty = 0;

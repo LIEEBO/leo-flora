@@ -1,6 +1,6 @@
 const { supabaseRest, authenticateRequest, setCors, parseBody } = require('./_lib/supabase');
 
-const ALLOWED_STATUSES = new Set(['new', 'ai_following', 'replied', 'qualified', 'won', 'invalid']);
+const ALLOWED_STATUSES = new Set(['new', 'ai_following', 'replied', 'qualified', 'won', 'invalid', 'banned']);
 
 module.exports = async (req, res) => {
   setCors(res, 'GET,PATCH,OPTIONS');

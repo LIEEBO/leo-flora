@@ -129,6 +129,29 @@ function setCatalogCookie(res, req, lead) {
   return token;
 }
 
+function clearCatalogCookie(res, req) {
+  const host = (req && req.headers && req.headers.host) || '';
+  const isLocal = host.startsWith('localhost') || host.startsWith('127.0.0.1');
+  const attrs = [
+    `${COOKIE_NAME}=`,
+    'Path=/',
+    'Max-Age=0',
+    'Expires=Thu, 01 Jan 1970 00:00:00 GMT',
+    'HttpOnly',
+    'SameSite=Lax',
+  ];
+  if (!isLocal) attrs.push('Secure');
+  const cookieStr = attrs.join('; ');
+  const existing = res.getHeader('Set-Cookie');
+  if (!existing) {
+    res.setHeader('Set-Cookie', cookieStr);
+  } else if (Array.isArray(existing)) {
+    res.setHeader('Set-Cookie', [...existing, cookieStr]);
+  } else {
+    res.setHeader('Set-Cookie', [existing, cookieStr]);
+  }
+}
+
 module.exports = {
   COOKIE_NAME,
   TOKEN_TTL_SECONDS,
@@ -136,4 +159,5 @@ module.exports = {
   verifyCatalogToken,
   verifyCatalogRequest,
   setCatalogCookie,
+  clearCatalogCookie,
 };

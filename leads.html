@@ -57,6 +57,7 @@
   .badge-qualified { background: #fff7ed; color: #ea580c; }
   .badge-won { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
   .badge-invalid { background: #f1f5f9; color: #64748b; }
+  .badge-banned { background: #450a0a; color: #fecaca; }
 
   .status-select { border: 1px solid #e2e8f0; border-radius: 6px; padding: 3px 6px; font-size: 12px; background: white; cursor: pointer; }
   .contact-line { font-size: 12.5px; margin-bottom: 3px; word-break: break-all; }
@@ -67,6 +68,22 @@
   .msg-preview { font-size: 12px; color: #475569; max-width: 240px; white-space: pre-wrap; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 3px; }
   .reply-btn { background: #2563eb; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
   .reply-btn:hover { background: #1d4ed8; }
+  .ban-btn { background: #dc2626; color: white; border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .ban-btn:hover { background: #b91c1c; }
+  .unban-btn { background: #059669; color: white; border: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .unban-btn:hover { background: #047857; }
+  .action-stack { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+  .ip-chip { display: inline-block; background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; border-radius: 5px; padding: 1px 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; margin-top: 3px; }
+  .ip-chip.banned { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+  .cf-banner { border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .cf-banner.ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+  .cf-banner.warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+  .manual-ban-bar { background: white; border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(15,23,42,0.05); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .manual-ban-bar input { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; }
+  .cf-tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11.5px; font-weight: 600; }
+  .cf-tag.synced { background: #ecfdf5; color: #047857; }
+  .cf-tag.not_configured { background: #fffbeb; color: #b45309; }
+  .cf-tag.failed { background: #fef2f2; color: #dc2626; }
   .meta-sub { font-size: 11.5px; color: #94a3b8; margin-top: 3px; }
 
   /* 详情与回复抽屉 */
@@ -161,18 +178,20 @@
     <div class="tabs">
       <button class="tab-btn active" id="tab-leads-btn" onclick="switchTab('leads')">客户管理 (<span id="leads-count">0</span>)</button>
       <button class="tab-btn" id="tab-inquiries-btn" onclick="switchTab('inquiries')">询盘记录 (<span id="inquiries-count">0</span>)</button>
+      <button class="tab-btn" id="tab-blocks-btn" onclick="switchTab('blocks')">🛡️ IP 黑名单 (<span id="blocks-count">0</span>)</button>
       <button class="tab-btn" id="tab-stats-btn" onclick="switchTab('stats')">📊 数据分析</button>
     </div>
 
     <div id="status-pills" class="status-pills"></div>
 
     <div class="toolbar" id="toolbar">
-      <input type="text" class="search-input" id="search-input" placeholder="搜索姓名 / 邮箱 / 手机 / 国家 / 产品意向 / 留言..." oninput="renderCurrentTab()">
+      <input type="text" class="search-input" id="search-input" placeholder="搜索姓名 / 邮箱 / 手机 / IP / 国家 / 产品意向 / 留言..." oninput="renderCurrentTab()">
       <button class="export-btn" onclick="exportCurrentTab()">📥 导出 Excel</button>
     </div>
 
     <div id="leads-panel"><div id="leads-table-wrap"></div></div>
     <div id="inquiries-panel" style="display:none;"><div id="inquiries-table-wrap"></div></div>
+    <div id="blocks-panel" style="display:none;"><div id="blocks-wrap"></div></div>
     <div id="stats-panel" style="display:none;"><div id="stats-wrap"></div></div>
   </div>
 </div>
@@ -199,11 +218,15 @@ const STATUS_META = {
   replied:      { label: '已回复',     icon: '✅' },
   qualified:    { label: '高意向待接手', icon: '🔥' },
   won:          { label: '已成交',     icon: '🏆' },
-  invalid:      { label: '无效',       icon: '⚪' }
+  invalid:      { label: '无效',       icon: '⚪' },
+  banned:       { label: '已封禁',     icon: '🚫' }
 };
 
 let leads = [];
 let inquiries = [];
+let ipBlocks = [];
+let cfConfigured = false;
+let ipBlocksError = '';
 let currentTab = 'leads';
 let statusFilter = 'all';
 let activeLeadId = null;
@@ -306,8 +329,32 @@ async function loadData() {
 
   document.getElementById('leads-count').innerText = leads.length;
   document.getElementById('inquiries-count').innerText = inquiries.length;
+  await loadIpBlocks();
   renderStatusPills();
   renderCurrentTab();
+}
+
+async function loadIpBlocks() {
+  ipBlocksError = '';
+  try {
+    const token = await getAccessToken();
+    if (!token) return;
+    const res = await fetch('/api/ip-blocks', {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    const data = await res.json();
+    cfConfigured = Boolean(data && data.cf_configured);
+    if (res.ok && data.ok) {
+      ipBlocks = Array.isArray(data.items) ? data.items : [];
+    } else {
+      ipBlocks = [];
+      ipBlocksError = (data && data.error) || '加载 IP 黑名单失败';
+    }
+  } catch (e) {
+    ipBlocksError = e.message || '网络异常';
+  }
+  const cntEl = document.getElementById('blocks-count');
+  if (cntEl) cntEl.innerText = ipBlocks.length;
 }
 
 function renderStatusPills() {
@@ -338,11 +385,13 @@ function switchTab(tab) {
   currentTab = tab;
   document.getElementById('tab-leads-btn').classList.toggle('active', tab === 'leads');
   document.getElementById('tab-inquiries-btn').classList.toggle('active', tab === 'inquiries');
+  document.getElementById('tab-blocks-btn').classList.toggle('active', tab === 'blocks');
   document.getElementById('tab-stats-btn').classList.toggle('active', tab === 'stats');
   document.getElementById('leads-panel').style.display = tab === 'leads' ? 'block' : 'none';
   document.getElementById('inquiries-panel').style.display = tab === 'inquiries' ? 'block' : 'none';
+  document.getElementById('blocks-panel').style.display = tab === 'blocks' ? 'block' : 'none';
   document.getElementById('stats-panel').style.display = tab === 'stats' ? 'block' : 'none';
-  document.getElementById('toolbar').style.display = tab === 'stats' ? 'none' : 'flex';
+  document.getElementById('toolbar').style.display = (tab === 'stats' || tab === 'blocks') ? 'none' : 'flex';
   document.getElementById('status-pills').style.display = tab === 'leads' ? 'flex' : 'none';
   renderCurrentTab();
 }
@@ -351,6 +400,7 @@ function renderCurrentTab() {
   const key = document.getElementById('search-input').value.toLowerCase().trim();
   if (currentTab === 'leads') renderLeads(key);
   else if (currentTab === 'inquiries') renderInquiries(key);
+  else if (currentTab === 'blocks') renderIpBlocks();
   else renderStats();
 }
 
@@ -375,6 +425,7 @@ function renderLeads(key) {
     list = list.filter(l => {
       const hay = [
         l.name, l.email, l.phone, l.contact, l.country, l.region, l.city,
+        l.ip_address, l.last_ip, (l.ip_history || []).join(' '),
         (l.product_interest || []).join(' '), l.message, l.notes
       ].join(' ').toLowerCase();
       return hay.includes(key);
@@ -405,12 +456,15 @@ function renderLeads(key) {
           ${list.map(l => {
             const st = l.status || 'new';
             const meta = STATUS_META[st] || STATUS_META.new;
+            const isBanned = l.is_banned === true || st === 'banned';
             const email = extractEmail(l);
             const phone = extractPhone(l);
             const waDigits = phone.replace(/\D/g, '');
             const interests = Array.isArray(l.product_interest) ? l.product_interest : [];
+            const ipList = collectLeadIps(l);
+            const displayIp = ipList[ipList.length - 1] || '';
             return `
-              <tr>
+              <tr style="${isBanned ? 'background:#fff5f5;' : ''}">
                 <td>
                   <span class="badge badge-${st}">${meta.icon} ${meta.label}</span>
                   <div style="margin-top:5px;">
@@ -422,6 +476,7 @@ function renderLeads(key) {
                 <td>
                   <div style="font-weight:700;color:#0f172a;">${escapeHtml(l.name || '(未填)')}</div>
                   <div class="meta-sub">🌍 ${escapeHtml(formatLocation(l.country, l.region, l.city))}</div>
+                  ${displayIp ? `<div><span class="ip-chip ${isBanned ? 'banned' : ''}" title="${escapeHtml(ipList.join(', '))}">🌐 ${escapeHtml(displayIp)}${ipList.length > 1 ? ` (+${ipList.length - 1})` : ''}</span></div>` : ''}
                 </td>
                 <td>
                   ${email ? `<div class="contact-line">📧 ${escapeHtml(email)}</div>` : ''}
@@ -432,6 +487,7 @@ function renderLeads(key) {
                   <div>${interests.map(t => `<span class="interest-tag">${escapeHtml(t)}</span>`).join('')}</div>
                   ${l.message ? `<div class="msg-preview" title="${escapeHtml(l.message)}">💬 ${escapeHtml(l.message)}</div>` : '<span class="meta-sub">无留言</span>'}
                   ${l.notes ? `<div class="meta-sub" style="color:#b45309;">📝 备注：${escapeHtml(l.notes)}</div>` : ''}
+                  ${l.ban_reason ? `<div class="meta-sub" style="color:#dc2626;">🚫 封禁原因：${escapeHtml(l.ban_reason)}</div>` : ''}
                 </td>
                 <td>
                   <div>${l.reply_count ? `已回复 <b>${l.reply_count}</b> 次` : '<span style="color:#94a3b8;">尚未回复</span>'}</div>
@@ -442,7 +498,12 @@ function renderLeads(key) {
                   <div class="meta-sub">最近: ${formatDate(l.last_seen_at)}</div>
                 </td>
                 <td>
-                  <button class="reply-btn" onclick="openDrawer('${l.id}')">回复 / 详情</button>
+                  <div class="action-stack">
+                    <button class="reply-btn" onclick="openDrawer('${l.id}')">回复 / 详情</button>
+                    ${isBanned
+                      ? `<button class="unban-btn" onclick="unbanLead('${l.id}')">🔓 解封</button>`
+                      : `<button class="ban-btn" onclick="banLeadPrompt('${l.id}')">🚫 封禁IP</button>`}
+                  </div>
                 </td>
               </tr>
             `;
@@ -508,6 +569,8 @@ function renderDrawerContent(lead, replies) {
   const waDigits = phone.replace(/\D/g, '');
   const interests = Array.isArray(lead.product_interest) ? lead.product_interest : [];
   const st = lead.status || 'new';
+  const isBanned = lead.is_banned === true || st === 'banned';
+  const ipList = collectLeadIps(lead);
 
   document.getElementById('drawer-body').innerHTML = `
     <div class="info-card">
@@ -515,6 +578,7 @@ function renderDrawerContent(lead, replies) {
       <div class="info-row"><div class="info-label">邮箱</div><div class="info-val">${email ? escapeHtml(email) : '<span style="color:#94a3b8;">未提供</span>'}</div></div>
       <div class="info-row"><div class="info-label">手机/WA</div><div class="info-val">${phone ? `${escapeHtml(phone)} ${waDigits.length>=7 ? `<a class="wa-link" href="https://wa.me/${waDigits}" target="_blank">打开WhatsApp↗</a>` : ''}` : '<span style="color:#94a3b8;">未提供</span>'}</div></div>
       <div class="info-row"><div class="info-label">国家/地区</div><div class="info-val">${escapeHtml(formatLocation(lead.country, lead.region, lead.city))}</div></div>
+      <div class="info-row"><div class="info-label">访问 IP</div><div class="info-val">${ipList.length ? ipList.map(ip => `<span class="ip-chip ${isBanned ? 'banned' : ''}" style="margin-right:4px;">${escapeHtml(ip)}</span>`).join('') : '<span style="color:#94a3b8;">暂无记录（升级前注册的旧记录）</span>'}</div></div>
       <div class="info-row"><div class="info-label">产品意向</div><div class="info-val">${interests.length ? interests.map(t => `<span class="interest-tag">${escapeHtml(t)}</span>`).join('') : '<span style="color:#94a3b8;">未选择</span>'}</div></div>
       <div class="info-row"><div class="info-label">客户留言</div><div class="info-val" style="white-space:pre-wrap;">${lead.message ? escapeHtml(lead.message) : '<span style="color:#94a3b8;">无留言</span>'}</div></div>
       <div class="info-row" style="align-items:center; margin-top:8px;">
@@ -530,6 +594,14 @@ function renderDrawerContent(lead, replies) {
         <div class="info-val" style="display:flex; gap:6px;">
           <input id="drawer-notes" class="field-input" style="margin:0;" value="${escapeHtml(lead.notes || '')}" placeholder="输入跟进备注后点击保存...">
           <button class="reply-btn" style="background:#475569;" onclick="saveLeadNotes('${lead.id}')">保存</button>
+        </div>
+      </div>
+      <div class="info-row" style="margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1; align-items:center;">
+        <div class="info-label">安全风控</div>
+        <div class="info-val">
+          ${isBanned
+            ? `<button class="unban-btn" onclick="unbanLead('${lead.id}')">🔓 解除封禁（同时解封其关联 IP）</button>${lead.ban_reason ? `<div class="meta-sub" style="color:#dc2626;">封禁原因：${escapeHtml(lead.ban_reason)}</div>` : ''}`
+            : `<button class="ban-btn" onclick="banLeadPrompt('${lead.id}')">🚫 封禁该账号并拉黑其全部历史 IP</button><div class="meta-sub">将立即吊销该账号图册通行证，并同步 Cloudflare 全站 403 拒绝访问</div>`}
         </div>
       </div>
     </div>
@@ -819,6 +891,234 @@ function renderStats() {
           `).join('')}
         </div>
       `}
+    </div>
+  `;
+}
+
+function collectLeadIps(lead) {
+  const set = new Set();
+  if (lead && Array.isArray(lead.ip_history)) {
+    lead.ip_history.forEach(ip => { if (ip) set.add(ip); });
+  }
+  if (lead && lead.ip_address) set.add(lead.ip_address);
+  if (lead && lead.last_ip) set.add(lead.last_ip);
+  return Array.from(set);
+}
+
+async function banLeadPrompt(leadId) {
+  const lead = leads.find(l => l.id === leadId);
+  if (!lead) return;
+  const ips = collectLeadIps(lead);
+  const ipDesc = ips.length
+    ? `将同时封禁其历史 IP（${ips.join(', ')}）并推送至 Cloudflare 全站拦截。`
+    : '该账号为升级前注册，数据库未记录到 IP（可直接在下方取消，或在「IP 黑名单」手动粘贴从日志查到的 IP）。';
+
+  const reason = prompt(`确认封禁客户「${lead.name || lead.email || leadId}」？\n${ipDesc}\n\n请输入封禁原因：`, '明显测试/虚假注册账号');
+  if (reason === null) return;
+
+  let extraIp = '';
+  if (ips.length === 0) {
+    const manual = prompt('如你已从 Cloudflare/Vercel 日志查到该访客 IP，可在此粘贴一并封禁（没有可直接点确定跳过）：', '');
+    if (manual === null) return;
+    extraIp = manual.trim();
+  }
+
+  try {
+    const token = await getAccessToken();
+    const res = await fetch('/api/ip-blocks', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({
+        action: 'ban_lead',
+        lead_id: leadId,
+        reason: reason.trim() || '测试/垃圾账号封禁',
+        extra_ip: extraIp
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      alert('封禁失败：' + (data.error || '请确认已执行 supabase-ip-ban-upgrade.sql'));
+      return;
+    }
+    const cfMsg = data.blocked_ip_count > 0
+      ? (data.cf_configured
+        ? `已同步封禁 ${data.blocked_ip_count} 个 IP（Cloudflare 全站拦截成功 ${data.cf_synced_count} 个）`
+        : `已应用层拉黑 ${data.blocked_ip_count} 个 IP（未配置 Cloudflare 环境变量，暂未开启全站 403）`)
+      : '已封禁该账号并吊销其图册访问权限（无历史 IP 可封）';
+    alert('✅ 封禁成功！\n' + cfMsg);
+    await loadData();
+    if (activeLeadId === leadId) await openDrawer(leadId);
+  } catch (err) {
+    alert('请求异常：' + err.message);
+  }
+}
+
+async function unbanLead(leadId) {
+  const lead = leads.find(l => l.id === leadId);
+  if (!confirm(`确认解除「${(lead && lead.name) || leadId}」的封禁状态，并同时解封其关联的 IP 吗？`)) return;
+  try {
+    const token = await getAccessToken();
+    const res = await fetch('/api/ip-blocks', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ lead_id: leadId, restore_status: 'invalid' })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      alert('解封失败：' + (data.error || '未知错误'));
+      return;
+    }
+    alert(`✅ 已解封账号，并同步移除 ${(data.unblocked_ips || []).length} 条关联 IP 拦截规则。`);
+    await loadData();
+    if (activeLeadId === leadId) await openDrawer(leadId);
+  } catch (err) {
+    alert('请求异常：' + err.message);
+  }
+}
+
+async function manualBlockIp() {
+  const ipInput = document.getElementById('manual-ban-ip');
+  const reasonInput = document.getElementById('manual-ban-reason');
+  const ip = (ipInput && ipInput.value || '').trim();
+  const reason = (reasonInput && reasonInput.value || '').trim() || '管理员手动封禁';
+  if (!ip) {
+    alert('请先输入要封禁的 IP 地址');
+    return;
+  }
+  try {
+    const token = await getAccessToken();
+    const res = await fetch('/api/ip-blocks', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ action: 'block_ip', ip, reason })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      alert('封禁失败：' + (data.error || '未知错误'));
+      return;
+    }
+    if (ipInput) ipInput.value = '';
+    if (reasonInput) reasonInput.value = '';
+    const cfTip = data.cf && data.cf.synced
+      ? '已同步至 Cloudflare WAF，全站立即 403 拒绝访问！'
+      : '已写入网站黑名单（Cloudflare 同步状态：' + ((data.cf && data.cf.error) || '未配置') + '）';
+    alert('✅ IP 已封禁：' + ip + '\n' + cfTip);
+    await loadIpBlocks();
+    renderIpBlocks();
+  } catch (err) {
+    alert('请求异常：' + err.message);
+  }
+}
+
+async function unblockSingleIp(id, ip) {
+  if (!confirm(`确认解封 IP「${ip}」并从 Cloudflare 防火墙移除吗？`)) return;
+  try {
+    const token = await getAccessToken();
+    const res = await fetch('/api/ip-blocks', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ id, ip })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      alert('解封失败：' + (data.error || '未知错误'));
+      return;
+    }
+    await loadIpBlocks();
+    renderIpBlocks();
+  } catch (err) {
+    alert('请求异常：' + err.message);
+  }
+}
+
+async function resyncCfIp(ip, reason) {
+  try {
+    const token = await getAccessToken();
+    const res = await fetch('/api/ip-blocks', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ action: 'resync_cf', ip, reason })
+    });
+    const data = await res.json();
+    if (res.ok && data.ok && data.cf && data.cf.synced) {
+      alert('✅ 已成功同步到 Cloudflare 全站拦截！');
+    } else {
+      alert('同步失败：' + ((data.cf && data.cf.error) || data.error || '请检查 Cloudflare Token 配置'));
+    }
+    await loadIpBlocks();
+    renderIpBlocks();
+  } catch (err) {
+    alert('请求异常：' + err.message);
+  }
+}
+
+function renderIpBlocks() {
+  const wrap = document.getElementById('blocks-wrap');
+  const bannerHtml = cfConfigured
+    ? `<div class="cf-banner ok"><div><b>☁️ Cloudflare WAF 全站拦截已连通</b> · 封禁任意 IP 后，该 IP 访问全站所有页面都将直接返回 403 拒绝访问。</div><button class="reply-btn" style="background:#059669;" onclick="loadIpBlocks().then(renderIpBlocks)">🔄 刷新黑名单</button></div>`
+    : `<div class="cf-banner warn"><div><b>⚠️ 尚未配置 Cloudflare 环境变量</b> · 当前仅拦截图册/注册/询盘 API；在 Vercel 添加 <code>CLOUDFLARE_API_TOKEN</code> 和 <code>CLOUDFLARE_ZONE_ID</code> 后即可开启全站 403 拦截。</div><button class="reply-btn" style="background:#b45309;" onclick="loadIpBlocks().then(renderIpBlocks)">🔄 刷新状态</button></div>`;
+
+  const manualBarHtml = `
+    <div class="manual-ban-bar">
+      <input id="manual-ban-ip" style="width:220px;" placeholder="输入要封禁的 IP (如 142.250.1.1)">
+      <input id="manual-ban-reason" style="flex:1; min-width:200px;" placeholder="封禁原因（如：恶意爬虫 / 测试垃圾号）">
+      <button class="ban-btn" style="padding:9px 16px;" onclick="manualBlockIp()">🚫 立即封禁 IP</button>
+    </div>
+  `;
+
+  if (ipBlocksError) {
+    wrap.innerHTML = bannerHtml + manualBarHtml + `<div class="table-card"><div class="empty-tip" style="color:#dc2626;">⚠️ ${escapeHtml(ipBlocksError)}</div></div>`;
+    return;
+  }
+
+  if (ipBlocks.length === 0) {
+    wrap.innerHTML = bannerHtml + manualBarHtml + `<div class="table-card"><div class="empty-tip">当前没有正在生效的 IP 封禁记录</div></div>`;
+    return;
+  }
+
+  const cfLabel = (st) => {
+    if (st === 'synced') return '<span class="cf-tag synced">✅ 全站 403 已生效</span>';
+    if (st === 'not_configured') return '<span class="cf-tag not_configured">⏳ 仅API拦截(未配CF)</span>';
+    return '<span class="cf-tag failed">❌ CF同步失败</span>';
+  };
+
+  wrap.innerHTML = bannerHtml + manualBarHtml + `
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>被封 IP</th>
+            <th>关联客户</th>
+            <th>封禁原因</th>
+            <th>Cloudflare 全站拦截</th>
+            <th>封禁时间</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${ipBlocks.map(b => `
+            <tr>
+              <td><span class="ip-chip banned" style="font-size:12.5px;">${escapeHtml(b.ip)}</span></td>
+              <td>
+                ${b.lead_name ? `<div><b>${escapeHtml(b.lead_name)}</b></div>` : '<span class="meta-sub">手动封禁</span>'}
+                ${b.lead_email ? `<div class="meta-sub">${escapeHtml(b.lead_email)}</div>` : ''}
+              </td>
+              <td>${escapeHtml(b.reason || '-')}</td>
+              <td>
+                ${cfLabel(b.cf_sync_status)}
+                ${b.cf_sync_error && b.cf_sync_status !== 'synced' ? `<div class="meta-sub" style="color:#dc2626;max-width:240px;">${escapeHtml(b.cf_sync_error)}</div>` : ''}
+              </td>
+              <td>${formatDate(b.created_at)}</td>
+              <td>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  ${b.cf_sync_status !== 'synced' ? `<button class="reply-btn" style="background:#0284c7;" onclick="resyncCfIp('${escapeHtml(b.ip)}', '${escapeHtml(b.reason || '')}')">☁️ 同步CF</button>` : ''}
+                  <button class="unban-btn" onclick="unblockSingleIp('${b.id}', '${escapeHtml(b.ip)}')">🔓 解封</button>
+                </div>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
     </div>
   `;
 }

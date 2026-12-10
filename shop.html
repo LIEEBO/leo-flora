@@ -601,6 +601,16 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                     return;
                 }
 
+                if (res.status === 403) {
+                    document.getElementById('search-box-container').style.display = 'none';
+                    document.getElementById('product-container').style.display = 'none';
+                    if (loadingTip) {
+                        loadingTip.style.display = 'block';
+                        loadingTip.innerText = 'Access denied.';
+                    }
+                    return;
+                }
+
                 if (!res.ok) {
                     throw new Error(`HTTP ${res.status}`);
                 }

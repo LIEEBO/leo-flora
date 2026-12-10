@@ -1,5 +1,6 @@
 const { SUPABASE_URL, getServiceKey, supabaseRest } = require('./_lib/supabase');
-const { verifyCatalogRequest } = require('./_lib/catalog_auth');
+const { verifyCatalogRequest, clearCatalogCookie } = require('./_lib/catalog_auth');
+const { extractClientIp, isRequestBlocked } = require('./_lib/security');
 
 let STATIC_CATS = {};
 let STATIC_TH_NAMES = {};
@@ -143,6 +144,21 @@ module.exports = async (req, res) => {
     return res.status(401).json({
       ok: false,
       error: 'Registration required to access the product catalog.',
+    });
+  }
+
+  // 第二步：校验当前 IP 与该注册账号是否已被管理员封禁，命中则立即吊销 Cookie
+  const clientIp = extractClientIp(req);
+  const blockCheck = await isRequestBlocked({
+    ip: clientIp,
+    email: auth.payload.email || '',
+    leadId: auth.payload.lid || '',
+  });
+  if (blockCheck.blocked) {
+    clearCatalogCookie(res, req);
+    return res.status(403).json({
+      ok: false,
+      error: 'Access denied.',
     });
   }
 

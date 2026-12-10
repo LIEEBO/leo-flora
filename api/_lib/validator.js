@@ -14,8 +14,17 @@ const DISPOSABLE_DOMAINS = new Set([
 ]);
 
 const FAKE_LOCAL_PARTS = new Set([
-  'test', 'testing', '123', '1234', '12345', '123456', 'aaa', 'aaaa',
-  'asdf', 'qwer', 'qwerty', 'fake', 'none', 'null', 'admin', 'abc', 'abcd'
+  'test', 'testing', 'tester', 'demo', '123', '1234', '12345', '123456', 'aaa', 'aaaa',
+  'asdf', 'qwer', 'qwerty', 'fake', 'none', 'null', 'admin', 'abc', 'abcd',
+  'hello', 'hi', 'info', 'user', 'guest', 'noreply', 'no-reply', 'spam', 'temp'
+]);
+
+const FAKE_EXACT_NAMES = new Set([
+  'test', 'testing', 'tester', 'test user', 'test account', 'demo', 'demo user',
+  'fake', 'asdf', 'asdfgh', 'qwer', 'qwerty', 'zxcv', 'zxcvbn',
+  'admin', 'root', 'null', 'none', 'n/a', 'na', 'unknown', 'anonymous',
+  'abc', 'abcd', 'abcde', 'xyz', 'hello', 'hi', 'user', 'guest', '123', '1234', '12345',
+  '测试', '测试账号', '测试用户', '随便', '无'
 ]);
 
 function validateName(rawName) {
@@ -27,6 +36,10 @@ function validateName(rawName) {
     return { ok: false, error: 'Name cannot be only numbers or symbols.' };
   }
   if (/^(.)\1{2,}$/.test(name.replace(/\s+/g, ''))) {
+    return { ok: false, error: 'Please enter your real name or company name.' };
+  }
+  const normalizedName = name.toLowerCase().replace(/\s+/g, ' ');
+  if (FAKE_EXACT_NAMES.has(normalizedName) || /^test[\s_\-0-9]*$/i.test(normalizedName)) {
     return { ok: false, error: 'Please enter your real name or company name.' };
   }
   return { ok: true, value: name };
