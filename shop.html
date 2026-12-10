@@ -878,6 +878,36 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             return { country: null, region: null, city: null };
         }
 
+        // 静默推送官网心愿单到极速报价系统后台（零弹窗、不阻塞导出）
+        function pushWishlistToQuoteSystem(items, channel, noteText) {
+            if (!Array.isArray(items) || items.length === 0) return;
+            try {
+                const payloadItems = items.map(f => ({
+                    sku: f.sku,
+                    name_zh: f.name_zh || '',
+                    name_en: f.name_en || '',
+                    size: f.size || '',
+                    qty: parseInt(f.qty, 10) || 1,
+                    img: f.img || ''
+                }));
+                fetch('/api/wishlist-push', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    keepalive: true,
+                    body: JSON.stringify({
+                        channel: channel || 'excel',
+                        lang: currentLang,
+                        customer_name: userInfo.name || 'Guest Buyer',
+                        email: userInfo.email || '',
+                        phone: userInfo.phone || '',
+                        contact: userInfo.contact || `${userInfo.email || ''} | ${userInfo.phone || ''}`.trim(),
+                        note: noteText || '',
+                        items: payloadItems
+                    })
+                }).catch(() => {});
+            } catch (e) {}
+        }
+
         // 把客户的询盘清单写入 Supabase 的 inquiries 表（支持 WhatsApp / 在线报价 / Excel 三种通道）
         async function recordInquiry(items, totalQty, channel, noteText) {
             try {
@@ -1071,8 +1101,9 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             const note = (document.getElementById('enquiry-note')?.value || '').trim();
             const fullText = buildEnquiryMessage();
 
-            // 后台静默记录到 Supabase inquiries 表，方便 leads.html 追踪
+            // 后台静默记录到 Supabase inquiries 表，并同步推送至极速报价系统「官网心愿单」
             recordInquiry(favorites, totalQty, 'whatsapp', note);
+            pushWishlistToQuoteSystem(favorites, 'whatsapp', note);
 
             // WhatsApp URL 长度安全保护：超过 3500 字符时自动截断并提示可导出 Excel
             let waText = fullText;
@@ -1113,6 +1144,7 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             }
 
             const ok = await recordInquiry(favorites, totalQty, 'online_quote', note);
+            pushWishlistToQuoteSystem(favorites, 'online_quote', note);
             const refCode = 'LF-' + String(Date.now()).slice(-5);
 
             if (btn) {
@@ -1175,6 +1207,10 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             // 显示加载提示
             document.getElementById('export-loading').style.display = 'block';
             closeFavModal();
+
+            // 点击导出瞬间即静默推送到极速报价系统后台（不等待图片打包、不阻塞下载）
+            const initialNoteText = (document.getElementById('enquiry-note')?.value || '').trim();
+            pushWishlistToQuoteSystem(favorites, 'excel', initialNoteText);
             
             try {
                 const dateStr = new Date().toLocaleDateString();

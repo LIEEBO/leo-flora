@@ -6,6 +6,7 @@ const path = require('node:path');
 const quoteViewHandler = require('../api/quote-view');
 const quoteSubmitHandler = require('../api/quote-submit');
 const quoteManageHandler = require('../api/quote-manage');
+const wishlistPushHandler = require('../api/wishlist-push');
 const { _setStorageAdapterForTest } = require('../api/_lib/quote_store');
 
 function createMockRes() {
@@ -485,6 +486,56 @@ test('Silent Excel export capture works without contact/name, defaults client_na
   const saved = JSON.parse(mem.get(`orders/${resSilent.body.order.order_id}.json`));
   assert.equal(saved.source, 'excel_export');
   assert.equal(saved.internal_pricing.price_factor, 1.08);
+});
+
+test('Website shop wishlist push archives to wishlists/ with geo headers and rejects empty items', async () => {
+  const mem = setupInMemoryStore();
+
+  const resEmpty = createMockRes();
+  await wishlistPushHandler({
+    method: 'POST',
+    headers: {},
+    body: { customer_name: 'Alice', items: [] },
+  }, resEmpty);
+  assert.equal(resEmpty.statusCode, 400);
+
+  const resOk = createMockRes();
+  await wishlistPushHandler({
+    method: 'POST',
+    headers: {
+      'x-vercel-ip-country': 'GB',
+      'x-vercel-ip-city': 'London',
+    },
+    body: {
+      channel: 'excel',
+      lang: 'en',
+      customer_name: 'London Blooms',
+      email: 'buyer@londonblooms.co.uk',
+      phone: '+447700900123',
+      note: 'Need wedding roses ASAP',
+      items: [
+        { sku: 'h001', name_zh: '单支玫瑰', name_en: 'Single Rose', size: '50cm', qty: 300 },
+        { sku: 'H002', name_zh: '秋牡丹把束', name_en: 'Autumn Peony Bouquet', qty: 120 },
+      ],
+    },
+  }, resOk);
+
+  assert.equal(resOk.statusCode, 200);
+  assert.equal(resOk.body.ok, true);
+  assert.match(resOk.body.wishlist_id, /^WL-\d{8}-[A-F0-9]{6}$/);
+
+  const saved = JSON.parse(mem.get(`wishlists/${resOk.body.wishlist_id}.json`));
+  assert.equal(saved.channel, 'excel');
+  assert.equal(saved.customer_name, 'London Blooms');
+  assert.equal(saved.country, 'GB');
+  assert.equal(saved.city, 'London');
+  assert.equal(saved.total_styles, 2);
+  assert.equal(saved.total_qty, 420);
+  assert.equal(saved.items[0].sku, 'H001');
+
+  const idx = JSON.parse(mem.get('wishlists/_index.json'));
+  assert.equal(idx.length, 1);
+  assert.equal(idx[0].wishlist_id, resOk.body.wishlist_id);
 });
 
 
