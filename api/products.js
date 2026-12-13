@@ -4,6 +4,7 @@ const { extractClientIp, isRequestBlocked } = require('./_lib/security');
 
 let STATIC_CATS = {};
 let STATIC_TH_NAMES = {};
+let STATIC_TAGS = {};
 try {
   STATIC_CATS = require('../assets/product-categories.json');
 } catch {
@@ -13,6 +14,11 @@ try {
   STATIC_TH_NAMES = require('../assets/product-names-th.json');
 } catch {
   STATIC_TH_NAMES = {};
+}
+try {
+  STATIC_TAGS = require('../assets/product-tags.json');
+} catch {
+  STATIC_TAGS = {};
 }
 
 const CAT_KEYWORDS = {
@@ -97,7 +103,18 @@ async function fetchAllProductsServerSide() {
     });
 
     const nameTh = STATIC_TH_NAMES[upperSku] || '';
-    const searchBlob = `${p.sku || ''} ${p.name_zh || ''} ${p.name_en || ''} ${p.name_es || ''} ${p.name_ar || ''} ${nameTh}`.toLowerCase();
+    const tagInfo = STATIC_TAGS[upperSku] || null;
+    const tagColors = tagInfo && Array.isArray(tagInfo.c) ? tagInfo.c : [];
+    const tagOccasions = tagInfo && Array.isArray(tagInfo.o) ? tagInfo.o : [];
+    const tagMaterials = tagInfo && Array.isArray(tagInfo.m) ? tagInfo.m : [];
+    const tagFlower = tagInfo && tagInfo.f ? String(tagInfo.f).replace(/_/g, ' ') : '';
+    const tagSearchText = [
+      tagFlower,
+      ...tagColors.map((x) => x.replace(/_/g, ' ')),
+      ...tagOccasions.map((x) => x.replace(/_/g, ' ')),
+      ...tagMaterials.map((x) => x.replace(/_/g, ' ')),
+    ].join(' ');
+    const searchBlob = `${p.sku || ''} ${p.name_zh || ''} ${p.name_en || ''} ${p.name_es || ''} ${p.name_ar || ''} ${nameTh} ${tagSearchText}`.toLowerCase();
 
     return {
       item: {
@@ -112,6 +129,9 @@ async function fetchAllProductsServerSide() {
         size: p.desc || '',
         cats,
       },
+      tagColors,
+      tagOccasions,
+      tagMaterials,
       searchBlob,
       fallbackCatBlob: `${p.name_zh || ''} ${p.name_en || ''}`.toLowerCase(),
     };
@@ -168,6 +188,10 @@ module.exports = async (req, res) => {
     const rawCat = String((req.query && req.query.category) || 'all').trim().toLowerCase();
     const category = VALID_CATEGORIES.has(rawCat) ? rawCat : 'all';
 
+    const rawColor = String((req.query && req.query.color) || 'all').trim().toLowerCase().slice(0, 32);
+    const rawOccasion = String((req.query && req.query.occasion) || 'all').trim().toLowerCase().slice(0, 32);
+    const rawMaterial = String((req.query && req.query.material) || 'all').trim().toLowerCase().slice(0, 32);
+
     const rawQ = String((req.query && req.query.q) || '').trim().toLowerCase().slice(0, 120);
     const keywords = rawQ ? rawQ.split(/\s+/).filter(Boolean) : [];
 
@@ -186,6 +210,9 @@ module.exports = async (req, res) => {
           }
         }
       }
+      if (rawColor !== 'all' && !entry.tagColors.includes(rawColor)) return false;
+      if (rawOccasion !== 'all' && !entry.tagOccasions.includes(rawOccasion)) return false;
+      if (rawMaterial !== 'all' && !entry.tagMaterials.includes(rawMaterial)) return false;
       if (keywords.length > 0) {
         if (!keywords.every((kw) => entry.searchBlob.includes(kw))) return false;
       }

@@ -287,6 +287,12 @@
             <button class="cat-pill" data-cat="vines" onclick="selectCategory('vines')">Garlands &amp; Vines</button>
             <button class="cat-pill" data-cat="orchids" onclick="selectCategory('orchids')">Phalaenopsis &amp; Orchids</button>
         </div>
+        <div class="facet-bar" id="facet-bar">
+            <select id="filter-color" class="facet-select" aria-label="Filter by Color" onchange="onFacetChange()"></select>
+            <select id="filter-occasion" class="facet-select" aria-label="Filter by Occasion" onchange="onFacetChange()"></select>
+            <select id="filter-material" class="facet-select" aria-label="Filter by Material" onchange="onFacetChange()"></select>
+            <button type="button" id="btn-reset-facets" class="facet-reset" onclick="resetAllFilters()">Reset</button>
+        </div>
         <div class="results-meta"><span id="results-count" data-i18n="loading_catalog">Loading catalog...</span></div>
     </div>
 
@@ -586,6 +592,9 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                     limit: String(PAGE_BATCH),
                     category: currentCategory || 'all'
                 });
+                if (currentColor && currentColor !== 'all') params.set('color', currentColor);
+                if (currentOccasion && currentOccasion !== 'all') params.set('occasion', currentOccasion);
+                if (currentMaterial && currentMaterial !== 'all') params.set('material', currentMaterial);
                 if (q) params.set('q', q);
 
                 const res = await fetch(`/api/products?${params.toString()}`, {
@@ -693,10 +702,102 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                 const n = c === 'all' ? (counts.all ?? totalAllProducts) : (counts[c] || 0);
                 btn.textContent = hasTotal ? `${label} (${n.toLocaleString()})` : label;
             });
+            if (typeof renderFacetOptions === 'function') renderFacetOptions();
         }
 
         let currentCategory = 'all';
+        let currentColor = 'all';
+        let currentOccasion = 'all';
+        let currentMaterial = 'all';
         const PAGE_BATCH = 48;
+
+        const FACET_I18N = {
+            en: {
+                color_all: 'Color: All', occasion_all: 'Occasion: All', material_all: 'Material: All', reset: 'Clear Filters',
+                colors: { white_ivory: 'White & Ivory', blush_pink: 'Blush Pink', hot_pink_magenta: 'Hot Pink / Magenta', burgundy_red: 'Burgundy & Red', champagne_gold: 'Champagne & Gold', orange_terracotta: 'Orange & Terracotta', yellow_sunflower: 'Yellow', purple_lavender: 'Purple & Lavender', blue_dusty: 'Blue & Dusty Blue', sage_eucalyptus: 'Sage & Eucalyptus', emerald_green: 'Emerald Green', brown_autumn: 'Autumn Brown', multicolor: 'Multi-Color' },
+                occasions: { wedding: 'Wedding & Bridal', home_decor: 'Home Decor', event_arch: 'Event Arch & Backdrop', hotel_commercial: 'Hotel & Commercial', autumn_harvest: 'Autumn & Harvest', spring_summer: 'Spring & Summer', christmas_winter: 'Christmas & Winter' },
+                materials: { real_touch_pu: 'Real Touch (PU/Latex)', silk_fabric: 'Silk & Fabric', plastic_pe: 'PE Foliage', velvet_flocked: 'Velvet & Flocked', dried_look: 'Dried Look', foam_berry: 'Foam & Berries' }
+            },
+            zh: {
+                color_all: '色系：全部', occasion_all: '场景/节日：全部', material_all: '材质质感：全部', reset: '清除筛选',
+                colors: { white_ivory: '纯白 / 象牙白', blush_pink: '浅粉 / 裸粉', hot_pink_magenta: '玫红 / 亮粉', burgundy_red: '酒红 / 正红', champagne_gold: '香槟 / 金色', orange_terracotta: '橘色 / 陶土色', yellow_sunflower: '明黄 / 鹅黄', purple_lavender: '紫色 / 薰衣草', blue_dusty: '蓝色 / 雾霾蓝', sage_eucalyptus: '莫兰迪尤加利绿', emerald_green: '翠绿 / 深绿', brown_autumn: '秋色 / 咖色', multicolor: '多色可选' },
+                occasions: { wedding: '婚礼花艺', home_decor: '家居软装', event_arch: '活动拱门 / 背景墙', hotel_commercial: '酒店 / 商业美陈', autumn_harvest: '秋色 / 感恩节', spring_summer: '春夏清新', christmas_winter: '圣诞 / 冬季' },
+                materials: { real_touch_pu: '手感过胶 (Real Touch)', silk_fabric: '丝绸 / 绢布', plastic_pe: 'PE 软胶绿植', velvet_flocked: '丝绒 / 植绒', dried_look: '干花质感', foam_berry: '泡沫浆果' }
+            },
+            es: {
+                color_all: 'Color: Todos', occasion_all: 'Ocasión: Todas', material_all: 'Material: Todos', reset: 'Limpiar filtros',
+                colors: { white_ivory: 'Blanco y Marfil', blush_pink: 'Rosa Pastel', hot_pink_magenta: 'Fucsia / Magenta', burgundy_red: 'Borgoña y Rojo', champagne_gold: 'Champán y Dorado', orange_terracotta: 'Naranja y Terracota', yellow_sunflower: 'Amarillo', purple_lavender: 'Púrpura y Lavanda', blue_dusty: 'Azul', sage_eucalyptus: 'Verde Eucalipto', emerald_green: 'Verde Esmeralda', brown_autumn: 'Marrón Otoño', multicolor: 'Multicolor' },
+                occasions: { wedding: 'Bodas', home_decor: 'Decoración del Hogar', event_arch: 'Arcos y Eventos', hotel_commercial: 'Hoteles y Comercial', autumn_harvest: 'Otoño', spring_summer: 'Primavera / Verano', christmas_winter: 'Navidad / Invierno' },
+                materials: { real_touch_pu: 'Tacto Real (PU)', silk_fabric: 'Seda y Tela', plastic_pe: 'Follaje PE', velvet_flocked: 'Terciopelo', dried_look: 'Estilo Seco', foam_berry: 'Bayas de Espuma' }
+            },
+            ar: {
+                color_all: 'اللون: الكل', occasion_all: 'المناسبة: الكل', material_all: 'الخامة: الكل', reset: 'مسح الفلاتر',
+                colors: { white_ivory: 'أبيض وعاجي', blush_pink: 'وردي فاتح', hot_pink_magenta: 'وردي فوشيا', burgundy_red: 'أحمر وعنابي', champagne_gold: 'شمبانيا وذهبي', orange_terracotta: 'برتقالي', yellow_sunflower: 'أصفر', purple_lavender: 'بنفسجي ولافندر', blue_dusty: 'أزرق', sage_eucalyptus: 'أخضر أوكالبتوس', emerald_green: 'أخضر زمردي', brown_autumn: 'بني خريفي', multicolor: 'متعدد الألوان' },
+                occasions: { wedding: 'حفلات الزفاف', home_decor: 'ديكور منزلي', event_arch: 'أقواس وخلفيات', hotel_commercial: 'فنادق ومشاريع', autumn_harvest: 'الخريف', spring_summer: 'الربيع والصيف', christmas_winter: 'الشتاء والكريسماس' },
+                materials: { real_touch_pu: 'ملمس طبيعي (PU)', silk_fabric: 'حرير وقماش', plastic_pe: 'أوراق PE', velvet_flocked: 'مخمل', dried_look: 'مظهر مجفف', foam_berry: 'توت فوم' }
+            },
+            th: {
+                color_all: 'สี: ทั้งหมด', occasion_all: 'โอกาสใช้งาน: ทั้งหมด', material_all: 'วัสดุ: ทั้งหมด', reset: 'ล้างตัวกรอง',
+                colors: { white_ivory: 'ขาว / งาช้าง', blush_pink: 'ชมพูอ่อน', hot_pink_magenta: 'ชมพูบานเย็น', burgundy_red: 'แดง / แดงไวน์', champagne_gold: 'แชมเปญ / ทอง', orange_terracotta: 'ส้ม / อิฐ', yellow_sunflower: 'เหลือง', purple_lavender: 'ม่วง / ลาเวนเดอร์', blue_dusty: 'ฟ้า / น้ำเงิน', sage_eucalyptus: 'เขียวยูคาลิปตัส', emerald_green: 'เขียวมรกต', brown_autumn: 'น้ำตาลฤดูใบไม้ร่วง', multicolor: 'หลากสี' },
+                occasions: { wedding: 'งานแต่งงาน', home_decor: 'ตกแต่งบ้าน', event_arch: 'ซุ้มงานอีเวนต์', hotel_commercial: 'โรงแรม / เชิงพาณิชย์', autumn_harvest: 'ฤดูใบไม้ร่วง', spring_summer: 'ฤดูใบไม้ผลิ / ร้อน', christmas_winter: 'คริสต์มาส / ฤดูหนาว' },
+                materials: { real_touch_pu: 'สัมผัสนุ่มเหมือนจริง (PU)', silk_fabric: 'ผ้าไหม / ผ้า', plastic_pe: 'ใบไม้ PE', velvet_flocked: 'กำมะหยี่', dried_look: 'สไตล์ดอกไม้แห้ง', foam_berry: 'เบอร์รี่โฟม' }
+            },
+            ru: {
+                color_all: 'Цвет: Все', occasion_all: 'Событие: Все', material_all: 'Материал: Все', reset: 'Сбросить',
+                colors: { white_ivory: 'Белый и айвори', blush_pink: 'Нежно-розовый', hot_pink_magenta: 'Ярко-розовый', burgundy_red: 'Бордовый и красный', champagne_gold: 'Шампань и золото', orange_terracotta: 'Оранжевый и терракота', yellow_sunflower: 'Желтый', purple_lavender: 'Фиолетовый и лаванда', blue_dusty: 'Голубой и синий', sage_eucalyptus: 'Эвкалиптовый', emerald_green: 'Изумрудно-зеленый', brown_autumn: 'Осенний коричневый', multicolor: 'Мультиколор' },
+                occasions: { wedding: 'Свадьбы', home_decor: 'Декор дома', event_arch: 'Арки и фотозоны', hotel_commercial: 'Отели и коммерция', autumn_harvest: 'Осень', spring_summer: 'Весна / Лето', christmas_winter: 'Зима / Рождество' },
+                materials: { real_touch_pu: 'Real Touch (латекс/PU)', silk_fabric: 'Шелк и ткань', plastic_pe: 'Листва PE', velvet_flocked: 'Бархат', dried_look: 'Сухоцветный стиль', foam_berry: 'Ягоды (пена)' }
+            },
+            pt: {
+                color_all: 'Cor: Todas', occasion_all: 'Ocasião: Todas', material_all: 'Material: Todos', reset: 'Limpar filtros',
+                colors: { white_ivory: 'Branco e Marfim', blush_pink: 'Rosa Claro', hot_pink_magenta: 'Rosa Pink / Magenta', burgundy_red: 'Bordô e Vermelho', champagne_gold: 'Champanhe e Dourado', orange_terracotta: 'Laranja e Terracota', yellow_sunflower: 'Amarelo', purple_lavender: 'Roxo e Lavanda', blue_dusty: 'Azul', sage_eucalyptus: 'Verde Eucalipto', emerald_green: 'Verde Esmeralda', brown_autumn: 'Marrom Outono', multicolor: 'Multicolorido' },
+                occasions: { wedding: 'Casamentos', home_decor: 'Decoração Residencial', event_arch: 'Arcos e Eventos', hotel_commercial: 'Hotéis e Comercial', autumn_harvest: 'Outono', spring_summer: 'Primavera / Verão', christmas_winter: 'Natal / Inverno' },
+                materials: { real_touch_pu: 'Toque Real (PU)', silk_fabric: 'Seda e Tecido', plastic_pe: 'Folhagem PE', velvet_flocked: 'Veludo', dried_look: 'Estilo Seco', foam_berry: 'Frutinhas de Espuma' }
+            }
+        };
+
+        function renderFacetOptions() {
+            const dict = FACET_I18N[currentLang] || FACET_I18N.en;
+            const populate = (id, allLabel, mapObj, curVal) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.innerHTML = `<option value="all">${allLabel}</option>` +
+                    Object.entries(mapObj).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+                el.value = curVal || 'all';
+                el.classList.toggle('active', el.value !== 'all');
+            };
+            populate('filter-color', dict.color_all, dict.colors, currentColor);
+            populate('filter-occasion', dict.occasion_all, dict.occasions, currentOccasion);
+            populate('filter-material', dict.material_all, dict.materials, currentMaterial);
+            const btnReset = document.getElementById('btn-reset-facets');
+            if (btnReset) {
+                btnReset.textContent = dict.reset;
+                const hasAny = currentColor !== 'all' || currentOccasion !== 'all' || currentMaterial !== 'all';
+                btnReset.classList.toggle('show', hasAny);
+            }
+        }
+
+        function onFacetChange() {
+            currentColor = document.getElementById('filter-color')?.value || 'all';
+            currentOccasion = document.getElementById('filter-occasion')?.value || 'all';
+            currentMaterial = document.getElementById('filter-material')?.value || 'all';
+            renderFacetOptions();
+            fetchProductsPage(1, true);
+        }
+
+        function resetAllFilters() {
+            currentCategory = 'all';
+            currentColor = 'all';
+            currentOccasion = 'all';
+            currentMaterial = 'all';
+            const si = document.getElementById('search-input');
+            if (si) si.value = '';
+            document.querySelectorAll('.cat-pill').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.cat === 'all');
+            });
+            renderFacetOptions();
+            fetchProductsPage(1, true);
+        }
 
         const CAT_KEYWORDS = {
             all: [],
@@ -745,7 +846,7 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                 <div class="empty-state">
                     <h3>${t('empty_title')}</h3>
                     <p>${t('empty_desc', { total: totalAllProducts.toLocaleString() })}</p>
-                    <button class="btn-reset-filter" onclick="document.getElementById('search-input').value=''; selectCategory('all');">${t('btn_reset_filter')}</button>
+                    <button class="btn-reset-filter" onclick="resetAllFilters()">${t('btn_reset_filter')}</button>
                 </div>`;
             } else {
                 const itemNoLabel = t('item_no');
