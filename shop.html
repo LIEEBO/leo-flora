@@ -276,7 +276,27 @@
 </div>
 
     <div class="search-box" id="search-box-container" style="display:none;">
-        <input type="text" id="search-input" class="search-input" aria-label="Search products by item number or name" placeholder="Search SKU or flower name (e.g. H001379, Rose, Orchid, Peony)..." data-i18n-placeholder="search_placeholder" oninput="filterProducts()">
+        <div class="search-input-row">
+            <input type="text" id="search-input" class="search-input" aria-label="Search products by item number or name" placeholder="Search SKU or flower name (e.g. H001379, Rose, Orchid, Peony)..." data-i18n-placeholder="search_placeholder" oninput="onTextSearchInput()">
+            <button type="button" id="btn-visual-search" class="btn-visual-search" onclick="triggerVisualSearch()">
+                <span aria-hidden="true">📷</span>
+                <span id="btn-visual-search-label">Search by Image</span>
+            </button>
+            <input type="file" id="visual-search-input" accept="image/*" style="display:none" onchange="onVisualSearchFileChange(event)">
+        </div>
+        <div class="visual-search-banner" id="visual-search-banner">
+            <div class="vs-left">
+                <img id="vs-preview-thumb" class="vs-thumb" alt="Uploaded reference">
+                <div class="vs-text">
+                    <div class="vs-title" id="vs-banner-title">Visual Search Results</div>
+                    <div class="vs-sub" id="vs-banner-sub">Need an exact custom match? Made-to-order factory customization is available.</div>
+                </div>
+            </div>
+            <div class="vs-actions">
+                <a class="vs-btn-wa" id="vs-btn-wa" href="https://wa.me/8618657926791?text=Hello%20Leo%20Faux%2C%20I%20searched%20by%20image%20on%20your%20catalog%20and%20would%20like%20a%20made-to-order%20custom%20quote%20for%20my%20reference%20photo." target="_blank" rel="noopener">💬 Send Photo for Custom Quote</a>
+                <button type="button" class="vs-btn-clear" id="vs-btn-clear" onclick="clearVisualSearch(true)">✕ Exit Visual Search</button>
+            </div>
+        </div>
         <div class="cat-bar" id="cat-bar">
             <button class="cat-pill active" data-cat="all" onclick="selectCategory('all')">All</button>
             <button class="cat-pill" data-cat="single" onclick="selectCategory('single')">Single Stems</button>
@@ -778,6 +798,7 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         }
 
         function onFacetChange() {
+            clearVisualSearch(false);
             currentColor = document.getElementById('filter-color')?.value || 'all';
             currentOccasion = document.getElementById('filter-occasion')?.value || 'all';
             currentMaterial = document.getElementById('filter-material')?.value || 'all';
@@ -786,6 +807,7 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         }
 
         function resetAllFilters() {
+            clearVisualSearch(false);
             currentCategory = 'all';
             currentColor = 'all';
             currentOccasion = 'all';
@@ -811,12 +833,280 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         };
 
         function selectCategory(cat) {
+            clearVisualSearch(false);
             currentCategory = cat;
             document.querySelectorAll('.cat-pill').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.cat === cat);
             });
             fetchProductsPage(1, true);
         }
+
+        function onTextSearchInput() {
+            if (isVisualSearchMode) clearVisualSearch(false);
+            filterProducts();
+        }
+
+        let isVisualSearchMode = false;
+        let isVisualSearching = false;
+        let lastVisualMeta = null;
+
+        const VISUAL_SEARCH_I18N = {
+            en: {
+                btn: 'Search by Image',
+                searching: 'Searching...',
+                title_done: 'Visual Search: Top {n} similar styles ({ms}ms)',
+                title_loading: 'Analyzing your reference photo...',
+                sub_custom: 'Need an exact match? We manufacture made-to-order by photo (custom color/height/OEM).',
+                wa_btn: '💬 Send Photo for Custom Quote',
+                clear: '✕ Exit Visual Search',
+                match: 'Match',
+                err_login: 'Please register and sign in to use Visual Search.',
+                err_fail: 'Visual search failed. Please try another photo or retry.'
+            },
+            zh: {
+                btn: '以图搜款',
+                searching: '识图匹配中...',
+                title_done: '以图搜款：为您匹配最相似的前 {n} 款（耗时 {ms}ms）',
+                title_loading: '正在分析参考图并匹配 3,100+ 款目录...',
+                sub_custom: '没找到完全同款？我们是义乌源头按单现做工厂，支持按图定制颜色/高度/OEM包装。',
+                wa_btn: '💬 发图给工厂经理定制核价',
+                clear: '✕ 退出以图搜款',
+                match: '相似',
+                err_login: '请先注册登录后再使用以图搜款功能。',
+                err_fail: '识图失败，请更换图片或稍后重试。'
+            },
+            es: {
+                btn: 'Buscar por Imagen',
+                searching: 'Buscando...',
+                title_done: 'Búsqueda visual: {n} estilos similares ({ms}ms)',
+                title_loading: 'Analizando tu foto de referencia...',
+                sub_custom: '¿No ves el modelo exacto? Fabricamos bajo pedido según tu foto (color/altura/OEM).',
+                wa_btn: '💬 Enviar Foto para Cotización',
+                clear: '✕ Salir de búsqueda visual',
+                match: 'Similar',
+                err_login: 'Regístrate e inicia sesión para usar la búsqueda por imagen.',
+                err_fail: 'Error en la búsqueda visual. Intenta con otra imagen.'
+            },
+            pt: {
+                btn: 'Buscar por Imagem',
+                searching: 'Buscando...',
+                title_done: 'Busca visual: {n} modelos semelhantes ({ms}ms)',
+                title_loading: 'Analisando sua foto de referência...',
+                sub_custom: 'Não encontrou o modelo exato? Produzimos sob encomenda pela sua foto (cor/altura/OEM).',
+                wa_btn: '💬 Enviar Foto para Orçamento',
+                clear: '✕ Sair da busca visual',
+                match: 'Similar',
+                err_login: 'Cadastre-se e faça login para usar a busca por imagem.',
+                err_fail: 'Falha na busca visual. Tente outra foto.'
+            },
+            ar: {
+                btn: 'البحث بالصورة',
+                searching: 'جاري البحث...',
+                title_done: 'البحث بالصورة: أقرب {n} موديل ({ms}ms)',
+                title_loading: 'جاري تحليل الصورة المرجعية...',
+                sub_custom: 'لم تجد المطابق تماماً؟ نصنّع حسب الطلب من المصنع مباشرة (تخصيص اللون/الطول/OEM).',
+                wa_btn: '💬 أرسل الصورة لعرض سعر مخصص',
+                clear: '✕ إغلاق البحث بالصورة',
+                match: 'تطابق',
+                err_login: 'يرجى التسجيل وتسجيل الدخول لاستخدام البحث بالصورة.',
+                err_fail: 'فشل البحث بالصورة، يرجى المحاولة مرة أخرى.'
+            },
+            ru: {
+                btn: 'Поиск по фото',
+                searching: 'Поиск...',
+                title_done: 'Поиск по фото: топ-{n} похожих моделей ({ms}ms)',
+                title_loading: 'Анализируем ваше фото...',
+                sub_custom: 'Не нашли точное совпадение? Изготовим на заказ по вашему фото (цвет/высота/OEM).',
+                wa_btn: '💬 Отправить фото на расчёт',
+                clear: '✕ Выйти из поиска по фото',
+                match: 'Сходство',
+                err_login: 'Войдите или зарегистрируйтесь для поиска по фото.',
+                err_fail: 'Ошибка поиска по фото. Попробуйте другое изображение.'
+            },
+            th: {
+                btn: 'ค้นหาด้วยรูปภาพ',
+                searching: 'กำลังค้นหา...',
+                title_done: 'ค้นหาด้วยรูปภาพ: พบ {n} รุ่นที่ใกล้เคียง ({ms}ms)',
+                title_loading: 'กำลังวิเคราะห์รูปภาพอ้างอิง...',
+                sub_custom: 'ไม่พบรุ่นที่ตรงเป๊ะ? โรงงานรับผลิตตามสั่งตามรูปภาพ (ปรับสี/ความสูง/OEM)',
+                wa_btn: '💬 ส่งรูปขอใบเสนอราคาสั่งผลิต',
+                clear: '✕ ออกจากค้นหาด้วยรูปภาพ',
+                match: 'คล้ายกัน',
+                err_login: 'กรุณาลงทะเบียนและเข้าสู่ระบบก่อนใช้ค้นหาด้วยรูปภาพ',
+                err_fail: 'ค้นหาด้วยรูปภาพไม่สำเร็จ กรุณาลองใหม่อีกครั้ง'
+            }
+        };
+
+        function vsT(key, vars) {
+            const pack = VISUAL_SEARCH_I18N[currentLang] || VISUAL_SEARCH_I18N.en;
+            let str = pack[key] || VISUAL_SEARCH_I18N.en[key] || key;
+            if (vars) {
+                Object.keys(vars).forEach(k => { str = str.replace(`{${k}}`, vars[k]); });
+            }
+            return str;
+        }
+
+        function updateVisualSearchLabels() {
+            const lbl = document.getElementById('btn-visual-search-label');
+            if (lbl) lbl.textContent = isVisualSearching ? vsT('searching') : vsT('btn');
+            const sub = document.getElementById('vs-banner-sub');
+            if (sub) sub.textContent = vsT('sub_custom');
+            const wa = document.getElementById('vs-btn-wa');
+            if (wa) wa.textContent = vsT('wa_btn');
+            const clr = document.getElementById('vs-btn-clear');
+            if (clr) clr.textContent = vsT('clear');
+            if (isVisualSearchMode && lastVisualMeta) {
+                const title = document.getElementById('vs-banner-title');
+                if (title) title.textContent = vsT('title_done', lastVisualMeta);
+            }
+        }
+
+        function triggerVisualSearch() {
+            if (isVisualSearching) return;
+            const searchBox = document.getElementById('search-box-container');
+            if (!searchBox || searchBox.style.display === 'none') {
+                const modal = document.getElementById('login-modal');
+                if (modal) modal.style.display = 'flex';
+                return;
+            }
+            const inp = document.getElementById('visual-search-input');
+            if (inp) {
+                inp.value = '';
+                inp.click();
+            }
+        }
+
+        function onVisualSearchFileChange(evt) {
+            const file = evt && evt.target && evt.target.files && evt.target.files[0];
+            if (file) handleVisualSearchFile(file);
+        }
+
+        function compressImageToDataUrl(file, maxSide = 384) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Read failed'));
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('Invalid image'));
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = maxSide;
+                        canvas.height = maxSide;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, maxSide, maxSide);
+                        ctx.drawImage(img, 0, 0, maxSide, maxSide);
+                        resolve(canvas.toDataURL('image/jpeg', 0.86));
+                    };
+                    img.src = reader.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleVisualSearchFile(file) {
+            if (isVisualSearching) return;
+            const searchBox = document.getElementById('search-box-container');
+            if (!searchBox || searchBox.style.display === 'none') {
+                const modal = document.getElementById('login-modal');
+                if (modal) modal.style.display = 'flex';
+                return;
+            }
+
+            isVisualSearching = true;
+            const btn = document.getElementById('btn-visual-search');
+            const banner = document.getElementById('visual-search-banner');
+            const thumb = document.getElementById('vs-preview-thumb');
+            const title = document.getElementById('vs-banner-title');
+            if (btn) btn.disabled = true;
+            updateVisualSearchLabels();
+
+            try {
+                const dataUrl = await compressImageToDataUrl(file, 384);
+                if (thumb) thumb.src = dataUrl;
+                if (banner) banner.classList.add('active');
+                if (title) title.textContent = vsT('title_loading');
+
+                const res = await fetch('/api/image-search', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ image_base64: dataUrl, top_k: 24 })
+                });
+
+                if (res.status === 401 || res.status === 403) {
+                    clearVisualSearch(false);
+                    const modal = document.getElementById('login-modal');
+                    if (modal) modal.style.display = 'flex';
+                    alert(vsT('err_login'));
+                    return;
+                }
+                const data = await res.json();
+                if (!res.ok || !data || !data.ok) {
+                    throw new Error((data && data.error) || 'Visual search failed');
+                }
+
+                isVisualSearchMode = true;
+                lastVisualMeta = { n: (data.items || []).length, ms: data.elapsed_ms || 0 };
+                if (title) title.textContent = vsT('title_done', lastVisualMeta);
+
+                const mapped = (data.items || []).map(p => ({
+                    id: p.id,
+                    sku: p.sku,
+                    img: p.img,
+                    name_zh: p.name_zh,
+                    name_en: p.name_en,
+                    name_es: p.name_es,
+                    name_ar: p.name_ar,
+                    name_th: p.name_th || TH_NAMES[(p.sku || '').toUpperCase()] || '',
+                    name_ru: I18N.translateEnToRu(p.name_en),
+                    name_pt: I18N.translateEnToPt(p.name_en),
+                    size: p.size,
+                    cats: p.cats || [],
+                    similarity: p.similarity
+                }));
+
+                products = mapped;
+                filteredProducts = mapped;
+                totalMatched = mapped.length;
+                hasMoreProducts = false;
+                renderProducts(filteredProducts, false);
+            } catch (err) {
+                console.error('Visual search error:', err);
+                if (title) title.textContent = vsT('err_fail');
+            } finally {
+                isVisualSearching = false;
+                if (btn) btn.disabled = false;
+                updateVisualSearchLabels();
+            }
+        }
+
+        function clearVisualSearch(reloadCatalog = true) {
+            isVisualSearchMode = false;
+            lastVisualMeta = null;
+            const banner = document.getElementById('visual-search-banner');
+            if (banner) banner.classList.remove('active');
+            if (reloadCatalog) {
+                fetchProductsPage(1, true);
+            }
+        }
+
+        window.addEventListener('paste', (e) => {
+            const searchBox = document.getElementById('search-box-container');
+            if (!searchBox || searchBox.style.display === 'none') return;
+            const items = e.clipboardData && e.clipboardData.items;
+            if (!items) return;
+            for (const it of items) {
+                if (it.type && it.type.startsWith('image/')) {
+                    const f = it.getAsFile();
+                    if (f) {
+                        e.preventDefault();
+                        handleVisualSearchFile(f);
+                        break;
+                    }
+                }
+            }
+        });
 
         function applyFilters() {
             fetchProductsPage(1, true);
@@ -870,6 +1160,7 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
                 return `
                 <div class="product-card" id="prod-${p.id}">
+                    ${typeof p.similarity === 'number' ? `<span class="match-badge">${Math.round(p.similarity)}% ${vsT('match')}</span>` : ''}
                     <img src="${p.img}" class="product-img" loading="lazy" onclick="openViewer(${index})">
                     <button class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFav('${p.id}', event)" aria-label="${isFav ? inLabel : addLabel}">${isFav ? '✓' : '➕'}</button>
                     <div class="product-info">
@@ -1169,6 +1460,7 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
             updateBadge();
             updateCategoryCounts();
+            if (typeof updateVisualSearchLabels === 'function') updateVisualSearchLabels();
         }
 
         async function changeLanguage(lang) {
