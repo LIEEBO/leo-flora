@@ -861,7 +861,9 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                 clear: '✕ Exit Visual Search',
                 match: 'Match',
                 err_login: 'Please register and sign in to use Visual Search.',
-                err_fail: 'Visual search failed. Please try another photo or retry.'
+                err_fail: 'Visual search failed. Please try another photo or retry.',
+                drop_title: 'Drop photo anywhere to search similar flowers',
+                drop_sub: 'Supports JPG / PNG / WebP · Or press Ctrl+V to paste a screenshot'
             },
             zh: {
                 btn: '以图搜款',
@@ -873,7 +875,9 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                 clear: '✕ 退出以图搜款',
                 match: '相似',
                 err_login: '请先注册登录后再使用以图搜款功能。',
-                err_fail: '识图失败，请更换图片或稍后重试。'
+                err_fail: '识图失败，请更换图片或稍后重试。',
+                drop_title: '松开鼠标，立即以图搜款',
+                drop_sub: '支持拖入 JPG / PNG / WebP 图片 · 也可直接按 Ctrl+V 粘贴截图'
             },
             es: {
                 btn: 'Buscar por Imagen',
@@ -885,7 +889,9 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                 clear: '✕ Salir de búsqueda visual',
                 match: 'Similar',
                 err_login: 'Regístrate e inicia sesión para usar la búsqueda por imagen.',
-                err_fail: 'Error en la búsqueda visual. Intenta con otra imagen.'
+                err_fail: 'Error en la búsqueda visual. Intenta con otra imagen.',
+                drop_title: 'Suelta la foto aquí para buscar modelos similares',
+                drop_sub: 'Compatible con JPG / PNG / WebP · O pulsa Ctrl+V para pegar'
             },
             pt: {
                 btn: 'Buscar por Imagem',
@@ -897,7 +903,9 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                 clear: '✕ Sair da busca visual',
                 match: 'Similar',
                 err_login: 'Cadastre-se e faça login para usar a busca por imagem.',
-                err_fail: 'Falha na busca visual. Tente outra foto.'
+                err_fail: 'Falha na busca visual. Tente outra foto.',
+                drop_title: 'Solte a foto aqui para buscar modelos semelhantes',
+                drop_sub: 'Suporta JPG / PNG / WebP · Ou pressione Ctrl+V para colar'
             },
             ar: {
                 btn: 'البحث بالصورة',
@@ -909,7 +917,9 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                 clear: '✕ إغلاق البحث بالصورة',
                 match: 'تطابق',
                 err_login: 'يرجى التسجيل وتسجيل الدخول لاستخدام البحث بالصورة.',
-                err_fail: 'فشل البحث بالصورة، يرجى المحاولة مرة أخرى.'
+                err_fail: 'فشل البحث بالصورة، يرجى المحاولة مرة أخرى.',
+                drop_title: 'أفلت الصورة هنا للبحث عن موديلات مشابهة',
+                drop_sub: 'يدعم JPG / PNG / WebP · أو اضغط Ctrl+V للصق الصورة'
             },
             ru: {
                 btn: 'Поиск по фото',
@@ -921,7 +931,9 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                 clear: '✕ Выйти из поиска по фото',
                 match: 'Сходство',
                 err_login: 'Войдите или зарегистрируйтесь для поиска по фото.',
-                err_fail: 'Ошибка поиска по фото. Попробуйте другое изображение.'
+                err_fail: 'Ошибка поиска по фото. Попробуйте другое изображение.',
+                drop_title: 'Перетащите фото сюда для поиска похожих моделей',
+                drop_sub: 'JPG / PNG / WebP · Или нажмите Ctrl+V для вставки скриншота'
             },
             th: {
                 btn: 'ค้นหาด้วยรูปภาพ',
@@ -933,7 +945,9 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                 clear: '✕ ออกจากค้นหาด้วยรูปภาพ',
                 match: 'คล้ายกัน',
                 err_login: 'กรุณาลงทะเบียนและเข้าสู่ระบบก่อนใช้ค้นหาด้วยรูปภาพ',
-                err_fail: 'ค้นหาด้วยรูปภาพไม่สำเร็จ กรุณาลองใหม่อีกครั้ง'
+                err_fail: 'ค้นหาด้วยรูปภาพไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',
+                drop_title: 'วางรูปภาพที่นี่เพื่อค้นหารุ่นที่ใกล้เคียง',
+                drop_sub: 'รองรับ JPG / PNG / WebP · หรือกด Ctrl+V เพื่อวางภาพหน้าจอ'
             }
         };
 
@@ -955,6 +969,10 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             if (wa) wa.textContent = vsT('wa_btn');
             const clr = document.getElementById('vs-btn-clear');
             if (clr) clr.textContent = vsT('clear');
+            const dt = document.getElementById('vs-drop-title');
+            if (dt) dt.textContent = vsT('drop_title');
+            const ds = document.getElementById('vs-drop-sub');
+            if (ds) ds.textContent = vsT('drop_sub');
             if (isVisualSearchMode && lastVisualMeta) {
                 const title = document.getElementById('vs-banner-title');
                 if (title) title.textContent = vsT('title_done', lastVisualMeta);
@@ -1106,6 +1124,46 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                     }
                 }
             }
+        });
+
+        let vsDragDepth = 0;
+        function isVisualDragAllowed(e) {
+            const searchBox = document.getElementById('search-box-container');
+            if (!searchBox || searchBox.style.display === 'none') return false;
+            const dt = e.dataTransfer;
+            if (!dt || !dt.types) return false;
+            return Array.from(dt.types).includes('Files');
+        }
+        function setDropOverlay(show) {
+            const ov = document.getElementById('vs-drop-overlay');
+            if (ov) ov.classList.toggle('active', Boolean(show));
+        }
+        window.addEventListener('dragenter', (e) => {
+            if (!isVisualDragAllowed(e)) return;
+            e.preventDefault();
+            vsDragDepth += 1;
+            updateVisualSearchLabels();
+            setDropOverlay(true);
+        });
+        window.addEventListener('dragover', (e) => {
+            if (!isVisualDragAllowed(e)) return;
+            e.preventDefault();
+            if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+        });
+        window.addEventListener('dragleave', (e) => {
+            if (!vsDragDepth) return;
+            vsDragDepth = Math.max(0, vsDragDepth - 1);
+            if (vsDragDepth === 0) setDropOverlay(false);
+        });
+        window.addEventListener('drop', (e) => {
+            if (!isVisualDragAllowed(e)) return;
+            e.preventDefault();
+            vsDragDepth = 0;
+            setDropOverlay(false);
+            const files = e.dataTransfer && e.dataTransfer.files;
+            if (!files || !files.length) return;
+            const imgFile = Array.from(files).find(f => (f.type && f.type.startsWith('image/')) || /\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name || ''));
+            if (imgFile) handleVisualSearchFile(imgFile);
         });
 
         function applyFilters() {
@@ -1912,6 +1970,14 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
 </a>
 <div class="wa-tooltip">Contact us on WhatsApp 💬</div>
+
+<div class="vs-drop-overlay" id="vs-drop-overlay" aria-hidden="true">
+  <div class="vs-drop-box">
+    <div class="vs-drop-icon">📷</div>
+    <div class="vs-drop-title" id="vs-drop-title">Drop photo anywhere to search similar flowers</div>
+    <div class="vs-drop-sub" id="vs-drop-sub">Supports JPG / PNG / WebP · Or press Ctrl+V to paste a screenshot</div>
+  </div>
+</div>
 
 </body>
 </html>
