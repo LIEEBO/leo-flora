@@ -33,18 +33,25 @@ const SHARED_FOOTER = `<footer class="site-footer">
       <p style="margin-top:8px;color:#fffaf2;">Showroom: Shop 1088, 1F Commercial Street, T6 Office Building, Global Digital Trade Center (District 6, Yiwu International Trade City), Yiwu, Jinhua, Zhejiang, China</p>
     </div>
     <div>
-      <h4>Collections</h4>
-      <a href="/shop.html">All Wholesale Products (3,300+)</a>
-      <a href="/en/artificial-flowers.html">Artificial Flowers</a>
-      <a href="/en/silk-flowers.html">Silk &amp; Real-Touch Flowers</a>
-      <a href="/en/wedding-artificial-flowers.html">Wedding &amp; Event Florals</a>
+      <h4>Wholesale Categories</h4>
+      <a href="/shop.html">All Wholesale Catalog (3,300+)</a>
+      <a href="/en/single-stem-flowers.html">Single Stem Artificial Flowers</a>
+      <a href="/en/artificial-bouquets.html">Artificial Bouquets &amp; Bunches</a>
+      <a href="/en/artificial-orchids.html">Real-Touch Phalaenopsis Orchids</a>
+      <a href="/en/artificial-flower-walls.html">Flower Walls &amp; Plant Walls</a>
+      <a href="/en/artificial-trees.html">Commercial Artificial Trees</a>
+      <a href="/en/artificial-flower-vines.html">Hanging Garlands &amp; Vines</a>
+      <a href="/en/artificial-greenery.html">Artificial Greenery &amp; Foliage</a>
     </div>
     <div>
-      <h4>Company</h4>
+      <h4>Company &amp; Guides</h4>
+      <a href="/en/artificial-flowers.html">Artificial Flowers Wholesale</a>
+      <a href="/en/silk-flowers.html">Silk &amp; Real-Touch Flowers</a>
+      <a href="/en/wedding-artificial-flowers.html">Wedding &amp; Event Florals</a>
+      <a href="/en/oem-custom.html">OEM / ODM Custom Orders</a>
       <a href="/en/about-us.html">About Us &amp; Showroom</a>
-      <a href="/en/blog/">SEO &amp; Sourcing Blog</a>
-      <a href="/en/faq.html">Wholesale FAQ</a>
-      <a href="/#contact">Contact Us</a>
+      <a href="/en/faq.html">Wholesale MOQ &amp; FAQ</a>
+      <a href="/en/blog/">B2B Sourcing Blog</a>
     </div>
     <div>
       <h4>Connect With Us</h4>

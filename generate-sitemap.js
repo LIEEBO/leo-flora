@@ -8,13 +8,21 @@ const SITEMAP_PATH = './sitemap.xml';
 const CORE_PAGES = [
   { loc: '/', changefreq: 'weekly', priority: '1.0' },
   { loc: '/shop.html', changefreq: 'weekly', priority: '0.9' },
-  { loc: '/en/artificial-flowers.html', changefreq: 'monthly', priority: '0.8' },
-  { loc: '/en/silk-flowers.html', changefreq: 'monthly', priority: '0.8' },
-  { loc: '/en/wedding-artificial-flowers.html', changefreq: 'monthly', priority: '0.8' },
+  { loc: '/en/artificial-flowers.html', changefreq: 'weekly', priority: '0.9' },
+  { loc: '/en/silk-flowers.html', changefreq: 'weekly', priority: '0.9' },
+  { loc: '/en/wedding-artificial-flowers.html', changefreq: 'weekly', priority: '0.9' },
+  { loc: '/en/oem-custom.html', changefreq: 'weekly', priority: '0.9' },
+  { loc: '/en/single-stem-flowers.html', changefreq: 'weekly', priority: '0.85' },
+  { loc: '/en/artificial-bouquets.html', changefreq: 'weekly', priority: '0.85' },
+  { loc: '/en/artificial-greenery.html', changefreq: 'weekly', priority: '0.85' },
+  { loc: '/en/artificial-flower-walls.html', changefreq: 'weekly', priority: '0.85' },
+  { loc: '/en/artificial-trees.html', changefreq: 'weekly', priority: '0.85' },
+  { loc: '/en/artificial-flower-vines.html', changefreq: 'weekly', priority: '0.85' },
+  { loc: '/en/artificial-orchids.html', changefreq: 'weekly', priority: '0.85' },
   { loc: '/en/holiday-home-decor-guide.html', changefreq: 'monthly', priority: '0.8' },
-  { loc: '/en/about-us.html', changefreq: 'monthly', priority: '0.8' },
-  { loc: '/en/faq.html', changefreq: 'monthly', priority: '0.8' },
-  { loc: '/en/blog/', changefreq: 'daily', priority: '0.8' },
+  { loc: '/en/about-us.html', changefreq: 'monthly', priority: '0.85' },
+  { loc: '/en/faq.html', changefreq: 'monthly', priority: '0.85' },
+  { loc: '/en/blog/', changefreq: 'weekly', priority: '0.7' },
 ];
 
 function generateSitemap() {

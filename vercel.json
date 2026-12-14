@@ -1,5 +1,18 @@
 {
   "version": 2,
   "buildCommand": "node convert-blog.js && node generate-sitemap.js",
-  "outputDirectory": "."
+  "outputDirectory": ".",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "leofaux.com"
+        }
+      ],
+      "destination": "https://www.leofaux.com/:path*",
+      "statusCode": 301
+    }
+  ]
 }
