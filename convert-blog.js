@@ -16,7 +16,8 @@ const SHARED_NAV = `<div class="announcement">LEO FAUX · Factory-Direct Artific
     <a href="/">Home</a>
     <a href="/shop.html">Catalog (3,300+)</a>
     <a href="/en/artificial-flowers.html">Artificial Flowers</a>
-    <a href="/en/silk-flowers.html">Silk &amp; Real-Touch</a>
+    <a href="/en/real-touch-flowers.html">Real Touch</a>
+    <a href="/en/silk-flowers.html">Silk Flowers</a>
     <a href="/en/wedding-artificial-flowers.html">Wedding &amp; Events</a>
     <a href="/en/blog/" aria-current="page">Blog</a>
     <a href="/en/about-us.html">About Us</a>
@@ -46,6 +47,7 @@ const SHARED_FOOTER = `<footer class="site-footer">
     <div>
       <h4>Company &amp; Guides</h4>
       <a href="/en/artificial-flowers.html">Artificial Flowers Wholesale</a>
+      <a href="/en/real-touch-flowers.html">Real Touch Flowers Wholesale</a>
       <a href="/en/silk-flowers.html">Silk &amp; Real-Touch Flowers</a>
       <a href="/en/wedding-artificial-flowers.html">Wedding &amp; Event Florals</a>
       <a href="/en/oem-custom.html">OEM / ODM Custom Orders</a>
