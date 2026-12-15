@@ -9,6 +9,7 @@ const CORE_PAGES = [
   { loc: '/', changefreq: 'weekly', priority: '1.0' },
   { loc: '/shop.html', changefreq: 'weekly', priority: '0.9' },
   { loc: '/en/artificial-flowers.html', changefreq: 'weekly', priority: '0.9' },
+  { loc: '/en/real-touch-flowers.html', changefreq: 'weekly', priority: '0.9' },
   { loc: '/en/silk-flowers.html', changefreq: 'weekly', priority: '0.9' },
   { loc: '/en/wedding-artificial-flowers.html', changefreq: 'weekly', priority: '0.9' },
   { loc: '/en/oem-custom.html', changefreq: 'weekly', priority: '0.9' },
