@@ -105,3 +105,9 @@ Yes. We can customize arches with any combination of artificial roses wholesale,
 ### How do I ensure color consistency across multiple arches?
 
 We use dye-lot tracking and offer pre-production color samples for approval. For large orders, we reserve a single dye lot to guarantee uniformity. Always request a color swatch before bulk production.
+
+## Source Wedding Arches, Flower Walls & Event Florals Direct from Yiwu
+
+Planning your 2027 event rental inventory? Explore our [Wedding & Event Artificial Flowers](/en/wedding-artificial-flowers.html), browse [3D Flower & Plant Walls](/en/artificial-flower-walls.html), or jump directly into [wall panels in our live catalog](/shop.html?cat=walls).
+
+Browse 3,300+ designs at [leofaux.com/shop.html](/shop.html) (made to order, carton-quantity MOQ, EXW Yiwu pricing) — WhatsApp **+86 186 5792 6791** for a quotation.

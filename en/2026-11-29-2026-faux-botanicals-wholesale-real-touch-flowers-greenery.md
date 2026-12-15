@@ -89,7 +89,7 @@ For cross-border e-commerce sellers, these stems are ideal for creating DIY kits
 
 ### What is the difference between real-touch and silk faux flowers?
 
-Real-touch flowers are typically made from polyurethane (PU) or similar materials that mimic the soft, supple feel of natural petals, while silk flowers are woven fabric. Real-touch offers superior realism and durability, while silk is often more affordable and available in vibrant colors.
+Real-touch flowers are typically made with soft-touch latex coatings that mimic the cool, supple feel of natural petals, while silk flowers are woven fabric. Real-touch offers superior close-up realism and durability, while silk is often more cost-effective and available in vibrant colors.
 
 ### How do I ensure color consistency across bulk orders?
 
@@ -99,4 +99,4 @@ Always request pre-production samples and specify a color standard (e.g., Panton
 
 Yes, many of our stems, such as the green smilax, are made with UV-resistant PE. For outdoor installations, confirm the UV rating with your supplier to prevent fading.
 
-Ready to elevate your 2026 offerings? Visit [Leo Faux factory-direct artificial flowers](https://www.leofaux.com/en/artificial-flowers.html) to browse our latest collection and request a quote. Our team in Yiwu is here to support your bulk sourcing needs with quality products and competitive pricing.
+Ready to elevate your 2026 offerings? Explore our dedicated [Real Touch Flowers Wholesale](/en/real-touch-flowers.html) line and [Artificial Greenery](/en/artificial-greenery.html), or browse 3,300+ made-to-order designs at [leofaux.com/shop.html](/shop.html) (carton-quantity MOQ, EXW Yiwu pricing) — WhatsApp **+86 186 5792 6791** for a quotation.

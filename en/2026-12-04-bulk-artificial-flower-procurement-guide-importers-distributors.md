@@ -80,4 +80,10 @@ We maintain a golden sample for every SKU and conduct inline and pre-shipment in
 
 ### Can you consolidate orders from multiple Yiwu market agents into one container?
 
-Yes. We offer Yiwu market agent consolidation services, combining artificial flowers with other product categories from verified suppliers into a single FOB container. This reduces freight costs and simplifies documentation. Consolidation planning should be confirmed at least 6 weeks before vessel departure.
+Yes. We offer Yiwu market agent consolidation services, combining artificial flowers with other product categories from verified suppliers into a single container. Consolidation planning should be confirmed at least 6 weeks before vessel departure.
+
+## Start Sourcing Direct from Leo Faux in Yiwu
+
+Explore [Leo Faux (Leo Flowers)](/) for factory-direct made-to-order artificial flowers, including our dedicated [Real Touch Flowers Wholesale](/en/real-touch-flowers.html) and [Silk Flowers Wholesale](/en/silk-flowers.html) collections.
+
+Browse 3,300+ designs at [leofaux.com/shop.html](/shop.html) (made to order, carton-quantity MOQ, EXW Yiwu pricing) — WhatsApp **+86 186 5792 6791** for a quotation.

@@ -141,28 +141,28 @@ function getCtaCopy(lang) {
   const map = {
     es: {
       heading: '¿Busca flores artificiales al por mayor directo de fábrica?',
-      sub: 'Leo Faux (Yiwu, China) ofrece más de 3,300 modelos: rosas tacto real, orquídeas, hortensias, árboles artificiales y muros de flores con envío mundial.',
+      sub: 'Leo Faux (Yiwu, China) ofrece más de 3,300 modelos bajo pedido (MOQ por caja, precio EXW Yiwu). Explore leofaux.com/shop.html o escriba por WhatsApp +86 186 5792 6791.',
       btn1: 'Ver Catálogo Mayorista (3,300+ SKU)',
-      btn2: 'Cotizar por WhatsApp'
+      btn2: 'WhatsApp +86 186 5792 6791'
     },
     pt: {
       heading: 'Procurando flores artificiais no atacado direto da fábrica?',
-      sub: 'A Leo Faux (Yiwu, China) fornece mais de 3.300 itens: rosas toque real, orquídeas, hortênsias, árvores e paredes florais com envio global.',
+      sub: 'A Leo Faux (Yiwu, China) produz mais de 3.300 modelos sob encomenda (MOQ por caixa, preço EXW Yiwu). Veja leofaux.com/shop.html ou WhatsApp +86 186 5792 6791.',
       btn1: 'Explorar Catálogo Atacado',
-      btn2: 'Solicitar Orçamento WhatsApp'
+      btn2: 'WhatsApp +86 186 5792 6791'
     },
     ar: {
       heading: 'هل تبحث عن زهور صناعية بالجملة مباشرة من المصنع؟',
-      sub: 'يوفر مصنع Leo Faux في ييوو بالصين أكثر من 3,300 منتج من الورد الطبيعي الملمس والأوركيد والأشجار الصناعية وجدران الزهور.',
+      sub: 'يوفر مصنع Leo Faux في ييوو بالصين أكثر من 3,300 تصميم بالتصنيع حسب الطلب (الحد الأدنى كرتون كامل، سعر تسليم المصنع في ييوو). تواصل عبر واتساب +86 186 5792 6791.',
       btn1: 'تصفح كتالوج الجملة (3,300+ منتج)',
-      btn2: 'اطلب عرض سعر عبر واتساب'
+      btn2: 'WhatsApp +86 186 5792 6791'
     }
   };
   return map[lang] || {
     heading: 'Source Factory-Direct Artificial Flowers from Yiwu, China',
-    sub: 'Leo Faux supplies 3,300+ wholesale styles including Real-Touch Roses, Phalaenopsis Orchids, Velvet Peonies, Hydrangeas, Faux Trees & Flower Walls. OEM/ODM & bulk export supported.',
+    sub: 'Browse 3,300+ designs at leofaux.com/shop.html — Made to order, carton-quantity MOQ, EXW Yiwu factory-direct pricing. WhatsApp +86 186 5792 6791 for a quotation.',
     btn1: 'Browse Wholesale Catalog (3,300+ SKUs)',
-    btn2: 'Get Free Quote on WhatsApp'
+    btn2: 'WhatsApp +86 186 5792 6791'
   };
 }
 
