@@ -27,9 +27,11 @@ const CAT_KEYWORDS = {
   bouquets: ['把', '束', 'bouquet', 'bunch', '花头'],
   greenery: ['叶', '草', '尤加利', '绿', '芦苇', '枯枝', 'leaf', 'leaves', 'eucalyptus', 'grass'],
   walls: ['墙', 'wall', 'backdrop', '花排'],
-  trees: ['树', '盆栽', 'tree', 'potted', '竹', '芭蕉', '蕨'],
+  trees: ['树', 'tree', '竹', '芭蕉', '蕨'],
   vines: ['藤', '条', '花环', '花圈', 'vine', 'garland', 'wreath', 'wisteria', '紫藤'],
   orchids: ['蝴蝶兰', '兰花', '泰国兰', '蕙兰', 'phalaenopsis', 'orchid'],
+  fruits: ['果枝', '红果', '浆果', '柠檬', '石榴', '柿子', '苹果果', 'fruit', 'berry', 'lemon', 'pomegranate'],
+  potted: ['盆栽', '盆景', '带盆', '小盆', 'potted', 'bonsai'],
 };
 
 const VALID_CATEGORIES = new Set(Object.keys(CAT_KEYWORDS));
