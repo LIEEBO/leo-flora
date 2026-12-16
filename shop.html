@@ -306,6 +306,8 @@
             <button class="cat-pill" data-cat="trees" onclick="selectCategory('trees')">Artificial Trees</button>
             <button class="cat-pill" data-cat="vines" onclick="selectCategory('vines')">Garlands &amp; Vines</button>
             <button class="cat-pill" data-cat="orchids" onclick="selectCategory('orchids')">Phalaenopsis &amp; Orchids</button>
+            <button class="cat-pill" data-cat="fruits" onclick="selectCategory('fruits')">Fruit &amp; Berry Branches</button>
+            <button class="cat-pill" data-cat="potted" onclick="selectCategory('potted')">Potted Plants &amp; Bonsai</button>
         </div>
         <div class="facet-bar" id="facet-bar">
             <select id="filter-color" class="facet-select" aria-label="Filter by Color" onchange="onFacetChange()"></select>
@@ -318,36 +320,66 @@
 
     <div class="modal-overlay" id="login-modal" style="display: none;">
         <div class="modal-content" style="text-align:left; max-width:460px; max-height:90vh; overflow-y:auto;">
-            <h2 style="text-align:center; margin-bottom:6px;" data-i18n="welcome_title">Welcome to Leo Faux</h2>
-            <p style="color:#666; font-size:13px; text-align:center; margin-top:0; margin-bottom:18px;" data-i18n="welcome_desc">Enter your business contact to unlock 3,300+ wholesale SKUs.</p>
-            <div>
-                <label for="input-name" style="font-size:12px; color:#555; font-weight:600; display:block; margin-bottom:4px;" data-i18n="label_name">Name / Company *</label>
-                <input type="text" id="input-name" class="login-input" placeholder="e.g. Sarah / Bloom Events LLC" data-i18n-placeholder="ph_name" style="margin-top:0; margin-bottom:12px;">
+            <!-- 步骤 1：填写注册信息 -->
+            <div id="register-step-form">
+                <h2 style="text-align:center; margin-bottom:6px;" data-i18n="welcome_title">Welcome to Leo Faux</h2>
+                <p style="color:#666; font-size:13px; text-align:center; margin-top:0; margin-bottom:18px;" data-i18n="welcome_desc">Enter your business contact to unlock 3,300+ wholesale SKUs.</p>
+                <div>
+                    <label for="input-name" style="font-size:12px; color:#555; font-weight:600; display:block; margin-bottom:4px;" data-i18n="label_name">Name / Company *</label>
+                    <input type="text" id="input-name" class="login-input" placeholder="e.g. Sarah / Bloom Events LLC" data-i18n-placeholder="ph_name" style="margin-top:0; margin-bottom:12px;">
 
-                <label for="input-email" style="font-size:12px; color:#555; font-weight:600; display:block; margin-bottom:4px;" data-i18n="label_email">Business / Personal Email *</label>
-                <input type="email" id="input-email" class="login-input" placeholder="e.g. buyer@company.com" data-i18n-placeholder="ph_email" style="margin-top:0; margin-bottom:12px;">
+                    <label for="input-email" style="font-size:12px; color:#555; font-weight:600; display:block; margin-bottom:4px;" data-i18n="label_email">Business / Personal Email *</label>
+                    <input type="email" id="input-email" class="login-input" placeholder="e.g. buyer@company.com" data-i18n-placeholder="ph_email" style="margin-top:0; margin-bottom:12px;">
 
-                <label for="input-phone" style="font-size:12px; color:#555; font-weight:600; display:block; margin-bottom:4px;" data-i18n="label_phone">WhatsApp / Phone (with Country Code) *</label>
-                <input type="tel" id="input-phone" class="login-input" placeholder="e.g. +1 323 963 6250" data-i18n-placeholder="ph_phone" style="margin-top:0; margin-bottom:12px;">
+                    <label for="input-phone" style="font-size:12px; color:#555; font-weight:600; display:block; margin-bottom:4px;" data-i18n="label_phone">WhatsApp / Phone (with Country Code) *</label>
+                    <input type="tel" id="input-phone" class="login-input" placeholder="e.g. +1 323 963 6250" data-i18n-placeholder="ph_phone" style="margin-top:0; margin-bottom:12px;">
 
-                <label style="font-size:12px; color:#555; font-weight:600; display:block; margin-bottom:6px;" data-i18n="label_interests">Interested Categories (Optional)</label>
-                <div id="interest-chips" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
-                    <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Single Stems" style="margin-right:4px;"><span data-i18n="chip_single">Single Stems</span></label>
-                    <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Bouquets" style="margin-right:4px;"><span data-i18n="chip_bouquets">Bouquets</span></label>
-                    <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Greenery" style="margin-right:4px;"><span data-i18n="chip_greenery">Greenery</span></label>
-                    <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Flower Walls" style="margin-right:4px;"><span data-i18n="chip_walls">Flower Walls</span></label>
-                    <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Artificial Trees" style="margin-right:4px;"><span data-i18n="chip_trees">Artificial Trees</span></label>
-                    <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Garlands & Vines" style="margin-right:4px;"><span data-i18n="chip_vines">Garlands &amp; Vines</span></label>
-                    <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Orchids" style="margin-right:4px;"><span data-i18n="chip_orchids">Orchids</span></label>
-                    <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Wedding / Event Project" style="margin-right:4px;"><span data-i18n="chip_wedding">Wedding / Events</span></label>
+                    <label style="font-size:12px; color:#555; font-weight:600; display:block; margin-bottom:6px;" data-i18n="label_interests">Interested Categories (Optional)</label>
+                    <div id="interest-chips" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
+                        <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Single Stems" style="margin-right:4px;"><span data-i18n="chip_single">Single Stems</span></label>
+                        <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Bouquets" style="margin-right:4px;"><span data-i18n="chip_bouquets">Bouquets</span></label>
+                        <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Greenery" style="margin-right:4px;"><span data-i18n="chip_greenery">Greenery</span></label>
+                        <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Flower Walls" style="margin-right:4px;"><span data-i18n="chip_walls">Flower Walls</span></label>
+                        <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Artificial Trees" style="margin-right:4px;"><span data-i18n="chip_trees">Artificial Trees</span></label>
+                        <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Garlands & Vines" style="margin-right:4px;"><span data-i18n="chip_vines">Garlands &amp; Vines</span></label>
+                        <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Orchids" style="margin-right:4px;"><span data-i18n="chip_orchids">Orchids</span></label>
+                        <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Fruit Branches" style="margin-right:4px;"><span data-i18n="chip_fruits">Fruit Branches</span></label>
+                        <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Potted Plants" style="margin-right:4px;"><span data-i18n="chip_potted">Potted Plants</span></label>
+                        <label style="font-size:12px; background:#f3f4f6; padding:5px 10px; border-radius:16px; cursor:pointer; user-select:none;"><input type="checkbox" value="Wedding / Event Project" style="margin-right:4px;"><span data-i18n="chip_wedding">Wedding / Events</span></label>
+                    </div>
+
+                    <label for="input-message" style="font-size:12px; color:#555; font-weight:600; display:block; margin-bottom:4px;" data-i18n="label_message">Message / Requirements (Optional)</label>
+                    <textarea id="input-message" class="login-input" rows="2" placeholder="Target quantity, event date, or specific flowers you are looking for..." data-i18n-placeholder="ph_message" style="margin-top:0; margin-bottom:10px; resize:vertical; font-family:inherit;"></textarea>
+
+                    <div id="register-error" style="display:none; background:#fef2f2; color:#dc2626; border:1px solid #fecaca; border-radius:8px; padding:8px 10px; font-size:12px; margin-bottom:10px;"></div>
+                </div>
+                <button id="btn-register-submit" class="btn-main" onclick="saveUserInfo()" data-i18n="btn_start">Unlock Wholesale Catalog</button>
+            </div>
+
+            <!-- 步骤 2：邮箱待验证面板（支持 6 位验证码 + 一键链接 + 重发 + 改邮箱） -->
+            <div id="register-step-verify" style="display:none;">
+                <div style="text-align:center; margin-bottom:14px;">
+                    <span style="display:inline-block; background:#fef3c7; color:#b45309; border:1px solid #fde68a; font-size:12px; font-weight:700; padding:4px 12px; border-radius:999px; margin-bottom:10px;" data-i18n="verify_badge">Pending Verification</span>
+                    <h2 style="margin:0 0 6px; font-size:20px;" data-i18n="verify_title">Verify Your Email</h2>
+                    <p style="color:#666; font-size:13px; margin:0 0 8px;" data-i18n="verify_desc">We sent a 6-digit verification code and one-click link to:</p>
+                    <div id="verify-target-email" style="font-size:14px; font-weight:700; color:#14532d; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:8px 12px; word-break:break-all;"></div>
                 </div>
 
-                <label for="input-message" style="font-size:12px; color:#555; font-weight:600; display:block; margin-bottom:4px;" data-i18n="label_message">Message / Requirements (Optional)</label>
-                <textarea id="input-message" class="login-input" rows="2" placeholder="Target quantity, event date, or specific flowers you are looking for..." data-i18n-placeholder="ph_message" style="margin-top:0; margin-bottom:10px; resize:vertical; font-family:inherit;"></textarea>
+                <label for="input-verify-code" style="font-size:12px; color:#555; font-weight:600; display:block; margin-bottom:6px; text-align:center;" data-i18n="verify_code_label">Enter 6-Digit Verification Code</label>
+                <input type="text" id="input-verify-code" class="login-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" data-i18n-placeholder="verify_code_ph" style="text-align:center; font-size:24px; font-weight:700; letter-spacing:8px; font-family:'Courier New',Courier,monospace; margin-top:0; margin-bottom:12px;" onkeydown="if(event.key==='Enter'){event.preventDefault();submitVerificationCode();}">
 
-                <div id="register-error" style="display:none; background:#fef2f2; color:#dc2626; border:1px solid #fecaca; border-radius:8px; padding:8px 10px; font-size:12px; margin-bottom:10px;"></div>
+                <div id="verify-error" style="display:none; background:#fef2f2; color:#dc2626; border:1px solid #fecaca; border-radius:8px; padding:8px 10px; font-size:12px; margin-bottom:10px;"></div>
+                <div id="verify-success" style="display:none; background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; border-radius:8px; padding:8px 10px; font-size:12px; margin-bottom:10px;"></div>
+
+                <button id="btn-verify-submit" class="btn-main" onclick="submitVerificationCode()" data-i18n="btn_verify_unlock">Verify &amp; Unlock Catalog</button>
+
+                <div style="display:flex; gap:10px; margin-top:12px;">
+                    <button type="button" id="btn-resend-code" onclick="resendVerificationEmail()" style="flex:1; padding:9px 12px; border-radius:8px; border:1px solid #d1d5db; background:#fff; color:#374151; font-size:13px; font-weight:600; cursor:pointer;" data-i18n="btn_resend">Resend Email</button>
+                    <button type="button" id="btn-change-email" onclick="backToEditEmail()" style="flex:1; padding:9px 12px; border-radius:8px; border:1px solid #d1d5db; background:#f9fafb; color:#374151; font-size:13px; font-weight:600; cursor:pointer;" data-i18n="btn_change_email">Change Email</button>
+                </div>
+
+                <p style="color:#6b7280; font-size:12px; line-height:1.5; margin:14px 0 0; text-align:center;" data-i18n="verify_hint">Valid for 10 minutes. Did not receive it? Please check your Spam / Junk folder or click Resend.</p>
             </div>
-            <button id="btn-register-submit" class="btn-main" onclick="saveUserInfo()" data-i18n="btn_start">Unlock Wholesale Catalog</button>
         </div>
     </div>
 
@@ -555,6 +587,138 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             if (userEl) userEl.style.display = 'none';
             const modal = document.getElementById('login-modal');
             if (modal) modal.style.display = 'flex';
+            restorePendingVerifyIfAny();
+        }
+
+        let pendingVerifyState = null;
+        let resendTimerId = null;
+        let resendRemainingSec = 0;
+
+        function loadPendingVerifyState() {
+            try {
+                const raw = sessionStorage.getItem('leo_pending_verify');
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.email) return parsed;
+            } catch (e) {}
+            return null;
+        }
+
+        function savePendingVerifyState(state) {
+            pendingVerifyState = state;
+            try {
+                if (state) {
+                    sessionStorage.setItem('leo_pending_verify', JSON.stringify(state));
+                } else {
+                    sessionStorage.removeItem('leo_pending_verify');
+                }
+            } catch (e) {}
+        }
+
+        function restorePendingVerifyIfAny() {
+            const saved = pendingVerifyState || loadPendingVerifyState();
+            if (saved && saved.email) {
+                pendingVerifyState = saved;
+                showPendingVerifyStep(saved, 0);
+            } else {
+                const stepForm = document.getElementById('register-step-form');
+                const stepVerify = document.getElementById('register-step-verify');
+                if (stepForm) stepForm.style.display = 'block';
+                if (stepVerify) stepVerify.style.display = 'none';
+            }
+        }
+
+        function startResendCooldown(seconds) {
+            if (resendTimerId) {
+                clearInterval(resendTimerId);
+                resendTimerId = null;
+            }
+            const btn = document.getElementById('btn-resend-code');
+            resendRemainingSec = Math.max(parseInt(seconds, 10) || 0, 0);
+            if (!btn) return;
+
+            const renderBtn = () => {
+                if (resendRemainingSec > 0) {
+                    btn.disabled = true;
+                    btn.style.opacity = '0.6';
+                    btn.style.cursor = 'not-allowed';
+                    btn.textContent = t('btn_resend_wait', { sec: resendRemainingSec });
+                } else {
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                    btn.style.cursor = 'pointer';
+                    btn.textContent = t('btn_resend');
+                }
+            };
+
+            renderBtn();
+            if (resendRemainingSec > 0) {
+                resendTimerId = setInterval(() => {
+                    resendRemainingSec -= 1;
+                    if (resendRemainingSec <= 0) {
+                        clearInterval(resendTimerId);
+                        resendTimerId = null;
+                        resendRemainingSec = 0;
+                    }
+                    renderBtn();
+                }, 1000);
+            }
+        }
+
+        function showPendingVerifyStep(state, cooldownSeconds) {
+            const stepForm = document.getElementById('register-step-form');
+            const stepVerify = document.getElementById('register-step-verify');
+            const emailEl = document.getElementById('verify-target-email');
+            const errEl = document.getElementById('verify-error');
+            const okEl = document.getElementById('verify-success');
+            const codeInput = document.getElementById('input-verify-code');
+
+            if (stepForm) stepForm.style.display = 'none';
+            if (stepVerify) stepVerify.style.display = 'block';
+            if (emailEl) emailEl.textContent = state.email || '';
+            if (errEl) errEl.style.display = 'none';
+            if (okEl) okEl.style.display = 'none';
+            if (codeInput) {
+                codeInput.value = '';
+                setTimeout(() => codeInput.focus(), 80);
+            }
+            if (typeof cooldownSeconds === 'number' && cooldownSeconds > 0) {
+                startResendCooldown(cooldownSeconds);
+            } else {
+                startResendCooldown(resendRemainingSec);
+            }
+        }
+
+        function showVerifyMessage(type, msg) {
+            const errEl = document.getElementById('verify-error');
+            const okEl = document.getElementById('verify-success');
+            if (errEl) errEl.style.display = 'none';
+            if (okEl) okEl.style.display = 'none';
+            const target = type === 'success' ? okEl : errEl;
+            if (target && msg) {
+                target.textContent = msg;
+                target.style.display = 'block';
+            }
+        }
+
+        function backToEditEmail() {
+            const state = pendingVerifyState || loadPendingVerifyState();
+            const stepForm = document.getElementById('register-step-form');
+            const stepVerify = document.getElementById('register-step-verify');
+            if (stepVerify) stepVerify.style.display = 'none';
+            if (stepForm) stepForm.style.display = 'block';
+            if (state) {
+                const nameEl = document.getElementById('input-name');
+                const emailEl = document.getElementById('input-email');
+                const phoneEl = document.getElementById('input-phone');
+                if (nameEl && !nameEl.value && state.name) nameEl.value = state.name;
+                if (emailEl && state.email) emailEl.value = state.email;
+                if (phoneEl && !phoneEl.value && state.phone) phoneEl.value = state.phone;
+                if (emailEl) {
+                    emailEl.focus();
+                    emailEl.select();
+                }
+            }
         }
 
         function init() {
@@ -570,7 +734,36 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                 } catch (e) {}
             }
 
-            const urlCat = new URLSearchParams(window.location.search).get('cat');
+            const urlParams = new URLSearchParams(window.location.search);
+            const verifiedFlag = urlParams.get('verified');
+            const verifyError = urlParams.get('verify_error');
+            if (verifiedFlag === '1') {
+                savePendingVerifyState(null);
+                urlParams.delete('verified');
+                const cleanUrl = window.location.pathname + (urlParams.toString() ? `?${urlParams.toString()}` : '');
+                window.history.replaceState({}, '', cleanUrl);
+            } else if (verifyError) {
+                urlParams.delete('verify_error');
+                const cleanUrl = window.location.pathname + (urlParams.toString() ? `?${urlParams.toString()}` : '');
+                window.history.replaceState({}, '', cleanUrl);
+                setTimeout(() => {
+                    const errMap = {
+                        expired: t('err_verify_expired'),
+                        used: t('err_verify_used'),
+                        blocked: 'Access denied.',
+                        invalid: t('err_verify_invalid')
+                    };
+                    const msg = errMap[verifyError] || t('err_verify_invalid');
+                    const stepVerify = document.getElementById('register-step-verify');
+                    if (stepVerify && stepVerify.style.display !== 'none') {
+                        showVerifyMessage('error', msg);
+                    } else {
+                        showRegisterError(msg);
+                    }
+                }, 250);
+            }
+
+            const urlCat = urlParams.get('cat');
             if (urlCat && CAT_KEYWORDS[urlCat]) {
                 currentCategory = urlCat;
                 document.querySelectorAll('.cat-pill').forEach(btn => {
@@ -827,9 +1020,11 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             bouquets: ['把', '束', 'bouquet', 'bunch', '花头'],
             greenery: ['叶', '草', '尤加利', '绿', '芦苇', '枯枝', 'leaf', 'leaves', 'eucalyptus', 'grass'],
             walls: ['墙', 'wall', 'backdrop', '花排'],
-            trees: ['树', '盆栽', 'tree', 'potted', '竹', '芭蕉', '蕨'],
+            trees: ['树', 'tree', '竹', '芭蕉', '蕨'],
             vines: ['藤', '条', '花环', '花圈', 'vine', 'garland', 'wreath', 'wisteria', '紫藤'],
-            orchids: ['蝴蝶兰', '兰花', '泰国兰', '蕙兰', 'phalaenopsis', 'orchid']
+            orchids: ['蝴蝶兰', '兰花', '泰国兰', '蕙兰', 'phalaenopsis', 'orchid'],
+            fruits: ['果枝', '红果', '浆果', '柠檬', '石榴', '柿子', '苹果果', 'fruit', 'berry', 'lemon', 'pomegranate'],
+            potted: ['盆栽', '盆景', '带盆', '小盆', 'potted', 'bonsai']
         };
 
         function selectCategory(cat) {
@@ -1282,6 +1477,13 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             if (phoneDigits.length < 8 || phoneDigits.length > 15 || /^(\d)\1+$/.test(phoneDigits)) {
                 return showRegisterError(t('err_phone'), 'input-phone');
             }
+            const compactPhone = phone.replace(/[\s\-().]/g, '');
+            if (/^\+86/.test(compactPhone) || /^0086/.test(compactPhone) || /^861[3-9]\d{9}$/.test(phoneDigits)) {
+                return showRegisterError(t('err_china_phone'), 'input-phone');
+            }
+            if (!/^(\+|00)/.test(compactPhone) && !/^1[\s\-(]\d{3}/.test(phone) && /^1[3-9]\d{9}$/.test(phoneDigits)) {
+                return showRegisterError(t('err_country_code'), 'input-phone');
+            }
 
             const btn = document.getElementById('btn-register-submit');
             const origText = btn ? btn.textContent : '';
@@ -1291,16 +1493,38 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             }
 
             try {
+                const prevPending = pendingVerifyState || loadPendingVerifyState();
                 const res = await fetch('/api/register-lead', {
                     method: 'POST',
                     credentials: 'same-origin',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name, email, phone, product_interest, message })
+                    body: JSON.stringify({
+                        name,
+                        email,
+                        phone,
+                        product_interest,
+                        message,
+                        previous_lead_id: prevPending && prevPending.id ? prevPending.id : undefined
+                    })
                 });
                 const data = await res.json();
                 if (!res.ok || !data.ok) {
                     const fieldMap = { name: 'input-name', email: 'input-email', phone: 'input-phone' };
                     return showRegisterError(data.error || 'Registration validation failed. Please check your info.', fieldMap[data.field]);
+                }
+
+                // 进入「待验证」阶段：未验证前不解锁目录，等待输入 6 位码或点击邮件内链接
+                if (data.requires_verification) {
+                    const nextState = {
+                        id: data.lead && data.lead.id,
+                        name: data.lead ? data.lead.name : name,
+                        email: data.lead ? data.lead.email : email,
+                        phone: data.lead ? data.lead.phone : phone,
+                        contact: data.lead ? data.lead.contact : `${email} | ${phone}`
+                    };
+                    savePendingVerifyState(nextState);
+                    showPendingVerifyStep(nextState, data.cooldown_seconds || 60);
+                    return;
                 }
 
                 userInfo = {
@@ -1311,6 +1535,7 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                     contact: data.lead ? data.lead.contact : `${email} | ${phone}`
                 };
                 localStorage.setItem('leo_user_lc', JSON.stringify(userInfo));
+                savePendingVerifyState(null);
                 document.getElementById('login-modal').style.display = 'none';
                 document.getElementById('search-box-container').style.display = 'block';
                 document.getElementById('product-container').style.display = 'block';
@@ -1318,12 +1543,127 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                 await fetchProductsPage(1, true);
             } catch (err) {
                 console.error('Register API error:', err);
-                showRegisterError('Network error while verifying your info. Please try again.');
+                showRegisterError(t('err_network'));
             } finally {
                 if (btn) {
                     btn.disabled = false;
                     btn.textContent = origText;
                 }
+            }
+        }
+
+        async function submitVerificationCode() {
+            const state = pendingVerifyState || loadPendingVerifyState();
+            if (!state || !state.email) {
+                backToEditEmail();
+                return;
+            }
+            const codeInput = document.getElementById('input-verify-code');
+            const code = (codeInput ? codeInput.value : '').replace(/\s+/g, '');
+            if (!/^\d{6}$/.test(code)) {
+                showVerifyMessage('error', t('err_code_format'));
+                if (codeInput) codeInput.focus();
+                return;
+            }
+
+            const btn = document.getElementById('btn-verify-submit');
+            const origText = btn ? btn.textContent : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = t('btn_verifying');
+            }
+            showVerifyMessage('error', '');
+
+            try {
+                const res = await fetch('/api/verify-email', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'verify',
+                        email: state.email,
+                        lead_id: state.id || undefined,
+                        code
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.ok) {
+                    showVerifyMessage('error', (data && data.error) || 'Verification failed. Please try again.');
+                    if (codeInput) codeInput.select();
+                    return;
+                }
+
+                userInfo = {
+                    id: (data.lead && data.lead.id) || state.id,
+                    name: (data.lead && data.lead.name) || state.name,
+                    email: (data.lead && data.lead.email) || state.email,
+                    phone: (data.lead && data.lead.phone) || state.phone,
+                    contact: (data.lead && data.lead.contact) || state.contact
+                };
+                localStorage.setItem('leo_user_lc', JSON.stringify(userInfo));
+                savePendingVerifyState(null);
+                if (resendTimerId) {
+                    clearInterval(resendTimerId);
+                    resendTimerId = null;
+                }
+                document.getElementById('login-modal').style.display = 'none';
+                document.getElementById('search-box-container').style.display = 'block';
+                document.getElementById('product-container').style.display = 'block';
+                updateUserDisplay();
+                await fetchProductsPage(1, true);
+            } catch (err) {
+                console.error('Verify code API error:', err);
+                showVerifyMessage('error', t('err_network'));
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = origText;
+                }
+            }
+        }
+
+        async function resendVerificationEmail() {
+            const state = pendingVerifyState || loadPendingVerifyState();
+            if (!state || !state.email) {
+                backToEditEmail();
+                return;
+            }
+            const btn = document.getElementById('btn-resend-code');
+            if (btn && btn.disabled) return;
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = t('btn_verifying');
+            }
+            showVerifyMessage('error', '');
+
+            try {
+                const res = await fetch('/api/verify-email', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'resend',
+                        email: state.email,
+                        lead_id: state.id || undefined
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.ok) {
+                    showVerifyMessage('error', (data && data.error) || 'Failed to resend email.');
+                    if (data && data.retry_after) {
+                        startResendCooldown(data.retry_after);
+                    } else {
+                        startResendCooldown(0);
+                    }
+                    return;
+                }
+
+                showVerifyMessage('success', t('verify_resent_ok'));
+                startResendCooldown(data.cooldown_seconds || 60);
+            } catch (err) {
+                console.error('Resend API error:', err);
+                showVerifyMessage('error', t('err_network'));
+                startResendCooldown(0);
             }
         }
 

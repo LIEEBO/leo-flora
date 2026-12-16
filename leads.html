@@ -51,6 +51,7 @@
 
   /* 状态标签 */
   .badge { display: inline-block; padding: 3px 9px; border-radius: 12px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+  .badge-pending_verification { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
   .badge-new { background: #fef2f2; color: #dc2626; }
   .badge-ai_following { background: #eff6ff; color: #2563eb; }
   .badge-replied { background: #ecfdf5; color: #059669; }
@@ -213,6 +214,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const STATUS_META = {
+  pending_verification: { label: '待验证', icon: '⏳' },
   new:          { label: '未回复',     icon: '🔴' },
   ai_following: { label: 'AI跟进中',   icon: '🤖' },
   replied:      { label: '已回复',     icon: '✅' },

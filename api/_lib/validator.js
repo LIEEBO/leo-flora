@@ -3,12 +3,21 @@ const dns = require('dns').promises;
 // 常见一次性/临时垃圾邮箱域名黑名单
 const DISPOSABLE_DOMAINS = new Set([
   'mailinator.com', 'guerrillamail.com', 'guerrillamail.org', 'guerrillamail.net',
-  'sharklasers.com', 'grr.la', '10minutemail.com', '10minutemail.net',
-  'tempmail.com', 'temp-mail.org', 'temp-mail.io', 'yopmail.com', 'yopmail.fr',
-  'trashmail.com', 'trashmail.net', 'dispostable.com', 'maildrop.cc',
-  'getnada.com', 'nada.email', 'fakeinbox.com', 'mintemail.com',
+  'guerrillamailblock.com', 'guerrillamail.biz', 'guerrillamail.de', 'guerrillamail.info',
+  'sharklasers.com', 'grr.la', 'pokemail.net', 'spam4.me',
+  '10minutemail.com', '10minutemail.net', '10minutemail.org', '10mail.org', '10minemail.com',
+  'tempmail.com', 'temp-mail.org', 'temp-mail.io', 'temp-mail.ru', 'tempmailo.com',
+  'tmpmail.org', 'tmpmail.net', 'tempail.com', 'tempr.email', 'mytemp.email',
+  'yopmail.com', 'yopmail.fr', 'yopmail.net', 'cool.fr.nf', 'jetable.fr.nf',
+  'trashmail.com', 'trashmail.net', 'trashmail.org', 'trashmail.me', 'trashmail.de',
+  'dispostable.com', 'maildrop.cc', 'mailsac.com', 'harakirimail.com',
+  'getnada.com', 'nada.email', 'fakeinbox.com', 'mintemail.com', 'emailfake.com',
   'throwawaymail.com', 'mohmal.com', 'emailondeck.com', 'burnermail.io',
-  'mailnesia.com', 'mytemp.email', 'tempr.email', 'dropmail.me',
+  'mailnesia.com', 'dropmail.me', 'mail.tm', 'mail.gw', 'mailgw.com',
+  'inboxkitten.com', 'moakt.com', 'moakt.ws', 'moakt.cc', 'tmailor.com',
+  'crazymailing.com', 'snapmail.cc', 'linshi-email.com', 'bccto.me', 'chacuo.net',
+  '24mail.chacuo.net', '027168.com', 'luxusmail.org', 'internxt.com', 'duck.com',
+  'anonaddy.com', 'simplelogin.com', 'relay.firefox.com',
   'example.com', 'example.org', 'example.net', 'test.com', 'test.org',
   'invalid.com', 'none.com', 'noemail.com', 'fake.com', 'asdf.com'
 ]);
@@ -115,6 +124,33 @@ function validatePhoneStrict(rawPhone) {
   const digits = input.replace(/\D/g, '');
   if (digits.length < 8 || digits.length > 15) {
     return { ok: false, error: 'Phone / WhatsApp number must be 8–15 digits including country code.' };
+  }
+
+  // 禁止中国大陆手机号/区号（+86 / 0086 / 861[3-9]xxxxxxxxx）注册，避免国内同行扒款
+  const normalizedPrefix = input.replace(/[\s\-().]/g, '');
+  const isExplicitChinaCode =
+    /^\+86/.test(normalizedPrefix) ||
+    /^0086/.test(normalizedPrefix) ||
+    /^861[3-9]\d{9}$/.test(digits) ||
+    /^00861[3-9]\d{9}$/.test(digits);
+  if (isExplicitChinaCode) {
+    return {
+      ok: false,
+      code: 'CHINA_PHONE_BLOCKED',
+      error: 'This wholesale catalog is for overseas buyers only. Mainland China (+86) phone numbers are not supported.',
+    };
+  }
+
+  // 未带国际区号前缀（+/00）且直接填写 11 位 1[3-9]xxxxxxxxx（高度疑似中国大陆裸手机号）：
+  // 要求补全国际区号（北美 +1 客户加上 +1 即可放行，大陆号加 +86 会被上面规则拦截）
+  const hasIntlPrefix = /^(\+|00)/.test(normalizedPrefix);
+  const looksLikeNaFormat = /^1[\s\-(]\d{3}/.test(input);
+  if (!hasIntlPrefix && !looksLikeNaFormat && /^1[3-9]\d{9}$/.test(digits)) {
+    return {
+      ok: false,
+      code: 'COUNTRY_CODE_REQUIRED',
+      error: 'Please include your country code with "+" (e.g. +1, +44, +971). Mainland China (+86) numbers are not supported.',
+    };
   }
 
   // 拦截全相同数字（如 1111111111, 00000000）

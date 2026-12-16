@@ -1,7 +1,7 @@
 const { supabaseRest, setCors, parseBody } = require('./_lib/supabase');
 const { validateName, validateEmailStrict, validatePhoneStrict } = require('./_lib/validator');
-const { setCatalogCookie } = require('./_lib/catalog_auth');
 const { extractClientIp, mergeIpHistory, isRequestBlocked } = require('./_lib/security');
+const { createAndSendVerification } = require('./_lib/email_verification');
 
 function readGeo(req) {
   const country = req.headers['x-vercel-ip-country'] || null;
@@ -18,32 +18,6 @@ function readGeo(req) {
   return { country, region, city };
 }
 
-async function notifyAiWebhook(eventType, lead) {
-  const webhookUrl = (process.env.AI_WEBHOOK_URL || '').trim();
-  if (!webhookUrl) return;
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3000);
-    const headers = { 'Content-Type': 'application/json' };
-    if (process.env.AI_WEBHOOK_SECRET) {
-      headers['x-webhook-secret'] = process.env.AI_WEBHOOK_SECRET;
-    }
-    await fetch(webhookUrl, {
-      method: 'POST',
-      headers,
-      signal: controller.signal,
-      body: JSON.stringify({
-        event: eventType,
-        timestamp: new Date().toISOString(),
-        lead,
-      }),
-    });
-    clearTimeout(timer);
-  } catch (err) {
-    console.error('AI webhook push failed:', err.message);
-  }
-}
-
 module.exports = async (req, res) => {
   setCors(res, 'POST,OPTIONS');
   if (req.method === 'OPTIONS') return res.status(200).end();
@@ -53,12 +27,13 @@ module.exports = async (req, res) => {
     const clientIp = extractClientIp(req);
     const body = parseBody(req);
 
-    // 优先拦截已被拉黑的 IP，避免无效请求进入后续校验
+    // 1. 优先拦截已被拉黑的 IP
     const ipBlock = await isRequestBlocked({ ip: clientIp });
     if (ipBlock.blocked) {
       return res.status(403).json({ ok: false, error: 'Access denied.' });
     }
 
+    // 2. 严格格式校验（含一次性临时邮箱黑名单、DNS MX 校验、禁止中国大陆手机号）
     const nameCheck = validateName(body.name);
     if (!nameCheck.ok) return res.status(400).json({ ok: false, field: 'name', error: nameCheck.error });
 
@@ -72,31 +47,58 @@ module.exports = async (req, res) => {
     }
 
     const phoneCheck = validatePhoneStrict(body.phone);
-    if (!phoneCheck.ok) return res.status(400).json({ ok: false, field: 'phone', error: phoneCheck.error });
+    if (!phoneCheck.ok) {
+      return res.status(400).json({
+        ok: false,
+        field: 'phone',
+        code: phoneCheck.code || null,
+        error: phoneCheck.error,
+      });
+    }
 
     const interests = Array.isArray(body.product_interest)
       ? body.product_interest.map((s) => String(s || '').trim()).filter(Boolean).slice(0, 12)
       : [];
     const message = String(body.message || '').trim().slice(0, 1500);
+    const previousLeadId = String(body.previous_lead_id || '').trim();
     const geo = readGeo(req);
 
-    // 统一 contact 摘要，兼容旧版展示
     const contactSummary = `${emailCheck.value} | ${phoneCheck.value}`;
     const nowIso = new Date().toISOString();
 
-    // 先查是否已有同邮箱客户（避免重复创建）
+    // 3. 查找是否已有同邮箱客户
     const existingRes = await supabaseRest(
-      `customer_leads?select=*&or=(email.eq.${encodeURIComponent(emailCheck.value)},contact.eq.${encodeURIComponent(emailCheck.value)},contact.eq.${encodeURIComponent(contactSummary)})&limit=1`
+      `customer_leads?select=*&or=(email.eq.${encodeURIComponent(emailCheck.value)},contact.eq.${encodeURIComponent(emailCheck.value)},contact.eq.${encodeURIComponent(contactSummary)})&limit=1`,
+      { useServiceRole: true }
     );
+
+    let targetExisting =
+      existingRes.ok && Array.isArray(existingRes.data) && existingRes.data.length > 0
+        ? existingRes.data[0]
+        : null;
+
+    // 支持用户在「待验证」阶段修改邮箱：若原记录仍未验证且新邮箱尚未被他人占用，直接原地更新邮箱避免产生废记录
+    if (!targetExisting && previousLeadId && /^[0-9a-f-]{36}$/i.test(previousLeadId)) {
+      const prevRes = await supabaseRest(
+        `customer_leads?select=*&id=eq.${encodeURIComponent(previousLeadId)}&limit=1`,
+        { useServiceRole: true }
+      );
+      if (prevRes.ok && Array.isArray(prevRes.data) && prevRes.data[0]) {
+        const prev = prevRes.data[0];
+        if (prev.email_verified !== true && prev.is_banned !== true && prev.status !== 'banned') {
+          targetExisting = prev;
+        }
+      }
+    }
 
     let savedLead = null;
     let isNewLead = false;
 
-    if (existingRes.ok && Array.isArray(existingRes.data) && existingRes.data.length > 0) {
-      const existing = existingRes.data[0];
-      if (existing.is_banned === true || existing.status === 'banned') {
+    if (targetExisting) {
+      if (targetExisting.is_banned === true || targetExisting.status === 'banned') {
         return res.status(403).json({ ok: false, error: 'Access denied.' });
       }
+
       const patchPayload = {
         name: nameCheck.value,
         email: emailCheck.value,
@@ -109,28 +111,29 @@ module.exports = async (req, res) => {
       };
       if (interests.length > 0) patchPayload.product_interest = interests;
       if (message) patchPayload.message = message;
-
-      const patchWithIp = { ...patchPayload };
       if (clientIp) {
-        if (!existing.ip_address) patchWithIp.ip_address = clientIp;
-        patchWithIp.last_ip = clientIp;
-        patchWithIp.ip_history = mergeIpHistory(existing.ip_history, existing.ip_address, existing.last_ip, clientIp);
+        if (!targetExisting.ip_address) patchPayload.ip_address = clientIp;
+        patchPayload.last_ip = clientIp;
+        patchPayload.ip_history = mergeIpHistory(
+          targetExisting.ip_history,
+          targetExisting.ip_address,
+          targetExisting.last_ip,
+          clientIp
+        );
       }
 
-      let upd = await supabaseRest(`customer_leads?id=eq.${encodeURIComponent(existing.id)}`, {
+      const upd = await supabaseRest(`customer_leads?id=eq.${encodeURIComponent(targetExisting.id)}`, {
         method: 'PATCH',
-        body: patchWithIp,
+        body: patchPayload,
         prefer: 'return=representation',
+        useServiceRole: true,
       });
-      // 若数据库尚未执行升级 SQL，自动降级为不含 IP 列的写入
-      if (!upd.ok && upd.status === 400 && clientIp) {
-        upd = await supabaseRest(`customer_leads?id=eq.${encodeURIComponent(existing.id)}`, {
-          method: 'PATCH',
-          body: patchPayload,
-          prefer: 'return=representation',
-        });
+
+      if (!upd.ok) {
+        console.error('Update customer_leads failed:', upd.status, upd.data);
+        return res.status(500).json({ ok: false, error: 'Database save failed. Please try again.' });
       }
-      savedLead = Array.isArray(upd.data) ? upd.data[0] : patchPayload;
+      savedLead = Array.isArray(upd.data) && upd.data[0] ? upd.data[0] : { ...targetExisting, ...patchPayload };
     } else {
       isNewLead = true;
       const insertPayload = {
@@ -140,59 +143,60 @@ module.exports = async (req, res) => {
         contact: contactSummary,
         product_interest: interests,
         message: message || null,
-        status: 'new',
+        status: 'pending_verification',
+        email_verified: false,
         source: 'shop',
         country: geo.country,
         region: geo.region,
         city: geo.city,
         last_seen_at: nowIso,
       };
-
-      const insertWithIp = { ...insertPayload };
       if (clientIp) {
-        insertWithIp.ip_address = clientIp;
-        insertWithIp.last_ip = clientIp;
-        insertWithIp.ip_history = [clientIp];
+        insertPayload.ip_address = clientIp;
+        insertPayload.last_ip = clientIp;
+        insertPayload.ip_history = [clientIp];
       }
 
-      let ins = await supabaseRest('customer_leads', {
+      const ins = await supabaseRest('customer_leads', {
         method: 'POST',
-        body: insertWithIp,
+        body: insertPayload,
         prefer: 'return=representation',
+        useServiceRole: true,
       });
-      if (!ins.ok && ins.status === 400 && clientIp) {
-        ins = await supabaseRest('customer_leads', {
-          method: 'POST',
-          body: insertPayload,
-          prefer: 'return=representation',
-        });
-      }
 
-      if (!ins.ok) {
+      if (!ins.ok || !Array.isArray(ins.data) || !ins.data[0]) {
         console.error('Insert customer_leads failed:', ins.status, ins.data);
         return res.status(500).json({ ok: false, error: 'Database save failed. Please try again.' });
       }
-      savedLead = Array.isArray(ins.data) ? ins.data[0] : insertPayload;
+      savedLead = ins.data[0];
     }
 
-    // 如果是新注册客户，推送给 AI Webhook（非阻塞超时控制）
-    if (isNewLead && savedLead) {
-      await notifyAiWebhook('lead.created', savedLead);
-    }
-
-    // 服务端签发 30 天 HttpOnly 签名凭证 Cookie，用于 /api/products 鉴权
-    const leadIdentity = {
-      id: savedLead ? savedLead.id : null,
-      name: nameCheck.value,
+    // 4. 发送 6 位验证码 + 一键验证链接邮件（未验证前绝不签发目录 Cookie，也不推送 AI Webhook）
+    const sendResult = await createAndSendVerification({
+      req,
+      lead: savedLead,
       email: emailCheck.value,
-    };
-    setCatalogCookie(res, req, leadIdentity);
+      clientIp,
+    });
+
+    if (!sendResult.ok) {
+      return res.status(sendResult.status || 500).json({
+        ok: false,
+        field: 'email',
+        retry_after: sendResult.retry_after || null,
+        error: sendResult.error,
+      });
+    }
 
     return res.status(200).json({
       ok: true,
       is_new: isNewLead,
+      requires_verification: true,
+      verification_sent: true,
+      cooldown_seconds: sendResult.cooldown_seconds,
+      expires_in_minutes: sendResult.expires_in_minutes,
       lead: {
-        id: savedLead ? savedLead.id : null,
+        id: savedLead.id,
         name: nameCheck.value,
         email: emailCheck.value,
         phone: phoneCheck.value,
