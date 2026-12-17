@@ -2,6 +2,7 @@ const { supabaseRest, setCors, parseBody } = require('./_lib/supabase');
 const { validateName, validateEmailStrict, validatePhoneStrict } = require('./_lib/validator');
 const { extractClientIp, mergeIpHistory, isRequestBlocked } = require('./_lib/security');
 const { createAndSendVerification } = require('./_lib/email_verification');
+const { sanitizeClientMeta, evaluateGeoRisk } = require('./_lib/risk');
 
 function readGeo(req) {
   const country = req.headers['x-vercel-ip-country'] || null;
@@ -62,6 +63,12 @@ module.exports = async (req, res) => {
     const message = String(body.message || '').trim().slice(0, 1500);
     const previousLeadId = String(body.previous_lead_id || '').trim();
     const geo = readGeo(req);
+    const clientMeta = sanitizeClientMeta(body.client_meta);
+    const risk = evaluateGeoRisk({
+      country: geo.country,
+      phone: phoneCheck.value,
+      clientMeta,
+    });
 
     const contactSummary = `${emailCheck.value} | ${phoneCheck.value}`;
     const nowIso = new Date().toISOString();
@@ -108,7 +115,10 @@ module.exports = async (req, res) => {
         country: geo.country,
         region: geo.region,
         city: geo.city,
+        risk_flags: risk.risk_flags,
+        risk_level: risk.risk_level,
       };
+      if (clientMeta) patchPayload.client_meta = clientMeta;
       if (interests.length > 0) patchPayload.product_interest = interests;
       if (message) patchPayload.message = message;
       if (clientIp) {
@@ -149,6 +159,9 @@ module.exports = async (req, res) => {
         country: geo.country,
         region: geo.region,
         city: geo.city,
+        client_meta: clientMeta,
+        risk_flags: risk.risk_flags,
+        risk_level: risk.risk_level,
         last_seen_at: nowIso,
       };
       if (clientIp) {

@@ -1494,6 +1494,15 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
             try {
                 const prevPending = pendingVerifyState || loadPendingVerifyState();
+                let client_meta = null;
+                try {
+                    client_meta = {
+                        language: navigator.language || '',
+                        languages: Array.isArray(navigator.languages) ? navigator.languages.slice(0, 6) : [],
+                        timezone: (typeof Intl !== 'undefined' && Intl.DateTimeFormat) ? (Intl.DateTimeFormat().resolvedOptions().timeZone || '') : '',
+                        utcOffsetMin: -new Date().getTimezoneOffset()
+                    };
+                } catch (e) {}
                 const res = await fetch('/api/register-lead', {
                     method: 'POST',
                     credentials: 'same-origin',
@@ -1504,6 +1513,7 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                         phone,
                         product_interest,
                         message,
+                        client_meta,
                         previous_lead_id: prevPending && prevPending.id ? prevPending.id : undefined
                     })
                 });

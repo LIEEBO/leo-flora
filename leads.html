@@ -59,6 +59,9 @@
   .badge-won { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
   .badge-invalid { background: #f1f5f9; color: #64748b; }
   .badge-banned { background: #450a0a; color: #fecaca; }
+  .risk-chip { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; margin: 3px 4px 0 0; white-space: nowrap; }
+  .risk-chip.high { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+  .risk-chip.medium { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
 
   .status-select { border: 1px solid #e2e8f0; border-radius: 6px; padding: 3px 6px; font-size: 12px; background: white; cursor: pointer; }
   .contact-line { font-size: 12.5px; margin-bottom: 3px; word-break: break-all; }
@@ -223,6 +226,43 @@ const STATUS_META = {
   invalid:      { label: '无效',       icon: '⚪' },
   banned:       { label: '已封禁',     icon: '🚫' }
 };
+
+const RISK_FLAG_META = {
+  suspected_proxy_cn:   { label: '疑似代理(中文/东八区)', level: 'high',   icon: '⚠️' },
+  tz_china_mainland:    { label: '大陆时区(非CN IP)',    level: 'medium', icon: '🕒' },
+  lang_zh_cn_non_cn_ip: { label: '简体中文环境',         level: 'medium', icon: '🌐' },
+  geo_tz_mismatch:      { label: 'IP与时区偏离',         level: 'medium', icon: '🕒' },
+  geo_phone_mismatch:   { label: 'IP与区号不符',         level: 'medium', icon: '📱' }
+};
+
+function formatUtcOffset(min) {
+  if (typeof min !== 'number' || !Number.isFinite(min)) return '';
+  const sign = min >= 0 ? '+' : '-';
+  const abs = Math.abs(min);
+  const h = Math.floor(abs / 60);
+  const m = abs % 60;
+  return m ? `UTC${sign}${h}:${String(m).padStart(2, '0')}` : `UTC${sign}${h}`;
+}
+
+function formatClientMetaText(meta) {
+  if (!meta || typeof meta !== 'object') return '';
+  const parts = [];
+  if (meta.timezone) parts.push(meta.timezone);
+  const utc = formatUtcOffset(meta.utcOffsetMin);
+  if (utc) parts.push(utc);
+  if (meta.language) parts.push(`语言: ${meta.language}`);
+  return parts.join(' · ');
+}
+
+function renderRiskBadges(lead) {
+  const flags = Array.isArray(lead && lead.risk_flags) ? lead.risk_flags : [];
+  if (!flags.length) return '';
+  const tip = formatClientMetaText(lead && lead.client_meta);
+  return flags.map(f => {
+    const m = RISK_FLAG_META[f] || { label: f, level: 'medium', icon: '⚠️' };
+    return `<span class="risk-chip ${m.level}" title="${escapeHtml(tip || m.label)}">${m.icon} ${escapeHtml(m.label)}</span>`;
+  }).join('');
+}
 
 let leads = [];
 let inquiries = [];
@@ -479,6 +519,7 @@ function renderLeads(key) {
                   <div style="font-weight:700;color:#0f172a;">${escapeHtml(l.name || '(未填)')}</div>
                   <div class="meta-sub">🌍 ${escapeHtml(formatLocation(l.country, l.region, l.city))}</div>
                   ${displayIp ? `<div><span class="ip-chip ${isBanned ? 'banned' : ''}" title="${escapeHtml(ipList.join(', '))}">🌐 ${escapeHtml(displayIp)}${ipList.length > 1 ? ` (+${ipList.length - 1})` : ''}</span></div>` : ''}
+                  ${renderRiskBadges(l) ? `<div>${renderRiskBadges(l)}</div>` : ''}
                 </td>
                 <td>
                   ${email ? `<div class="contact-line">📧 ${escapeHtml(email)}</div>` : ''}
@@ -581,6 +622,8 @@ function renderDrawerContent(lead, replies) {
       <div class="info-row"><div class="info-label">手机/WA</div><div class="info-val">${phone ? `${escapeHtml(phone)} ${waDigits.length>=7 ? `<a class="wa-link" href="https://wa.me/${waDigits}" target="_blank">打开WhatsApp↗</a>` : ''}` : '<span style="color:#94a3b8;">未提供</span>'}</div></div>
       <div class="info-row"><div class="info-label">国家/地区</div><div class="info-val">${escapeHtml(formatLocation(lead.country, lead.region, lead.city))}</div></div>
       <div class="info-row"><div class="info-label">访问 IP</div><div class="info-val">${ipList.length ? ipList.map(ip => `<span class="ip-chip ${isBanned ? 'banned' : ''}" style="margin-right:4px;">${escapeHtml(ip)}</span>`).join('') : '<span style="color:#94a3b8;">暂无记录（升级前注册的旧记录）</span>'}</div></div>
+      <div class="info-row"><div class="info-label">设备环境</div><div class="info-val">${formatClientMetaText(lead.client_meta) ? `<span style="font-size:12.5px;color:#334155;">${escapeHtml(formatClientMetaText(lead.client_meta))}</span>` : '<span style="color:#94a3b8;">暂无记录（升级前注册）</span>'}</div></div>
+      <div class="info-row"><div class="info-label">风险提示</div><div class="info-val">${renderRiskBadges(lead) || '<span style="color:#059669;font-size:12.5px;">✅ 正常（未发现归属地异常）</span>'}</div></div>
       <div class="info-row"><div class="info-label">产品意向</div><div class="info-val">${interests.length ? interests.map(t => `<span class="interest-tag">${escapeHtml(t)}</span>`).join('') : '<span style="color:#94a3b8;">未选择</span>'}</div></div>
       <div class="info-row"><div class="info-label">客户留言</div><div class="info-val" style="white-space:pre-wrap;">${lead.message ? escapeHtml(lead.message) : '<span style="color:#94a3b8;">无留言</span>'}</div></div>
       <div class="info-row" style="align-items:center; margin-top:8px;">
