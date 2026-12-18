@@ -4,18 +4,33 @@ const { extractClientIp, mergeIpHistory, isRequestBlocked } = require('./_lib/se
 const { createAndSendVerification } = require('./_lib/email_verification');
 const { sanitizeClientMeta, evaluateGeoRisk } = require('./_lib/risk');
 
-function readGeo(req) {
-  const country = req.headers['x-vercel-ip-country'] || null;
-  const region = req.headers['x-vercel-ip-country-region'] || null;
-  const cityRaw = req.headers['x-vercel-ip-city'] || null;
-  let city = null;
-  if (cityRaw) {
-    try {
-      city = decodeURIComponent(cityRaw);
-    } catch {
-      city = cityRaw;
-    }
+function decodeGeoHeader(raw) {
+  if (!raw || typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    return decodeURIComponent(trimmed);
+  } catch {
+    return trimmed;
   }
+}
+
+function readGeo(req) {
+  const hdr = (req && req.headers) || {};
+  // 站点套了 Cloudflare CDN，优先读取 Cloudflare 原始访客地理头；
+  // 否则 x-vercel-ip-* 会读到 Cloudflare 回源边缘节点国家（如 MX->US, VN->SG, TR->NL）。
+  const cfCountryRaw = String(hdr['cf-ipcountry'] || '').trim().toUpperCase();
+  const cfCountry = cfCountryRaw && cfCountryRaw !== 'XX' && cfCountryRaw !== 'T1' ? cfCountryRaw : null;
+  const vercelCountry = String(hdr['x-vercel-ip-country'] || '').trim().toUpperCase() || null;
+  const country = cfCountry || vercelCountry;
+
+  const cfRegion = decodeGeoHeader(hdr['cf-region-code'] || hdr['cf-region']);
+  const cfCity = decodeGeoHeader(hdr['cf-ipcity']);
+  const sameCountryAsVercel = Boolean(!cfCountry || !vercelCountry || cfCountry === vercelCountry);
+
+  const region = cfRegion || (sameCountryAsVercel ? decodeGeoHeader(hdr['x-vercel-ip-country-region']) : null);
+  const city = cfCity || (sameCountryAsVercel ? decodeGeoHeader(hdr['x-vercel-ip-city']) : null);
+
   return { country, region, city };
 }
 

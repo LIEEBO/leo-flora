@@ -216,10 +216,24 @@ function evaluateGeoRisk({ country, phone, clientMeta } = {}) {
     }
   }
 
-  // 4. IP 国家与手机号国际区号明显不符（仅当两端均可明确识别时才打标）
+  // 4. IP 国家与手机号国际区号明显不符：
+  // 若手机号对应国家的时区与设备实际 UTC 偏移一致（允许 2 小时夏令时误差），说明大概率只是 CDN 回源漂移或短期漫游，不误报；
+  // 只有连设备时区都与手机号对不上（或设备未上报时区）时，才打标。
   const phoneInfo = inferCountriesFromPhone(phone);
   if (ipCountry && phoneInfo && !phoneInfo.countries.includes(ipCountry)) {
-    flags.push('geo_phone_mismatch');
+    let phoneMatchesDeviceTz = false;
+    if (clientMeta && typeof clientMeta.utcOffsetMin === 'number') {
+      for (const c of phoneInfo.countries) {
+        const r = COUNTRY_UTC_RANGE_MIN[c];
+        if (r && clientMeta.utcOffsetMin >= r[0] - 120 && clientMeta.utcOffsetMin <= r[1] + 120) {
+          phoneMatchesDeviceTz = true;
+          break;
+        }
+      }
+    }
+    if (!phoneMatchesDeviceTz) {
+      flags.push('geo_phone_mismatch');
+    }
   }
 
   const riskLevel = flags.includes('suspected_proxy_cn')

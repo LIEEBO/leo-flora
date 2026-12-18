@@ -1,19 +1,28 @@
-// Vercel 会在请求经过它的全球网络节点时，自动根据访客 IP 附带这些地理位置请求头。
-// 这个接口只是把这些请求头读出来，返回给前端页面使用，不需要连接任何第三方服务，
-// 也不会有额外的调用次数限制。
-module.exports = (req, res) => {
-  const country = req.headers['x-vercel-ip-country'] || null;
-  const region = req.headers['x-vercel-ip-country-region'] || null;
-  const cityRaw = req.headers['x-vercel-ip-city'] || null;
-
-  let city = null;
-  if (cityRaw) {
-    try {
-      city = decodeURIComponent(cityRaw);
-    } catch (e) {
-      city = cityRaw;
-    }
+function decodeGeoHeader(raw) {
+  if (!raw || typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    return decodeURIComponent(trimmed);
+  } catch (e) {
+    return trimmed;
   }
+}
+
+// 优先读取 Cloudflare 原始访客地理头，拿不到时再回退 Vercel 边缘节点地理头
+module.exports = (req, res) => {
+  const hdr = (req && req.headers) || {};
+  const cfCountryRaw = String(hdr['cf-ipcountry'] || '').trim().toUpperCase();
+  const cfCountry = cfCountryRaw && cfCountryRaw !== 'XX' && cfCountryRaw !== 'T1' ? cfCountryRaw : null;
+  const vercelCountry = String(hdr['x-vercel-ip-country'] || '').trim().toUpperCase() || null;
+  const country = cfCountry || vercelCountry;
+
+  const cfRegion = decodeGeoHeader(hdr['cf-region-code'] || hdr['cf-region']);
+  const cfCity = decodeGeoHeader(hdr['cf-ipcity']);
+  const sameCountryAsVercel = Boolean(!cfCountry || !vercelCountry || cfCountry === vercelCountry);
+
+  const region = cfRegion || (sameCountryAsVercel ? decodeGeoHeader(hdr['x-vercel-ip-country-region']) : null);
+  const city = cfCity || (sameCountryAsVercel ? decodeGeoHeader(hdr['x-vercel-ip-city']) : null);
 
   res.setHeader('Cache-Control', 'no-store');
   res.status(200).json({ country, region, city });
