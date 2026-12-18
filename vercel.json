@@ -14,5 +14,9 @@
       "destination": "https://www.leofaux.com/:path*",
       "statusCode": 301
     }
+  ],
+  "rewrites": [
+    { "source": "/api/(.*)\\.js", "destination": "/_not-found" },
+    { "source": "/api/_lib/(.*)", "destination": "/_not-found" }
   ]
 }
