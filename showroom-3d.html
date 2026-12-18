@@ -1213,7 +1213,7 @@
     window.addEventListener('DOMContentLoaded', async () => {
       renderBag();
       try {
-        const res = await fetch('/api/showroom', {
+        const res = await fetch('/api/products?mode=showroom', {
           method: 'GET',
           credentials: 'same-origin',
           cache: 'no-store'
