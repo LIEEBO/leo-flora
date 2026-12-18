@@ -590,6 +590,27 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             restorePendingVerifyIfAny();
         }
 
+        function capturePostLoginNext() {
+            try {
+                const raw = new URLSearchParams(window.location.search).get('next') || '';
+                if (raw && raw.startsWith('/') && !raw.startsWith('//') && /^\/showroom-3d\.html(\?.*)?$/.test(raw)) {
+                    sessionStorage.setItem('leo_post_login_next', raw);
+                }
+            } catch (e) {}
+        }
+        function consumePostLoginNext() {
+            try {
+                const raw = sessionStorage.getItem('leo_post_login_next') || '';
+                if (raw && raw.startsWith('/') && !raw.startsWith('//') && /^\/showroom-3d\.html(\?.*)?$/.test(raw)) {
+                    sessionStorage.removeItem('leo_post_login_next');
+                    window.location.replace(raw);
+                    return true;
+                }
+            } catch (e) {}
+            return false;
+        }
+        capturePostLoginNext();
+
         let pendingVerifyState = null;
         let resendTimerId = null;
         let resendRemainingSec = 0;
@@ -845,6 +866,7 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                 }
 
                 document.getElementById('login-modal').style.display = 'none';
+                if (consumePostLoginNext()) return;
                 document.getElementById('search-box-container').style.display = 'block';
                 document.getElementById('product-container').style.display = 'block';
                 if (loadingTip) loadingTip.style.display = 'none';
@@ -1547,6 +1569,7 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                 localStorage.setItem('leo_user_lc', JSON.stringify(userInfo));
                 savePendingVerifyState(null);
                 document.getElementById('login-modal').style.display = 'none';
+                if (consumePostLoginNext()) return;
                 document.getElementById('search-box-container').style.display = 'block';
                 document.getElementById('product-container').style.display = 'block';
                 updateUserDisplay();
@@ -1617,6 +1640,7 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                     resendTimerId = null;
                 }
                 document.getElementById('login-modal').style.display = 'none';
+                if (consumePostLoginNext()) return;
                 document.getElementById('search-box-container').style.display = 'block';
                 document.getElementById('product-container').style.display = 'block';
                 updateUserDisplay();

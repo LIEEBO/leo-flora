@@ -108,6 +108,35 @@
   <!-- ==================== 3D WEBGL CANVAS ==================== -->
   <canvas id="corridorCanvas"></canvas>
 
+  <!-- ==================== AUTH GATE (REGISTRATION REQUIRED) ==================== -->
+  <div id="authGate" class="hidden fixed inset-0 z-50 bg-gradient-to-br from-[#28181B] via-[#4D1721] to-[#28181B] flex items-center justify-center p-5 text-center">
+    <div class="max-w-md w-full rounded-2xl bg-[#FFFAF2] text-ink p-7 sm:p-9 shadow-2xl border border-white/20 space-y-5">
+      <div class="flex flex-col items-center gap-2.5">
+        <img src="/favicon.png" alt="Leo Faux" class="w-11 h-11 rounded-xl object-contain shadow-sm" />
+        <span class="px-3 py-1 rounded-full bg-wine/10 text-wine text-[10.5px] font-semibold uppercase tracking-[0.18em]">Verified Buyers Only</span>
+      </div>
+      <div class="space-y-2">
+        <h1 class="font-serif text-3xl font-semibold text-ink leading-tight">Sign In to Enter the 3D Showroom</h1>
+        <p id="authGateDesc" class="text-xs sm:text-[13px] text-muted leading-relaxed">
+          To protect our wholesale designs, please complete a quick email registration &amp; verification. If you are already registered for the Product Catalog, simply sign in with your verified email.
+        </p>
+      </div>
+      <div class="p-3.5 rounded-xl bg-stonewarm border border-black/8 text-[11.5px] text-muted text-left space-y-1">
+        <p><strong class="text-ink">What’s inside:</strong> 7 curated 3D galleries (Orchids, Single Stems, Bouquets, Greenery, Flower Walls, Faux Trees &amp; Vines) · 168 real-photo showcase items.</p>
+        <p><strong class="text-ink">Wholesale policy:</strong> Visual showcase only (no online pricing). Made-to-order in Yiwu, full-carton MOQ.</p>
+      </div>
+      <div class="pt-1 flex flex-col gap-2.5">
+        <a id="authGateBtn" href="/shop.html?next=%2Fshowroom-3d.html" class="w-full py-3 rounded-full bg-wine hover:bg-ink text-white text-xs font-semibold tracking-wider shadow-md transition-all">
+          Register / Sign In to Unlock →
+        </a>
+        <a href="/" class="w-full py-2.5 rounded-full border border-black/15 hover:bg-stonewarm text-ink text-xs font-medium transition-all">
+          Back to Home
+        </a>
+      </div>
+      <p class="text-[11px] text-muted">Need help? <a href="https://wa.me/8618657926791" target="_blank" rel="noopener" class="text-wine font-semibold underline">Chat on WhatsApp</a></p>
+    </div>
+  </div>
+
   <!-- ==================== WEBGL FALLBACK ==================== -->
   <div id="webglFallback" class="hidden fixed inset-0 z-50 bg-[#FFFAF2] flex items-center justify-center p-6 text-center">
     <div class="max-w-md space-y-4">
@@ -1165,14 +1194,53 @@
       }, 2400);
     }
 
-    // ==================== BOOT ====================
+    // ==================== BOOT (REQUIRES VERIFIED CATALOG SESSION) ====================
+    function showAuthGate(isBlocked) {
+      const gate = document.getElementById('authGate');
+      const curtain = document.getElementById('hallFade');
+      const desc = document.getElementById('authGateDesc');
+      const btn = document.getElementById('authGateBtn');
+      const currentTarget = '/showroom-3d.html' + (window.location.search || '');
+      if (btn) btn.href = '/shop.html?next=' + encodeURIComponent(currentTarget);
+      if (isBlocked) {
+        if (desc) desc.textContent = 'Access denied. If you believe this is a mistake, please contact our wholesale desk on WhatsApp.';
+        if (btn) btn.classList.add('hidden');
+      }
+      if (curtain) curtain.classList.add('hidden');
+      if (gate) gate.classList.remove('hidden');
+    }
+
     window.addEventListener('DOMContentLoaded', async () => {
       renderBag();
       try {
-        const res = await fetch('/assets/showroom-3d.json', { cache: 'force-cache' });
-        if (res.ok) SHOWROOM_DATA = await res.json();
+        const res = await fetch('/api/showroom', {
+          method: 'GET',
+          credentials: 'same-origin',
+          cache: 'no-store'
+        });
+
+        if (res.status === 401) {
+          showAuthGate(false);
+          return;
+        }
+        if (res.status === 403) {
+          showAuthGate(true);
+          return;
+        }
+        if (!res.ok) {
+          throw new Error('HTTP ' + res.status);
+        }
+
+        const payload = await res.json();
+        if (!payload || !payload.ok || !payload.data) {
+          showAuthGate(false);
+          return;
+        }
+        SHOWROOM_DATA = payload.data;
       } catch (e) {
-        console.error('Failed to load showroom data', e);
+        console.error('Failed to verify showroom session', e);
+        showAuthGate(false);
+        return;
       }
 
       const params = new URLSearchParams(window.location.search);
