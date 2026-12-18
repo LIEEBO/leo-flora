@@ -8,6 +8,7 @@ const SITEMAP_PATH = './sitemap.xml';
 const CORE_PAGES = [
   { loc: '/', changefreq: 'weekly', priority: '1.0' },
   { loc: '/shop.html', changefreq: 'weekly', priority: '0.9' },
+  { loc: '/showroom-3d.html', changefreq: 'monthly', priority: '0.85' },
   { loc: '/en/artificial-flowers.html', changefreq: 'weekly', priority: '0.9' },
   { loc: '/en/real-touch-flowers.html', changefreq: 'weekly', priority: '0.9' },
   { loc: '/en/silk-flowers.html', changefreq: 'weekly', priority: '0.9' },

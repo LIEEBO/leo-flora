@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3D Virtual Showroom — Leo Faux Artificial Flowers Manufacturer</title>
+  <meta name="description" content="Explore Leo Faux's interactive 3D curved art gallery showroom. Browse real-touch orchids, single stems, bouquets, greenery, flower walls, faux trees, and vines." />
+  <link rel="canonical" href="https://www.leofaux.com/showroom-3d.html" />
+  <meta property="og:title" content="3D Virtual Showroom — Leo Faux Artificial Flowers" />
+  <meta property="og:description" content="Walk through our interactive 3D curved gallery showcasing wholesale artificial flowers, faux trees, and floral walls from Yiwu." />
+  <meta property="og:url" content="https://www.leofaux.com/showroom-3d.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://www.leofaux.com/images/home/display.jpg" />
+  <link rel="icon" href="/favicon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/favicon.png" />
+
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: '#28181B',
+            wine: '#7F1D2D',
+            stonewarm: '#F6F1E9',
+            bronze: '#A88246',
+            muted: '#6D6263'
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #DDD0B8;
+      color: #28181B;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    #corridorCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    #corridorCanvas.dragging { cursor: grabbing; }
+    #corridorCanvas.hovering { cursor: pointer; }
+
+    /* Hide scrollbar inside tab bar */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(40, 24, 27, 0.22); border-radius: 999px; }
+
+    #hallFade { transition: opacity 0.38s cubic-bezier(0.4, 0, 0.2, 1); }
+
+    #detailDrawer {
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.36s ease;
+    }
+    #detailDrawer.closed {
+      transform: translateX(106%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #bagDrawerPanel { transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+    #bagDrawer.closed #bagDrawerPanel { transform: translateX(100%); }
+    #bagDrawer.closed { pointer-events: none; opacity: 0; }
+    #bagDrawer { transition: opacity 0.32s ease; }
+
+    .hall-tab.active {
+      background-color: #7F1D2D;
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(127, 29, 45, 0.25);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 3D WEBGL CANVAS ==================== -->
+  <canvas id="corridorCanvas"></canvas>
+
+  <!-- ==================== WEBGL FALLBACK ==================== -->
+  <div id="webglFallback" class="hidden fixed inset-0 z-50 bg-[#FFFAF2] flex items-center justify-center p-6 text-center">
+    <div class="max-w-md space-y-4">
+      <p class="text-xs font-semibold uppercase tracking-[0.2em] text-bronze">Leo Faux · Virtual Showroom</p>
+      <h1 class="font-serif text-3xl font-semibold text-ink">3D View Unavailable on This Device</h1>
+      <p class="text-sm text-muted leading-relaxed">Your browser or graphics setting does not support WebGL. You can still browse all 3,300+ wholesale artificial flowers in our full catalog.</p>
+      <div class="pt-2 flex justify-center gap-3">
+        <a href="/shop.html" class="px-5 py-2.5 rounded-full bg-wine text-white text-xs font-semibold tracking-wide">Open Full Catalog →</a>
+        <a href="/" class="px-5 py-2.5 rounded-full border border-black/15 text-ink text-xs font-semibold">Back to Home</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HALL SWITCH FADE CURTAIN ==================== -->
+  <div id="hallFade" class="fixed inset-0 z-30 bg-[#DDD0B8] opacity-100 pointer-events-none flex items-center justify-center">
+    <div id="loaderText" class="text-center space-y-2 transition-opacity duration-300">
+      <p class="font-serif text-2xl tracking-[0.22em] text-ink font-semibold">LEOFAUX</p>
+      <p class="text-[11px] uppercase tracking-[0.2em] text-muted">Entering 3D Showroom…</p>
+    </div>
+  </div>
+
+  <!-- ==================== HOVER TOOLTIP ==================== -->
+  <div id="hoverTooltip" class="fixed z-20 pointer-events-none opacity-0 transition-opacity duration-200 px-3.5 py-2 rounded-xl bg-white/90 backdrop-blur-md border border-black/10 shadow-lg max-w-[240px]">
+    <p id="ttSku" class="text-[10px] font-mono tracking-wider text-bronze uppercase">SKU</p>
+    <p id="ttName" class="text-xs font-semibold text-ink mt-0.5 truncate">Product Name</p>
+    <p class="text-[10px] text-muted mt-0.5">Click to inspect</p>
+  </div>
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="fixed top-0 left-0 right-0 z-20 pointer-events-none">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 pt-3 sm:pt-4 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Top-Left: Brand + Back -->
+      <div class="pointer-events-auto flex items-center gap-2 bg-white/82 backdrop-blur-md border border-black/10 rounded-full px-3 sm:px-4 py-1.5 shadow-sm">
+        <a href="/" class="flex items-center gap-1.5 text-muted hover:text-wine text-xs font-medium transition-colors pr-1.5 border-r border-black/12" title="Back to Home">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          <span class="hidden sm:inline">Home</span>
+        </a>
+        <a href="/" class="flex items-center gap-2">
+          <img src="/favicon.png" alt="Leo Faux" class="w-5 h-5 rounded object-contain" />
+          <span class="font-serif text-lg sm:text-xl font-semibold tracking-[0.14em] text-ink leading-none">LEOFAUX</span>
+        </a>
+        <span class="h-3.5 w-px bg-black/15 hidden lg:block"></span>
+        <span class="text-[10px] uppercase tracking-[0.16em] text-muted hidden lg:inline">3D Showroom</span>
+      </div>
+
+      <!-- Top-Center: 7 Hall Switcher Tabs -->
+      <nav id="hallTabs" aria-label="Showroom galleries" class="pointer-events-auto order-3 xl:order-2 w-full xl:w-auto flex items-center justify-center">
+        <div class="inline-flex items-center gap-0.5 p-1 rounded-full bg-white/82 backdrop-blur-md border border-black/10 shadow-sm overflow-x-auto no-scrollbar max-w-full">
+          <button data-hall="orchids" onclick="switchHall('orchids')" class="hall-tab active px-3 py-1.5 rounded-full text-[11.5px] font-medium whitespace-nowrap transition-all">Orchids</button>
+          <button data-hall="single" onclick="switchHall('single')" class="hall-tab px-3 py-1.5 rounded-full text-[11.5px] font-medium whitespace-nowrap text-muted hover:text-ink transition-all">Single Stems</button>
+          <button data-hall="bouquets" onclick="switchHall('bouquets')" class="hall-tab px-3 py-1.5 rounded-full text-[11.5px] font-medium whitespace-nowrap text-muted hover:text-ink transition-all">Bouquets</button>
+          <button data-hall="greenery" onclick="switchHall('greenery')" class="hall-tab px-3 py-1.5 rounded-full text-[11.5px] font-medium whitespace-nowrap text-muted hover:text-ink transition-all">Greenery</button>
+          <button data-hall="walls" onclick="switchHall('walls')" class="hall-tab px-3 py-1.5 rounded-full text-[11.5px] font-medium whitespace-nowrap text-muted hover:text-ink transition-all">Flower Walls</button>
+          <button data-hall="trees" onclick="switchHall('trees')" class="hall-tab px-3 py-1.5 rounded-full text-[11.5px] font-medium whitespace-nowrap text-muted hover:text-ink transition-all">Faux Trees</button>
+          <button data-hall="vines" onclick="switchHall('vines')" class="hall-tab px-3 py-1.5 rounded-full text-[11.5px] font-medium whitespace-nowrap text-muted hover:text-ink transition-all">Vines</button>
+        </div>
+      </nav>
+
+      <!-- Top-Right: Saved Inquiry List -->
+      <div class="pointer-events-auto order-2 xl:order-3 flex items-center gap-2">
+        <a href="/shop.html" class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/82 hover:bg-white border border-black/10 text-ink text-xs font-medium backdrop-blur-md shadow-sm transition-all">
+          <span>Full Catalog</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <button onclick="openBagDrawer()" class="flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full bg-ink hover:bg-wine text-white text-xs font-medium tracking-wide shadow-md transition-all active:scale-95">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span>Inquiry List</span>
+          <span id="bagCountBadge" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-bronze text-white text-[10px] font-semibold">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== BOTTOM HINT BAR & QUICK STEP ARROWS ==================== -->
+  <div id="bottomControls" class="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 sm:gap-3 transition-opacity duration-300">
+    <button onclick="stepCorridor(-1)" aria-label="Previous piece" class="w-9 h-9 rounded-full bg-white/82 hover:bg-wine hover:text-white border border-black/10 backdrop-blur-md flex items-center justify-center text-ink shadow-sm transition-all active:scale-95">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+    </button>
+
+    <div class="px-4 py-2 rounded-full bg-white/82 backdrop-blur-md border border-black/10 shadow-sm text-[11px] sm:text-xs text-ink/85 whitespace-nowrap flex items-center gap-2">
+      <span id="hallLabelHint" class="font-semibold text-wine hidden sm:inline">Orchids Pavilion</span>
+      <span class="text-black/20 hidden sm:inline">·</span>
+      <span class="hidden md:inline">Scroll or drag to walk the corridor · Click any frame to inspect</span>
+      <span class="md:hidden">Swipe to walk · Tap frame to view</span>
+    </div>
+
+    <button onclick="stepCorridor(1)" aria-label="Next piece" class="w-9 h-9 rounded-full bg-white/82 hover:bg-wine hover:text-white border border-black/10 backdrop-blur-md flex items-center justify-center text-ink shadow-sm transition-all active:scale-95">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+
+  <!-- ==================== CLICK-OUTSIDE BACKDROP FOR DETAIL VIEW ==================== -->
+  <div id="detailBackdrop" onclick="returnToCorridor()" class="fixed inset-0 z-20 hidden cursor-pointer"></div>
+
+  <!-- ==================== PRODUCT DETAIL DRAWER (ZERO PRICE) ==================== -->
+  <aside id="detailDrawer" class="closed fixed top-3 right-3 bottom-3 sm:top-5 sm:right-5 sm:bottom-5 z-30 w-[calc(100%-24px)] sm:w-[400px] rounded-2xl bg-white/90 backdrop-blur-xl border border-white/80 shadow-2xl flex flex-col overflow-hidden">
+    <!-- Top bar -->
+    <div class="px-5 py-3.5 border-b border-black/8 flex items-center justify-between bg-white/60">
+      <div class="flex items-center gap-2">
+        <span id="dHallTag" class="px-2.5 py-0.5 rounded-full bg-wine/10 text-wine text-[10px] font-semibold uppercase tracking-wider">Orchids</span>
+        <span id="dSku" class="text-xs font-mono font-semibold text-ink">SKU</span>
+      </div>
+      <button onclick="returnToCorridor()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-black/12 hover:bg-ink hover:text-white text-xs font-medium text-ink transition-all">
+        <span>Back</span>
+        <span class="text-[10px] opacity-60 hidden sm:inline">ESC</span>
+      </button>
+    </div>
+
+    <!-- Scrollable content -->
+    <div class="flex-1 overflow-y-auto p-5 space-y-4">
+      <a id="dImgLink" href="#" target="_blank" rel="noopener" class="block aspect-[4/3] rounded-xl overflow-hidden bg-stonewarm border border-black/8 group" title="Open full image">
+        <img id="dImg" src="" alt="" class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105" />
+      </a>
+
+      <div>
+        <h2 id="dName" class="font-serif text-2xl font-semibold text-ink leading-snug">Product Name</h2>
+        <p class="text-xs text-muted mt-1">Wholesale Showcase · Visual Reference</p>
+      </div>
+
+      <!-- Specs (Zero price) -->
+      <div class="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-stonewarm/75 border border-black/6">
+        <div>
+          <p class="text-[10px] text-muted uppercase tracking-wider">Size / Height</p>
+          <p id="dSize" class="text-sm font-semibold text-ink mt-0.5">Standard</p>
+        </div>
+        <div class="border-l border-black/8 pl-3">
+          <p class="text-[10px] text-muted uppercase tracking-wider">Production</p>
+          <p class="text-sm font-semibold text-ink mt-0.5">Made-to-Order</p>
+        </div>
+      </div>
+
+      <!-- Material -->
+      <div class="space-y-1">
+        <p class="text-[10.5px] font-semibold uppercase tracking-wider text-muted">Material &amp; Craft</p>
+        <p id="dMaterial" class="text-xs font-medium text-bronze">Export-Grade Silk &amp; PE</p>
+      </div>
+
+      <!-- Occasions -->
+      <div id="dOccWrap" class="space-y-1.5">
+        <p class="text-[10.5px] font-semibold uppercase tracking-wider text-muted">Recommended Uses</p>
+        <div id="dOccs" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Wholesale note -->
+      <div class="p-3.5 rounded-xl bg-white/80 border border-black/8 text-[11.5px] text-muted leading-relaxed">
+        <strong class="text-ink">Factory-Direct B2B:</strong> Full-carton MOQ per item, produced to order in Yiwu. Pricing and carton packing details are provided upon inquiry.
+      </div>
+    </div>
+
+    <!-- Bottom CTA -->
+    <div class="p-4 border-t border-black/8 bg-white/75 flex flex-col gap-2">
+      <button onclick="addCurrentToBag()" id="dSaveBtn" class="w-full py-2.5 rounded-xl bg-ink hover:bg-wine text-white text-xs font-semibold tracking-wide shadow-sm transition-all active:scale-[0.98]">
+        Save to Inquiry List
+      </button>
+      <a id="dWaLink" href="https://wa.me/8618657926791" target="_blank" rel="noopener" class="w-full py-2.5 rounded-xl bg-[#1E7E45] hover:bg-[#176436] text-white text-xs font-semibold tracking-wide text-center shadow-sm transition-all">
+        Ask on WhatsApp (Quote &amp; Packing)
+      </a>
+    </div>
+  </aside>
+
+  <!-- ==================== SLIDE-OUT INQUIRY LIST DRAWER ==================== -->
+  <div id="bagDrawer" class="closed fixed inset-0 z-40">
+    <div onclick="closeBagDrawer()" class="absolute inset-0 bg-black/35 backdrop-blur-xs"></div>
+    <div id="bagDrawerPanel" class="absolute top-0 right-0 bottom-0 w-full max-w-md bg-[#F8F4ED] shadow-2xl border-l border-black/10 flex flex-col">
+      <div class="px-5 py-4 bg-white border-b border-black/8 flex items-center justify-between">
+        <div>
+          <h3 class="font-serif text-xl font-semibold text-ink">Inquiry List</h3>
+          <p class="text-[11px] text-muted">Selected SKUs · No pricing shown online</p>
+        </div>
+        <button onclick="closeBagDrawer()" aria-label="Close list" class="w-8 h-8 rounded-full border border-black/12 hover:bg-ink hover:text-white flex items-center justify-center transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="bagItemsList" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+
+      <div class="p-4 bg-white border-t border-black/8 space-y-2.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-muted">Saved items</span>
+          <span id="bagTotalText" class="font-semibold text-ink">0 SKUs</span>
+        </div>
+        <button onclick="sendBagToWhatsApp()" class="w-full py-3 rounded-xl bg-[#1E7E45] hover:bg-[#176436] text-white text-xs font-semibold tracking-wide shadow-md transition-all active:scale-[0.99]">
+          Send SKU List via WhatsApp
+        </button>
+        <button onclick="exportCsvList()" class="w-full py-2.5 rounded-xl border border-black/15 hover:bg-stonewarm text-ink text-xs font-medium transition-all">
+          Download SKU List (.csv)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300">
+    <div class="px-4 py-2 rounded-full bg-ink text-white text-xs tracking-wide shadow-xl flex items-center gap-2">
+      <span class="w-1.5 h-1.5 rounded-full bg-bronze"></span>
+      <span id="toastMsg">Saved to inquiry list</span>
+    </div>
+  </div>
+
+  <!-- ==================== THREE.JS INFINITE CURVED CORRIDOR APP ==================== -->
+  <script>
+    const WA_NUMBER = '8618657926791';
+
+    const HALL_META = {
+      orchids:  { id: 'orchids',  label: 'Orchids',      title: 'Orchids Pavilion',       bgHex: 0xDDD0B8, wallHex: '#DFD2BC', wallShadowHex: '#C8B79A', floorHex: '#C6B497', ceilingHex: '#CFC0A5', accentHex: '#9E8052', lightColor: 0xFFEAD0 },
+      single:   { id: 'single',   label: 'Single Stems', title: 'Single Stems Gallery',   bgHex: 0xDECBB7, wallHex: '#E0CEBB', wallShadowHex: '#C7B29B', floorHex: '#C5AF98', ceilingHex: '#D0BCA6', accentHex: '#7F1D2D', lightColor: 0xFFE5C8 },
+      bouquets: { id: 'bouquets', label: 'Bouquets',     title: 'Bouquets & Bunches',     bgHex: 0xDFCFC6, wallHex: '#E1D2C9', wallShadowHex: '#C9B5A9', floorHex: '#C5B0A4', ceilingHex: '#D2C0B6', accentHex: '#9C5E63', lightColor: 0xFFE8D0 },
+      greenery: { id: 'greenery', label: 'Greenery',     title: 'Greenery & Foliage',     bgHex: 0xD4D4C6, wallHex: '#D7D7C9', wallShadowHex: '#BDBEAC', floorHex: '#BCBDA9', ceilingHex: '#C8C8B8', accentHex: '#5C7058', lightColor: 0xFFF2DA },
+      walls:    { id: 'walls',    label: 'Flower Walls', title: 'Flower & Plant Walls',   bgHex: 0xD9D0C7, wallHex: '#DCD3CA', wallShadowHex: '#C2B7AC', floorHex: '#C0B5A9', ceilingHex: '#CCC2B8', accentHex: '#8C6A58', lightColor: 0xFFEBD2 },
+      trees:    { id: 'trees',    label: 'Faux Trees',   title: 'Architectural Trees',    bgHex: 0xD8CCB5, wallHex: '#DBCFB9', wallShadowHex: '#C1B399', floorHex: '#BFB198', ceilingHex: '#C9BCA3', accentHex: '#7D6A4E', lightColor: 0xFFECCB },
+      vines:    { id: 'vines',    label: 'Vines',        title: 'Vines & Garlands Salon', bgHex: 0xD6CDBD, wallHex: '#D9D0C0', wallShadowHex: '#C0B6A3', floorHex: '#BEB4A1', ceilingHex: '#C8BFAE', accentHex: '#6F7A68', lightColor: 0xFFF0D6 }
+    };
+
+    let SHOWROOM_DATA = {};
+    let buildSeq = 0;
+
+    // Draw museum passe-partout frame onto a canvas (placeholder first, then real photo)
+    function renderFrameCanvas(canvas, product, hall, loadedImg) {
+      const w = 640, h = 820;
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      const ctx = canvas.getContext('2d');
+
+      // Warm museum mat board
+      ctx.fillStyle = '#FAF7F2';
+      ctx.fillRect(0, 0, w, h);
+
+      const pad = 42, bottomMat = 122;
+      const aw = w - pad * 2;
+      const ah = h - pad - bottomMat;
+
+      // Subtle bevel
+      ctx.fillStyle = '#E2DBD0';
+      ctx.fillRect(pad - 2, pad - 2, aw + 4, ah + 4);
+
+      // Inner background
+      ctx.fillStyle = '#EFECE6';
+      ctx.fillRect(pad, pad, aw, ah);
+
+      if (loadedImg) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(pad, pad, aw, ah);
+        ctx.clip();
+
+        // Cover-fit image cleanly inside the mat window
+        const iw = loadedImg.naturalWidth || loadedImg.width;
+        const ih = loadedImg.naturalHeight || loadedImg.height;
+        const scale = Math.max(aw / iw, ah / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        const dx = pad + (aw - dw) / 2;
+        const dy = pad + (ah - dh) / 2;
+        ctx.drawImage(loadedImg, dx, dy, dw, dh);
+        ctx.restore();
+      } else {
+        // Minimal loading placeholder
+        ctx.fillStyle = 'rgba(40, 24, 27, 0.14)';
+        ctx.font = '500 18px "Cormorant Garamond", Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('LEOFAUX', w / 2, pad + ah / 2 - 4);
+        ctx.font = '400 12px Inter, sans-serif';
+        ctx.fillText(product.sku, w / 2, pad + ah / 2 + 18);
+      }
+
+      // Fine hairline inner border
+      ctx.strokeStyle = 'rgba(40, 24, 27, 0.12)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(pad, pad, aw, ah);
+
+      // Gallery typography in bottom mat (ZERO PRICE)
+      ctx.fillStyle = '#28181B';
+      ctx.font = '600 22px "Cormorant Garamond", Georgia, serif';
+      ctx.textAlign = 'left';
+      const titleText = product.name.length > 30 ? product.name.slice(0, 29) + '…' : product.name;
+      ctx.fillText(titleText, pad, h - 70);
+
+      ctx.fillStyle = '#756A64';
+      ctx.font = '400 13px Inter, sans-serif';
+      const subText = (product.size && product.size !== 'Standard') ? `Size: ${product.size}` : 'Made-to-Order · Wholesale';
+      ctx.fillText(subText, pad, h - 42);
+
+      ctx.fillStyle = hall.accentHex;
+      ctx.font = '600 13px monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(product.sku, w - pad, h - 70);
+
+      ctx.fillStyle = '#8C8078';
+      ctx.font = '500 11px Inter, sans-serif';
+      ctx.fillText('LEOFAUX', w - pad, h - 42);
+    }
+
+    function createPlasterTexture(baseHex, shadowHex, speckles, repeatX, repeatY) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      if (shadowHex) {
+        const grad = ctx.createLinearGradient(0, 0, 0, 512);
+        grad.addColorStop(0, shadowHex);
+        grad.addColorStop(0.28, baseHex);
+        grad.addColorStop(0.76, baseHex);
+        grad.addColorStop(1, shadowHex);
+        ctx.fillStyle = grad;
+      } else {
+        ctx.fillStyle = baseHex;
+      }
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < speckles; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 512;
+        const r = Math.random() * 2.1;
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,250,240,0.16)' : 'rgba(65,52,36,0.045)';
+        ctx.fillRect(x, y, r, r);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(repeatX, repeatY);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function createWallWashTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 512, 512);
+
+      ctx.save();
+      ctx.translate(256, 155);
+      ctx.scale(1.0, 1.35);
+      const upperGrad = ctx.createRadialGradient(0, 0, 6, 0, 0, 145);
+      upperGrad.addColorStop(0, 'rgba(255, 244, 220, 0.62)');
+      upperGrad.addColorStop(0.32, 'rgba(255, 236, 200, 0.28)');
+      upperGrad.addColorStop(0.68, 'rgba(248, 224, 182, 0.08)');
+      upperGrad.addColorStop(1, 'rgba(248, 224, 182, 0)');
+      ctx.fillStyle = upperGrad;
+      ctx.fillRect(-160, -160, 320, 320);
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(256, 260);
+      ctx.scale(1.05, 1.15);
+      const broadGrad = ctx.createRadialGradient(0, 0, 18, 0, 0, 215);
+      broadGrad.addColorStop(0, 'rgba(255, 240, 210, 0.26)');
+      broadGrad.addColorStop(0.55, 'rgba(250, 228, 190, 0.09)');
+      broadGrad.addColorStop(1, 'rgba(250, 228, 190, 0)');
+      ctx.fillStyle = broadGrad;
+      ctx.fillRect(-230, -230, 460, 460);
+      ctx.restore();
+
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createLensGlowTexture() {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(64, 64, 2, 64, 64, 60);
+      g.addColorStop(0, 'rgba(255, 250, 236, 0.95)');
+      g.addColorStop(0.25, 'rgba(255, 234, 196, 0.45)');
+      g.addColorStop(0.6, 'rgba(255, 222, 170, 0.10)');
+      g.addColorStop(1, 'rgba(255, 222, 170, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createVolumetricBeamMaterial(colorHex) {
+      return new THREE.ShaderMaterial({
+        uniforms: {
+          uColor: { value: new THREE.Color(colorHex) },
+          uIntensity: { value: 0.22 }
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          varying vec3 vNormalView;
+          varying vec3 vViewPos;
+          void main() {
+            vUv = uv;
+            vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+            vViewPos = -mvPosition.xyz;
+            vNormalView = normalize(normalMatrix * normal);
+            gl_Position = projectionMatrix * mvPosition;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          uniform float uIntensity;
+          varying vec2 vUv;
+          varying vec3 vNormalView;
+          varying vec3 vViewPos;
+          void main() {
+            float fresnel = abs(dot(normalize(vNormalView), normalize(vViewPos)));
+            float edgeSoft = pow(fresnel, 2.5);
+            float along = vUv.y;
+            float lenFade = smoothstep(0.0, 0.78, along) * smoothstep(1.0, 0.92, along);
+            float coreBoost = 0.35 + 0.65 * pow(along, 1.6);
+            gl_FragColor = vec4(uColor, edgeSoft * lenFade * coreBoost * uIntensity);
+          }
+        `,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.FrontSide
+      });
+    }
+
+    // ==================== THREE.JS ENGINE ====================
+    const R_CENTER = 26.0;
+    const CORRIDOR_W = 9.4;
+    const R_IN = R_CENTER - CORRIDOR_W / 2;
+    const R_OUT = R_CENTER + CORRIDOR_W / 2;
+    const WALL_H = 6.6;
+    const EYE_Y = 2.65;
+    const ARTWORK_TOTAL = 24;
+
+    const canvasEl = document.getElementById('corridorCanvas');
+    let scene, camera, renderer, corridorGroup;
+    let currentHallId = 'orchids';
+    let currentAngle = 0;
+    let targetAngle = 0;
+    let camMode = 'browsing';
+    let animProgress = 0;
+
+    const animFromPos = new THREE.Vector3();
+    const animToPos = new THREE.Vector3();
+    const animFromLook = new THREE.Vector3();
+    const animToLook = new THREE.Vector3();
+    const currentLookVec = new THREE.Vector3();
+    const savedBrowsePos = new THREE.Vector3();
+    const savedBrowseLook = new THREE.Vector3();
+
+    const mouseNDC = new THREE.Vector2(-99, -99);
+    const mouseScreen = { x: 0, y: 0 };
+    const parallaxTarget = { x: 0, y: 0 };
+    const parallaxCurr = { x: 0, y: 0 };
+    const raycaster = new THREE.Raycaster();
+
+    let artworkClickMeshes = [];
+    let artworkRecords = [];
+    let hoveredRecord = null;
+    let wallWashTex = null;
+    let lensGlowTex = null;
+
+    let isDragging = false;
+    let dragMoved = false;
+    const dragStart = { x: 0, y: 0 };
+    let dragStartAngle = 0;
+    let activeProduct = null;
+    let activeHall = null;
+
+    function initScene(initialHall) {
+      currentHallId = initialHall;
+      const hall = HALL_META[currentHallId];
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, powerPreference: 'high-performance' });
+      } catch (e) {
+        document.getElementById('webglFallback').classList.remove('hidden');
+        document.getElementById('hallFade').classList.add('hidden');
+        return false;
+      }
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(hall.bgHex);
+      scene.fog = new THREE.Fog(hall.bgHex, 6, 26);
+
+      camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 65);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.04;
+
+      const hemi = new THREE.HemisphereLight(0xF7ECD8, 0xA89578, 0.78);
+      scene.add(hemi);
+
+      const dirLight = new THREE.DirectionalLight(0xFFEBD0, 0.32);
+      dirLight.position.set(12, 24, 10);
+      scene.add(dirLight);
+
+      wallWashTex = createWallWashTexture();
+      lensGlowTex = createLensGlowTexture();
+      updateTabUI(currentHallId);
+      buildCorridor(currentHallId);
+      return true;
+    }
+
+    function getTrackPos(angle, y = EYE_Y, radialOffset = 0) {
+      const r = R_CENTER + radialOffset;
+      return new THREE.Vector3(Math.cos(angle) * r, y, Math.sin(angle) * r);
+    }
+
+    function getTrackLook(angle, lookAheadRad = 0.28) {
+      const a = angle + lookAheadRad;
+      return new THREE.Vector3(Math.cos(a) * R_CENTER, EYE_Y - 0.08, Math.sin(a) * R_CENTER);
+    }
+
+    function disposeGroup(group) {
+      if (!group) return;
+      const disposedTex = new Set();
+      group.traverse((obj) => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach((m) => {
+            if (m.map && m.map !== wallWashTex && m.map !== lensGlowTex && !disposedTex.has(m.map)) {
+              m.map.dispose();
+              disposedTex.add(m.map);
+            }
+            m.dispose();
+          });
+        }
+      });
+    }
+
+    function buildCorridor(hallId) {
+      const seq = ++buildSeq;
+      const hall = HALL_META[hallId];
+      const products = (SHOWROOM_DATA[hallId] && SHOWROOM_DATA[hallId].length) ? SHOWROOM_DATA[hallId] : [];
+      if (corridorGroup) {
+        scene.remove(corridorGroup);
+        disposeGroup(corridorGroup);
+      }
+
+      corridorGroup = new THREE.Group();
+      scene.add(corridorGroup);
+      artworkClickMeshes = [];
+      artworkRecords = [];
+      hoveredRecord = null;
+
+      scene.background = new THREE.Color(hall.bgHex);
+      scene.fog = new THREE.Fog(hall.bgHex, 6, 26);
+      document.body.style.backgroundColor = hall.wallHex;
+      document.getElementById('hallLabelHint').textContent = hall.title;
+
+      const wallTex = createPlasterTexture(hall.wallHex, hall.wallShadowHex, 1200, 22, 1);
+      const floorTex = createPlasterTexture(hall.floorHex, null, 1400, 26, 4);
+      const ceilTex = createPlasterTexture(hall.ceilingHex, null, 700, 18, 2);
+
+      const innerWall = new THREE.Mesh(
+        new THREE.CylinderGeometry(R_IN, R_IN, WALL_H, 84, 1, true),
+        new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.9, metalness: 0.02, side: THREE.FrontSide })
+      );
+      innerWall.position.y = WALL_H / 2;
+      corridorGroup.add(innerWall);
+
+      const outerWall = new THREE.Mesh(
+        new THREE.CylinderGeometry(R_OUT, R_OUT, WALL_H, 84, 1, true),
+        new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.9, metalness: 0.02, side: THREE.BackSide })
+      );
+      outerWall.position.y = WALL_H / 2;
+      corridorGroup.add(outerWall);
+
+      const floorGeo = new THREE.RingGeometry(R_IN - 0.15, R_OUT + 0.15, 84);
+      floorGeo.rotateX(-Math.PI / 2);
+      const floorMesh = new THREE.Mesh(floorGeo, new THREE.MeshStandardMaterial({
+        map: floorTex, roughness: 0.34, metalness: 0.08, transparent: true, opacity: 0.85
+      }));
+      corridorGroup.add(floorMesh);
+
+      const ceilGeo = new THREE.RingGeometry(R_IN - 0.15, R_OUT + 0.15, 84);
+      ceilGeo.rotateX(Math.PI / 2);
+      const ceilMesh = new THREE.Mesh(ceilGeo, new THREE.MeshStandardMaterial({ map: ceilTex, roughness: 0.95 }));
+      ceilMesh.position.y = WALL_H;
+      corridorGroup.add(ceilMesh);
+
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0x3A342E, roughness: 0.5, metalness: 0.4 });
+      const trackGeo = new THREE.TorusGeometry(R_CENTER, 0.045, 8, 120);
+      trackGeo.rotateX(Math.PI / 2);
+      const trackMesh = new THREE.Mesh(trackGeo, trimMat);
+      trackMesh.position.y = WALL_H - 0.12;
+      corridorGroup.add(trackMesh);
+
+      const baseInGeo = new THREE.TorusGeometry(R_IN + 0.03, 0.045, 6, 120);
+      baseInGeo.rotateX(Math.PI / 2);
+      const baseIn = new THREE.Mesh(baseInGeo, trimMat);
+      baseIn.position.y = 0.04;
+      corridorGroup.add(baseIn);
+
+      const baseOutGeo = new THREE.TorusGeometry(R_OUT - 0.03, 0.045, 6, 120);
+      baseOutGeo.rotateX(Math.PI / 2);
+      const baseOut = new THREE.Mesh(baseOutGeo, trimMat);
+      baseOut.position.y = 0.04;
+      corridorGroup.add(baseOut);
+
+      if (!products.length) return;
+
+      const fixtureMat = new THREE.MeshStandardMaterial({ color: 0x2D2722, roughness: 0.4, metalness: 0.55 });
+      const bulbMat = new THREE.MeshBasicMaterial({ color: hall.lightColor });
+      const beamMat = createVolumetricBeamMaterial(hall.lightColor);
+      const lensGlowMat = new THREE.SpriteMaterial({
+        map: lensGlowTex, color: hall.lightColor, transparent: true, opacity: 0.62, depthWrite: false, blending: THREE.AdditiveBlending
+      });
+      const washMat = new THREE.MeshBasicMaterial({
+        map: wallWashTex, color: hall.lightColor, transparent: true, opacity: 0.72, depthWrite: false, blending: THREE.AdditiveBlending
+      });
+
+      const artW = 3.6, artH = 4.4, frameDepth = 0.16, artY = 2.85;
+      const frameBoxGeo = new THREE.BoxGeometry(artW + 0.22, artH + 0.22, frameDepth);
+      const artPlaneGeo = new THREE.PlaneGeometry(artW, artH);
+      const washPlaneGeo = new THREE.PlaneGeometry(artW + 3.2, artH + 3.0);
+      const bodyGeo = new THREE.CylinderGeometry(0.08, 0.11, 0.34, 10);
+      bodyGeo.rotateX(Math.PI / 2);
+      const bulbGeo = new THREE.CircleGeometry(0.085, 10);
+      const beamLen = 4.6;
+      const beamGeo = new THREE.CylinderGeometry(0.09, 1.75, beamLen, 24, 1, true);
+      beamGeo.translate(0, -beamLen / 2, 0);
+      beamGeo.rotateX(-Math.PI / 2);
+
+      const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+
+      // Create one canvas texture per unique product & progressively hydrate with real photo
+      const productTextures = products.map((prod) => {
+        const c = document.createElement('canvas');
+        renderFrameCanvas(c, prod, hall, null);
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.anisotropy = maxAniso;
+
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.decoding = 'async';
+        img.onload = () => {
+          if (seq !== buildSeq) return;
+          renderFrameCanvas(c, prod, hall, img);
+          tex.needsUpdate = true;
+        };
+        img.src = prod.img;
+        return tex;
+      });
+
+      for (let i = 0; i < ARTWORK_TOTAL; i++) {
+        const isInner = i % 2 === 0;
+        const angle = (i / ARTWORK_TOTAL) * Math.PI * 2;
+        const prodIdx = i % products.length;
+        const product = products[prodIdx];
+        const artTex = productTextures[prodIdx];
+
+        const wallR = isInner ? (R_IN + 0.16) : (R_OUT - 0.16);
+        const posX = Math.cos(angle) * wallR;
+        const posZ = Math.sin(angle) * wallR;
+        const normalVec = isInner
+          ? new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle))
+          : new THREE.Vector3(-Math.cos(angle), 0, -Math.sin(angle));
+
+        const frameGroup = new THREE.Group();
+        frameGroup.position.set(posX, artY, posZ);
+        frameGroup.lookAt(posX + normalVec.x, artY, posZ + normalVec.z);
+
+        const frameMat = new THREE.MeshStandardMaterial({
+          color: 0x2A2520, roughness: 0.55, metalness: 0.25, emissive: new THREE.Color(0x000000)
+        });
+        const frameBox = new THREE.Mesh(frameBoxGeo, frameMat);
+        frameBox.position.z = -frameDepth / 2;
+        frameGroup.add(frameBox);
+
+        const artMesh = new THREE.Mesh(artPlaneGeo, new THREE.MeshStandardMaterial({
+          map: artTex, roughness: 0.42, metalness: 0.02
+        }));
+        artMesh.position.z = 0.015;
+        frameGroup.add(artMesh);
+
+        const washMesh = new THREE.Mesh(washPlaneGeo, washMat);
+        washMesh.position.set(0, 0.65, -frameDepth + 0.01);
+        frameGroup.add(washMesh);
+        corridorGroup.add(frameGroup);
+
+        const reflMesh = new THREE.Mesh(artPlaneGeo, new THREE.MeshBasicMaterial({
+          map: artTex, transparent: true, opacity: 0.24, depthWrite: false
+        }));
+        reflMesh.position.set(posX, -artY, posZ);
+        reflMesh.lookAt(posX + normalVec.x, -artY, posZ + normalVec.z);
+        reflMesh.scale.y = -1;
+        corridorGroup.add(reflMesh);
+
+        const spotGroup = new THREE.Group();
+        spotGroup.position.set(Math.cos(angle) * R_CENTER, WALL_H - 0.22, Math.sin(angle) * R_CENTER);
+        spotGroup.lookAt(posX, artY + 0.2, posZ);
+
+        spotGroup.add(new THREE.Mesh(bodyGeo, fixtureMat));
+        const bulbMesh = new THREE.Mesh(bulbGeo, bulbMat);
+        bulbMesh.position.z = 0.175;
+        spotGroup.add(bulbMesh);
+
+        const lensSprite = new THREE.Sprite(lensGlowMat);
+        lensSprite.scale.set(0.55, 0.55, 1);
+        lensSprite.position.z = 0.2;
+        spotGroup.add(lensSprite);
+
+        const beamMesh = new THREE.Mesh(beamGeo, beamMat);
+        beamMesh.position.z = 0.16;
+        spotGroup.add(beamMesh);
+        corridorGroup.add(spotGroup);
+
+        const record = {
+          index: i, product, hall, angle, isInner,
+          worldPos: new THREE.Vector3(posX, artY, posZ),
+          normal: normalVec, frameGroup, frameMat, hoverOffset: 0
+        };
+        artMesh.userData = { record };
+        artworkClickMeshes.push(artMesh);
+        artworkRecords.push(record);
+      }
+    }
+
+    function updateTabUI(hallId) {
+      document.querySelectorAll('.hall-tab').forEach((btn) => {
+        const active = btn.dataset.hall === hallId;
+        btn.classList.toggle('active', active);
+        btn.classList.toggle('text-muted', !active);
+      });
+    }
+
+    function switchHall(hallId) {
+      if (!HALL_META[hallId] || hallId === currentHallId) return;
+      if (camMode === 'focused' || camMode === 'focusing') {
+        document.getElementById('detailDrawer').classList.add('closed');
+        document.getElementById('detailBackdrop').classList.add('hidden');
+        document.getElementById('bottomControls').classList.remove('opacity-0', 'pointer-events-none');
+        camMode = 'browsing';
+      }
+
+      const curtain = document.getElementById('hallFade');
+      document.getElementById('loaderText').style.opacity = '0';
+      curtain.style.backgroundColor = HALL_META[hallId].wallHex;
+      curtain.classList.remove('opacity-0');
+      curtain.classList.add('opacity-100');
+      updateTabUI(hallId);
+
+      setTimeout(() => {
+        currentHallId = hallId;
+        buildCorridor(hallId);
+        curtain.classList.remove('opacity-100');
+        curtain.classList.add('opacity-0');
+      }, 240);
+    }
+
+    function focusArtwork(record) {
+      if (camMode !== 'browsing') return;
+      savedBrowsePos.copy(camera.position);
+      savedBrowseLook.copy(currentLookVec);
+
+      const viewDist = window.innerWidth < 640 ? 6.4 : 5.35;
+      const rightVec = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), record.normal).normalize();
+      const sideOffset = window.innerWidth < 640 ? 0 : 1.35;
+
+      animFromPos.copy(camera.position);
+      animFromLook.copy(currentLookVec);
+      animToPos.copy(record.worldPos).addScaledVector(record.normal, viewDist).addScaledVector(rightVec, sideOffset);
+      animToPos.y = record.worldPos.y - 0.05;
+      animToLook.copy(record.worldPos).addScaledVector(rightVec, sideOffset * 0.62);
+
+      camMode = 'focusing';
+      animProgress = 0;
+      hideTooltip();
+      document.getElementById('bottomControls').classList.add('opacity-0', 'pointer-events-none');
+      document.getElementById('detailBackdrop').classList.remove('hidden');
+      openDetailDrawer(record);
+    }
+
+    function returnToCorridor() {
+      if (camMode !== 'focused' && camMode !== 'focusing') return;
+      document.getElementById('detailDrawer').classList.add('closed');
+      document.getElementById('detailBackdrop').classList.add('hidden');
+      document.getElementById('bottomControls').classList.remove('opacity-0', 'pointer-events-none');
+
+      animFromPos.copy(camera.position);
+      animFromLook.copy(currentLookVec);
+      animToPos.copy(savedBrowsePos);
+      animToLook.copy(savedBrowseLook);
+      camMode = 'returning';
+      animProgress = 0;
+    }
+
+    function stepCorridor(dir) {
+      if (camMode !== 'browsing') return;
+      targetAngle += dir * ((Math.PI * 2) / ARTWORK_TOTAL);
+    }
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (!renderer || !scene || !camera) return;
+
+      if (camMode === 'browsing') {
+        currentAngle += (targetAngle - currentAngle) * 0.085;
+        parallaxCurr.x += (parallaxTarget.x - parallaxCurr.x) * 0.07;
+        parallaxCurr.y += (parallaxTarget.y - parallaxCurr.y) * 0.07;
+
+        const basePos = getTrackPos(currentAngle, EYE_Y + parallaxCurr.y * 0.22, parallaxCurr.x * 0.55);
+        const baseLook = getTrackLook(currentAngle, 0.28);
+        baseLook.y += parallaxCurr.y * 0.32;
+
+        camera.position.copy(basePos);
+        currentLookVec.copy(baseLook);
+        camera.lookAt(currentLookVec);
+
+        if (!isDragging) {
+          raycaster.setFromCamera(mouseNDC, camera);
+          const hits = raycaster.intersectObjects(artworkClickMeshes, false);
+          if (hits.length > 0 && hits[0].distance < 22) {
+            const rec = hits[0].object.userData.record;
+            if (hoveredRecord !== rec) {
+              if (hoveredRecord) hoveredRecord.frameMat.emissive.setHex(0x000000);
+              hoveredRecord = rec;
+              hoveredRecord.frameMat.emissive.setHex(0x2B241A);
+            }
+            canvasEl.classList.add('hovering');
+            showTooltip(rec);
+          } else {
+            if (hoveredRecord) {
+              hoveredRecord.frameMat.emissive.setHex(0x000000);
+              hoveredRecord = null;
+            }
+            canvasEl.classList.remove('hovering');
+            hideTooltip();
+          }
+        }
+
+        for (let i = 0; i < artworkRecords.length; i++) {
+          const r = artworkRecords[i];
+          const targetOff = (r === hoveredRecord) ? 0.22 : 0;
+          if (Math.abs(r.hoverOffset - targetOff) > 0.002) {
+            r.hoverOffset += (targetOff - r.hoverOffset) * 0.14;
+            r.frameGroup.position.copy(r.worldPos).addScaledVector(r.normal, r.hoverOffset);
+          }
+        }
+      } else if (camMode === 'focusing' || camMode === 'returning') {
+        animProgress = Math.min(1, animProgress + 0.036);
+        const eased = easeInOutCubic(animProgress);
+        camera.position.lerpVectors(animFromPos, animToPos, eased);
+        currentLookVec.lerpVectors(animFromLook, animToLook, eased);
+        camera.lookAt(currentLookVec);
+        if (animProgress >= 1) camMode = camMode === 'focusing' ? 'focused' : 'browsing';
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // ==================== INPUT CONTROLS ====================
+    window.addEventListener('wheel', (e) => {
+      if (camMode !== 'browsing' || !document.getElementById('bagDrawer').classList.contains('closed')) return;
+      targetAngle += (e.deltaY + e.deltaX) * 0.00046;
+    }, { passive: true });
+
+    function onDragStart(x, y) {
+      if (camMode !== 'browsing') return;
+      isDragging = true;
+      dragMoved = false;
+      dragStart.x = x;
+      dragStart.y = y;
+      dragStartAngle = targetAngle;
+      canvasEl.classList.add('dragging');
+    }
+
+    function onDragMove(x, y) {
+      mouseScreen.x = x;
+      mouseScreen.y = y;
+      mouseNDC.x = (x / window.innerWidth) * 2 - 1;
+      mouseNDC.y = -(y / window.innerHeight) * 2 + 1;
+      parallaxTarget.x = mouseNDC.x;
+      parallaxTarget.y = mouseNDC.y;
+      if (!isDragging || camMode !== 'browsing') return;
+      const dx = x - dragStart.x;
+      const dy = y - dragStart.y;
+      if (Math.hypot(dx, dy) > 8) dragMoved = true;
+      targetAngle = dragStartAngle - (dy * 0.0022 + dx * 0.0018);
+    }
+
+    function onDragEnd(x, y) {
+      if (!isDragging) return;
+      isDragging = false;
+      canvasEl.classList.remove('dragging');
+      if (!dragMoved && camMode === 'browsing') {
+        mouseNDC.x = (x / window.innerWidth) * 2 - 1;
+        mouseNDC.y = -(y / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(mouseNDC, camera);
+        const hits = raycaster.intersectObjects(artworkClickMeshes, false);
+        if (hits.length > 0 && hits[0].distance < 24) {
+          focusArtwork(hits[0].object.userData.record);
+        }
+      }
+    }
+
+    canvasEl.addEventListener('mousedown', (e) => onDragStart(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => onDragMove(e.clientX, e.clientY));
+    window.addEventListener('mouseup', (e) => onDragEnd(e.clientX, e.clientY));
+    canvasEl.addEventListener('touchstart', (e) => { if (e.touches.length === 1) onDragStart(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    canvasEl.addEventListener('touchmove', (e) => { if (e.touches.length === 1) onDragMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    canvasEl.addEventListener('touchend', (e) => { const t = e.changedTouches[0]; if (t) onDragEnd(t.clientX, t.clientY); }, { passive: true });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') stepCorridor(1);
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') stepCorridor(-1);
+      else if (e.key === 'Escape') {
+        if (!document.getElementById('bagDrawer').classList.contains('closed')) closeBagDrawer();
+        else if (camMode === 'focused' || camMode === 'focusing') returnToCorridor();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (!camera || !renderer) return;
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // ==================== TOOLTIP, DETAIL DRAWER & INQUIRY LIST ====================
+    function showTooltip(rec) {
+      const tt = document.getElementById('hoverTooltip');
+      document.getElementById('ttSku').textContent = rec.product.sku;
+      document.getElementById('ttName').textContent = rec.product.name;
+      tt.style.left = Math.min(window.innerWidth - 250, mouseScreen.x + 18) + 'px';
+      tt.style.top = Math.max(76, mouseScreen.y - 24) + 'px';
+      tt.style.opacity = '1';
+    }
+
+    function hideTooltip() {
+      document.getElementById('hoverTooltip').style.opacity = '0';
+    }
+
+    function openDetailDrawer(record) {
+      activeProduct = record.product;
+      activeHall = record.hall;
+      document.getElementById('dHallTag').textContent = activeHall.label;
+      document.getElementById('dSku').textContent = activeProduct.sku;
+      document.getElementById('dImg').src = activeProduct.img;
+      document.getElementById('dImg').alt = activeProduct.name;
+      document.getElementById('dImgLink').href = activeProduct.img;
+      document.getElementById('dName').textContent = activeProduct.name;
+      document.getElementById('dSize').textContent = activeProduct.size || 'Standard';
+      document.getElementById('dMaterial').textContent = activeProduct.mat || 'Export-Grade Silk & PE';
+
+      const occWrap = document.getElementById('dOccWrap');
+      const occs = activeProduct.occ || [];
+      if (occs.length) {
+        occWrap.classList.remove('hidden');
+        document.getElementById('dOccs').innerHTML = occs.map(o =>
+          `<span class="px-2.5 py-1 rounded-full bg-white border border-black/10 text-[11px] text-ink">${o}</span>`
+        ).join('');
+      } else {
+        occWrap.classList.add('hidden');
+      }
+
+      const msg = encodeURIComponent(`Hi Leo Faux, I saw SKU ${activeProduct.sku} (${activeProduct.name}${activeProduct.size ? ', ' + activeProduct.size : ''}) in your 3D Showroom. Could you share the carton packing and quote?`);
+      document.getElementById('dWaLink').href = `https://wa.me/${WA_NUMBER}?text=${msg}`;
+
+      const exists = inquiryBag.some(b => b.sku === activeProduct.sku);
+      document.getElementById('dSaveBtn').textContent = exists ? 'Saved in Inquiry List ✓' : 'Save to Inquiry List';
+      document.getElementById('detailDrawer').classList.remove('closed');
+    }
+
+    let inquiryBag = [];
+    try {
+      inquiryBag = JSON.parse(localStorage.getItem('leofaux_3d_list') || '[]');
+      if (!Array.isArray(inquiryBag)) inquiryBag = [];
+    } catch (e) { inquiryBag = []; }
+
+    function persistBag() {
+      try { localStorage.setItem('leofaux_3d_list', JSON.stringify(inquiryBag)); } catch (e) {}
+    }
+
+    function addCurrentToBag() {
+      if (!activeProduct) return;
+      if (!inquiryBag.some(b => b.sku === activeProduct.sku)) {
+        inquiryBag.push({ sku: activeProduct.sku, name: activeProduct.name, size: activeProduct.size || 'Standard', img: activeProduct.img });
+        persistBag();
+        renderBag();
+        showToast(`Saved ${activeProduct.sku} to inquiry list`);
+      } else {
+        showToast(`${activeProduct.sku} is already in your list`);
+      }
+      document.getElementById('dSaveBtn').textContent = 'Saved in Inquiry List ✓';
+    }
+
+    function removeBagItem(idx) {
+      inquiryBag.splice(idx, 1);
+      persistBag();
+      renderBag();
+      if (activeProduct) {
+        const exists = inquiryBag.some(b => b.sku === activeProduct.sku);
+        document.getElementById('dSaveBtn').textContent = exists ? 'Saved in Inquiry List ✓' : 'Save to Inquiry List';
+      }
+    }
+
+    function renderBag() {
+      document.getElementById('bagCountBadge').textContent = inquiryBag.length;
+      document.getElementById('bagTotalText').textContent = `${inquiryBag.length} SKU${inquiryBag.length === 1 ? '' : 's'}`;
+      const list = document.getElementById('bagItemsList');
+      if (!inquiryBag.length) {
+        list.innerHTML = `<div class="py-16 text-center text-xs text-muted">Your inquiry list is empty.<br/>Click any frame in the showroom to save a SKU.</div>`;
+        return;
+      }
+      list.innerHTML = inquiryBag.map((item, idx) => `
+        <div class="p-2.5 rounded-xl bg-white border border-black/8 flex items-center gap-3">
+          <img src="${item.img}" alt="${item.sku}" class="w-14 h-14 rounded-lg object-cover bg-stonewarm shrink-0" />
+          <div class="min-w-0 flex-1">
+            <p class="text-[11px] font-mono font-semibold text-bronze">${item.sku}</p>
+            <p class="text-xs font-semibold text-ink truncate">${item.name}</p>
+            <p class="text-[11px] text-muted">${item.size}</p>
+          </div>
+          <button onclick="removeBagItem(${idx})" aria-label="Remove" class="text-muted hover:text-wine text-sm px-2 py-1">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function openBagDrawer() {
+      renderBag();
+      document.getElementById('bagDrawer').classList.remove('closed');
+    }
+
+    function closeBagDrawer() {
+      document.getElementById('bagDrawer').classList.add('closed');
+    }
+
+    function sendBagToWhatsApp() {
+      if (!inquiryBag.length) { showToast('Please save at least one SKU first'); return; }
+      const lines = inquiryBag.map((b, i) => `${i + 1}. ${b.sku} — ${b.name} (${b.size})`).join('\n');
+      const msg = encodeURIComponent(`Hi Leo Faux, I selected these items from your 3D Showroom. Please share carton packing and quotes:\n\n${lines}`);
+      window.open(`https://wa.me/${WA_NUMBER}?text=${msg}`, '_blank', 'noopener');
+    }
+
+    function exportCsvList() {
+      if (!inquiryBag.length) { showToast('Please save at least one SKU first'); return; }
+      const rows = [['SKU', 'Product Name', 'Size / Height']];
+      inquiryBag.forEach(b => rows.push([b.sku, `"${(b.name || '').replace(/"/g, '""')}"`, `"${(b.size || '').replace(/"/g, '""')}"`]));
+      const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `LeoFaux_3D_Showroom_SKUs_${inquiryBag.length}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV SKU list downloaded');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.remove('opacity-0', 'translate-y-2');
+      t.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.add('opacity-0', 'translate-y-2');
+        t.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    // ==================== BOOT ====================
+    window.addEventListener('DOMContentLoaded', async () => {
+      renderBag();
+      try {
+        const res = await fetch('/assets/showroom-3d.json', { cache: 'force-cache' });
+        if (res.ok) SHOWROOM_DATA = await res.json();
+      } catch (e) {
+        console.error('Failed to load showroom data', e);
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const reqHall = (params.get('hall') || '').toLowerCase();
+      const firstValid = Object.keys(HALL_META).find(k => (SHOWROOM_DATA[k] || []).length > 0) || 'orchids';
+      const initialHall = (HALL_META[reqHall] && (SHOWROOM_DATA[reqHall] || []).length > 0) ? reqHall : firstValid;
+
+      // Hide any hall tab that happens to have 0 items
+      document.querySelectorAll('.hall-tab').forEach(btn => {
+        if (!(SHOWROOM_DATA[btn.dataset.hall] || []).length) btn.classList.add('hidden');
+      });
+
+      if (initScene(initialHall)) {
+        requestAnimationFrame(animate);
+        setTimeout(() => {
+          const curtain = document.getElementById('hallFade');
+          curtain.classList.remove('opacity-100');
+          curtain.classList.add('opacity-0');
+        }, 320);
+      }
+    });
+  </script>
+</body>
+</html>
