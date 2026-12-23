@@ -142,7 +142,40 @@ nav.site-nav .nav-links a:hover { color: var(--leo-wine); }
   font-size: 1.0625rem;
   line-height: 1.75;
   max-width: 530px;
-  margin-bottom: 32px;
+  margin-bottom: 22px;
+}
+
+.hero-b2b-notice {
+  max-width: 530px;
+  margin-bottom: 28px;
+  padding: 14px 18px;
+  background: rgba(255, 250, 242, 0.08);
+  border: 1px solid rgba(227, 168, 88, 0.32);
+  border-left: 3px solid var(--leo-gold);
+  border-radius: 10px;
+  backdrop-filter: blur(6px);
+}
+
+.hero-b2b-notice .b2b-notice-title {
+  color: var(--leo-gold);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.hero-b2b-notice p {
+  color: rgba(255, 250, 242, 0.9);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  margin: 0;
+  max-width: none;
+}
+
+.hero-b2b-notice strong {
+  color: #fffaf2;
+  font-weight: 600;
 }
 
 .btn-group {
