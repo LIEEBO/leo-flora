@@ -7,10 +7,16 @@ const SHOWROOM_DATA = {"orchids":[{"sku":"H001652","name":"9-Head Phalaenopsis",
 let STATIC_CATS = {};
 let STATIC_TH_NAMES = {};
 let STATIC_TAGS = {};
+let STATIC_MOQ = {};
 try {
   STATIC_CATS = require('../assets/product-categories.json');
 } catch {
   STATIC_CATS = {};
+}
+try {
+  STATIC_MOQ = require('../assets/product-moq.json');
+} catch {
+  STATIC_MOQ = {};
 }
 try {
   STATIC_TH_NAMES = require('../assets/product-names-th.json');
@@ -131,6 +137,7 @@ async function fetchAllProductsServerSide() {
         name_ar: p.name_ar || '',
         name_th: nameTh,
         size: p.desc || '',
+        moq: STATIC_MOQ[upperSku] || 0,
         cats,
       },
       tagColors,

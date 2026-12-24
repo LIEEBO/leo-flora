@@ -893,8 +893,24 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                     name_ru: I18N.translateEnToRu(p.name_en),
                     name_pt: I18N.translateEnToPt(p.name_en),
                     size: p.size,
+                    moq: Number(p.moq) || 0,
                     cats: p.cats || []
                 }));
+
+                // Backfill MOQ on any previously saved wishlist items
+                let favUpdated = false;
+                mapped.forEach(item => {
+                    if (item.moq > 0) {
+                        const fav = favorites.find(f => f.id === item.id);
+                        if (fav && !fav.moq) {
+                            fav.moq = item.moq;
+                            favUpdated = true;
+                        }
+                    }
+                });
+                if (favUpdated) {
+                    localStorage.setItem('leo_fav_lc', JSON.stringify(favorites));
+                }
 
                 if (reset) {
                     products = mapped;
@@ -1301,6 +1317,7 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                     name_ru: I18N.translateEnToRu(p.name_en),
                     name_pt: I18N.translateEnToPt(p.name_en),
                     size: p.size,
+                    moq: Number(p.moq) || 0,
                     cats: p.cats || [],
                     similarity: p.similarity
                 }));
@@ -1447,6 +1464,7 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                         <div class="product-title">${displayName}</div>
                         <div class="product-details">
                             <span>${sizeLabel}: ${p.size || '-'}</span>
+                            ${p.moq > 0 ? `<span class="product-moq">MOQ: ${p.moq}</span>` : ''}
                         </div>
                         <button type="button" class="card-enquiry-btn ${isFav ? 'active' : ''}" onclick="toggleFav('${p.id}', event)">
                             ${isFav ? `✓ ${inLabel} (${favItem.qty || 1})` : `+ ${addLabel}`}
@@ -1802,7 +1820,8 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             const isAdding = idx === -1;
 
             if (isAdding && p) {
-                favorites.push({ ...p, qty: 1 });
+                const defaultQty = (Number(p.moq) > 0) ? Number(p.moq) : 1;
+                favorites.push({ ...p, moq: Number(p.moq) || 0, qty: defaultQty });
                 if (event && event.currentTarget) flyToCart(event.currentTarget, p.img);
             } else if (!isAdding) {
                 favorites.splice(idx, 1);
@@ -1816,7 +1835,11 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         function updateQty(id, delta) {
             const idx = favorites.findIndex(f => f.id === id);
             if (idx !== -1) {
-                favorites[idx].qty = Math.max(1, (parseInt(favorites[idx].qty, 10) || 1) + delta);
+                const moq = Number(favorites[idx].moq) || 0;
+                const step = moq > 0 ? moq : 1;
+                const minQty = moq > 0 ? moq : 1;
+                const curr = parseInt(favorites[idx].qty, 10) || minQty;
+                favorites[idx].qty = Math.max(minQty, curr + delta * step);
                 localStorage.setItem('leo_fav_lc', JSON.stringify(favorites));
                 updateBadge();
                 syncCardButtonUI(id);
@@ -1833,6 +1856,22 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                 updateBadge();
                 syncCardButtonUI(id);
             }
+        }
+
+        function commitQtyInput(id) {
+            const idx = favorites.findIndex(f => f.id === id);
+            if (idx !== -1) {
+                const moq = Number(favorites[idx].moq) || 0;
+                const minQty = moq > 0 ? moq : 1;
+                const curr = parseInt(favorites[idx].qty, 10) || minQty;
+                if (curr < minQty) {
+                    favorites[idx].qty = minQty;
+                    localStorage.setItem('leo_fav_lc', JSON.stringify(favorites));
+                    updateBadge();
+                    syncCardButtonUI(id);
+                }
+            }
+            renderEnquiryDrawer();
         }
 
         function clearEnquiryList() {
@@ -2221,18 +2260,23 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             const sizeLabel = t('size_label');
             container.innerHTML = favorites.map(f => {
                 const displayName = getProductDisplayName(f, currentLang);
+                const moq = Number(f.moq) || 0;
+                const minQty = moq > 0 ? moq : 1;
                 return `
                 <div class="drawer-item">
                     <img src="${f.img}" alt="${f.sku}">
                     <div class="drawer-item-info">
                         <div class="drawer-item-sku">${f.sku}</div>
                         <div class="drawer-item-name" title="${displayName}">${displayName}</div>
-                        <div class="drawer-item-size">${sizeLabel}: ${f.size || '-'}</div>
+                        <div class="drawer-item-size">
+                            <span>${sizeLabel}: ${f.size || '-'}</span>
+                            ${moq > 0 ? `<span class="drawer-item-moq">MOQ: ${moq}</span>` : ''}
+                        </div>
                     </div>
                     <div class="qty-control">
-                        <button type="button" class="qty-btn" onclick="updateQty('${f.id}', -1)">-</button>
-                        <input type="number" min="1" class="qty-input" value="${f.qty || 1}" oninput="handleQtyInput('${f.id}', this.value)" onblur="renderEnquiryDrawer()">
-                        <button type="button" class="qty-btn" onclick="updateQty('${f.id}', 1)">+</button>
+                        <button type="button" class="qty-btn" onclick="updateQty('${f.id}', -1)" title="${moq > 0 ? `-${moq} (1 carton)` : '-1'}">-</button>
+                        <input type="number" min="${minQty}" step="${minQty}" class="qty-input" value="${f.qty || minQty}" oninput="handleQtyInput('${f.id}', this.value)" onblur="commitQtyInput('${f.id}')">
+                        <button type="button" class="qty-btn" onclick="updateQty('${f.id}', 1)" title="${moq > 0 ? `+${moq} (1 carton)` : '+1'}">+</button>
                     </div>
                     <button type="button" class="drawer-item-remove" onclick="toggleFav('${f.id}'); renderEnquiryDrawer();" aria-label="Remove">✕</button>
                 </div>`;
