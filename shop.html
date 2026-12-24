@@ -208,7 +208,7 @@
 }
     </style>
     <link rel="stylesheet" href="/assets/brand.css">
-    <link rel="stylesheet" href="/assets/shop-theme.css?v=20261214">
+    <link rel="stylesheet" href="/assets/shop-theme.css?v=20261224">
 </head>
 <body>
 
@@ -1464,7 +1464,7 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                         <div class="product-title">${displayName}</div>
                         <div class="product-details">
                             <span>${sizeLabel}: ${p.size || '-'}</span>
-                            ${p.moq > 0 ? `<span class="product-moq">MOQ: ${p.moq}</span>` : ''}
+                            ${p.moq > 0 ? `<span class="product-moq">MOQ: ${p.moq} PCS</span>` : ''}
                         </div>
                         <button type="button" class="card-enquiry-btn ${isFav ? 'active' : ''}" onclick="toggleFav('${p.id}', event)">
                             ${isFav ? `✓ ${inLabel} (${favItem.qty || 1})` : `+ ${addLabel}`}
@@ -2269,8 +2269,8 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                         <div class="drawer-item-sku">${f.sku}</div>
                         <div class="drawer-item-name" title="${displayName}">${displayName}</div>
                         <div class="drawer-item-size">
-                            <span>${sizeLabel}: ${f.size || '-'}</span>
-                            ${moq > 0 ? `<span class="drawer-item-moq">MOQ: ${moq}</span>` : ''}
+                            <div>${sizeLabel}: ${f.size || '-'}</div>
+                            ${moq > 0 ? `<div class="drawer-item-moq">MOQ: ${moq} PCS</div>` : ''}
                         </div>
                     </div>
                     <div class="qty-control">
