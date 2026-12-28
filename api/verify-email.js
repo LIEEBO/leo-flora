@@ -7,6 +7,14 @@ const {
   completeLeadVerification,
 } = require('./_lib/email_verification');
 
+function normalizeVerificationCode(raw) {
+  return String(raw || '')
+    .replace(/[\u0660-\u0669]/g, (ch) => String(ch.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (ch) => String(ch.charCodeAt(0) - 0x06f0))
+    .replace(/[\uFF10-\uFF19]/g, (ch) => String(ch.charCodeAt(0) - 0xff10))
+    .replace(/[\s\-\u200E\u200F\u061C\u202A-\u202E\u2066-\u2069]+/g, '');
+}
+
 function redirectShop(res, queryStr) {
   res.statusCode = 302;
   res.setHeader('Location', `/shop.html${queryStr ? `?${queryStr}` : ''}`);
@@ -130,8 +138,8 @@ module.exports = async (req, res) => {
         });
       }
 
-      // 2) 校验 6 位验证码
-      const code = String(body.code || '').replace(/\s+/g, '');
+      // 2) 校验 6 位验证码（自动兼容阿拉伯/波斯/全角数字及剪贴板隐形方向符）
+      const code = normalizeVerificationCode(body.code);
       if (!/^\d{6}$/.test(code)) {
         return res.status(400).json({ ok: false, error: 'Please enter the 6-digit verification code from your email.' });
       }
@@ -189,6 +197,7 @@ module.exports = async (req, res) => {
         return res.status(400).json({
           ok: false,
           code: remaining === 0 ? 'TOO_MANY_ATTEMPTS' : 'INVALID_CODE',
+          remaining,
           error:
             remaining === 0
               ? 'Too many incorrect attempts. Please click Resend to request a new code.'

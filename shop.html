@@ -24,7 +24,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
-    <script src="/assets/shop-i18n.js?v=3"></script>
+    <script src="/assets/shop-i18n.js?v=4"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -366,11 +366,11 @@
                     <span style="display:inline-block; background:#fef3c7; color:#b45309; border:1px solid #fde68a; font-size:12px; font-weight:700; padding:4px 12px; border-radius:999px; margin-bottom:10px;" data-i18n="verify_badge">Pending Verification</span>
                     <h2 style="margin:0 0 6px; font-size:20px;" data-i18n="verify_title">Verify Your Email</h2>
                     <p style="color:#666; font-size:13px; margin:0 0 8px;" data-i18n="verify_desc">We sent a 6-digit verification code and one-click link to:</p>
-                    <div id="verify-target-email" style="font-size:14px; font-weight:700; color:#14532d; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:8px 12px; word-break:break-all;"></div>
+                    <div id="verify-target-email" dir="ltr" style="font-size:14px; font-weight:700; color:#14532d; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:8px 12px; word-break:break-all; unicode-bidi:isolate;"></div>
                 </div>
 
                 <label for="input-verify-code" style="font-size:12px; color:#555; font-weight:600; display:block; margin-bottom:6px; text-align:center;" data-i18n="verify_code_label">Enter 6-Digit Verification Code</label>
-                <input type="text" id="input-verify-code" class="login-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" data-i18n-placeholder="verify_code_ph" style="text-align:center; font-size:24px; font-weight:700; letter-spacing:8px; font-family:'Courier New',Courier,monospace; margin-top:0; margin-bottom:12px;" onkeydown="if(event.key==='Enter'){event.preventDefault();submitVerificationCode();}">
+                <input type="text" id="input-verify-code" dir="ltr" class="login-input" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="------" data-i18n-placeholder="verify_code_ph" style="text-align:center; direction:ltr; unicode-bidi:isolate; font-size:24px; font-weight:700; letter-spacing:8px; font-family:'Courier New',Courier,monospace; margin-top:0; margin-bottom:12px;" oninput="handleVerifyCodeInput(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();submitVerificationCode();}">
 
                 <div id="verify-error" style="display:none; background:#fef2f2; color:#dc2626; border:1px solid #fecaca; border-radius:8px; padding:8px 10px; font-size:12px; margin-bottom:10px;"></div>
                 <div id="verify-success" style="display:none; background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; border-radius:8px; padding:8px 10px; font-size:12px; margin-bottom:10px;"></div>
@@ -1607,6 +1607,24 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             }
         }
 
+        // 将阿拉伯数字 (٠-٩)、波斯数字 (۰-۹)、全角数字 (０-９) 统一转为标准 ASCII 0-9，并剔除空格与隐形方向控制符
+        function normalizeVerificationCode(raw) {
+            return String(raw || '')
+                .replace(/[\u0660-\u0669]/g, ch => String(ch.charCodeAt(0) - 0x0660))
+                .replace(/[\u06F0-\u06F9]/g, ch => String(ch.charCodeAt(0) - 0x06F0))
+                .replace(/[\uFF10-\uFF19]/g, ch => String(ch.charCodeAt(0) - 0xFF10))
+                .replace(/[^\d]/g, '')
+                .slice(0, 6);
+        }
+
+        function handleVerifyCodeInput(el) {
+            if (!el) return;
+            const cleaned = normalizeVerificationCode(el.value);
+            if (el.value !== cleaned) {
+                el.value = cleaned;
+            }
+        }
+
         async function submitVerificationCode() {
             const state = pendingVerifyState || loadPendingVerifyState();
             if (!state || !state.email) {
@@ -1614,7 +1632,10 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                 return;
             }
             const codeInput = document.getElementById('input-verify-code');
-            const code = (codeInput ? codeInput.value : '').replace(/\s+/g, '');
+            const code = normalizeVerificationCode(codeInput ? codeInput.value : '');
+            if (codeInput && codeInput.value !== code) {
+                codeInput.value = code;
+            }
             if (!/^\d{6}$/.test(code)) {
                 showVerifyMessage('error', t('err_code_format'));
                 if (codeInput) codeInput.focus();
@@ -1643,7 +1664,17 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                 });
                 const data = await res.json();
                 if (!res.ok || !data.ok) {
-                    showVerifyMessage('error', (data && data.error) || 'Verification failed. Please try again.');
+                    let localizedErr = (data && data.error) || 'Verification failed. Please try again.';
+                    if (data && data.code === 'INVALID_CODE' && typeof data.remaining === 'number') {
+                        localizedErr = t('err_verify_code_invalid', { remaining: data.remaining });
+                    } else if (data && data.code === 'TOO_MANY_ATTEMPTS') {
+                        localizedErr = t('err_verify_too_many');
+                    } else if (data && data.code === 'CODE_EXPIRED') {
+                        localizedErr = t('err_verify_code_expired');
+                    } else if (data && data.code === 'NO_ACTIVE_CODE') {
+                        localizedErr = t('err_verify_no_active');
+                    }
+                    showVerifyMessage('error', localizedErr);
                     if (codeInput) codeInput.select();
                     return;
                 }
