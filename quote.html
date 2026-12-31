@@ -11,6 +11,7 @@
   <meta property="og:image" content="https://www.leofaux.com/images/brand-logo-header.jpg">
   <meta property="og:type" content="website">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js" defer></script>
+  <script src="/assets/excel-image-helper.js?v=20261231" defer></script>
   <style>
     :root {
       --wine: #7f1d2d;
@@ -1014,21 +1015,12 @@ async function submitOrderCloud() {
   }
 }
 
-async function loadImgBase64(url) {
+async function loadImgForExcel(url) {
   if (!url) return null;
-  try {
-    const res = await fetch(url, { mode: 'cors' });
-    if (!res.ok) return null;
-    const blob = await res.blob();
-    return await new Promise((resolve) => {
-      const r = new FileReader();
-      r.onloadend = () => resolve(r.result);
-      r.onerror = () => resolve(null);
-      r.readAsDataURL(blob);
-    });
-  } catch {
-    return null;
+  if (window.LeoFauxExcelImage && typeof window.LeoFauxExcelImage.fetchImageForExcel === 'function') {
+    return await window.LeoFauxExcelImage.fetchImageForExcel(url, { maxSide: 480, quality: 0.88 });
   }
+  return null;
 }
 
 async function exportOrderExcel() {
@@ -1105,10 +1097,9 @@ async function exportOrderExcel() {
       const row = ws.addRow(['', ln.it.sku, pickName(ln.it), ln.it.unit_price, ln.it.qty_per_ctn, ln.ctns, ln.pcs, round2(ln.lineCbm), ln.lineAmt]);
       row.height = 72;
       row.alignment = { vertical: 'middle', horizontal: 'center' };
-      const b64 = await loadImgBase64(ln.it.image_url);
-      if (b64 && b64.includes(',')) {
-        const ext = b64.startsWith('data:image/png') ? 'png' : 'jpeg';
-        const imgId = wb.addImage({ base64: b64.split(',')[1], extension: ext });
+      const imgPayload = await loadImgForExcel(ln.it.image_url);
+      if (imgPayload && imgPayload.base64 && (imgPayload.extension === 'jpeg' || imgPayload.extension === 'png')) {
+        const imgId = wb.addImage({ base64: imgPayload.base64, extension: imgPayload.extension });
         ws.addImage(imgId, { tl: { col: 0.12, row: rowIdx - 1 + 0.08 }, ext: { width: 84, height: 80 }, editAs: 'oneCell' });
       } else if (ln.it.image_url) {
         row.getCell(1).value = { text: 'Photo', hyperlink: ln.it.image_url };

@@ -24,6 +24,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+    <script src="/assets/excel-image-helper.js?v=20261231"></script>
     <script src="/assets/shop-i18n.js?v=4"></script>
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -2080,31 +2081,12 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
             }
         }
 
-        // 加载图片并转换为base64
-        async function loadImageAsBase64(url) {
-            try {
-                // 添加时间戳防止缓存，并请求跨域模式
-                const fetchUrl = url + (url.includes('?') ? '&' : '?') + 't=' + new Date().getTime();
-                
-                const response = await fetch(fetchUrl, {
-                    mode: 'cors',      // 关键：请求跨域
-                    cache: 'no-cache'
-                });
-                
-                if (!response.ok) throw new Error('Network response was not ok');
-                
-                const blob = await response.blob();
-                
-                return new Promise((resolve, reject) => {
-                    const reader = new FileReader();
-                    reader.onloadend = () => resolve(reader.result); // 结果包含 data:image/png;base64,...
-                    reader.onerror = reject;
-                    reader.readAsDataURL(blob);
-                });
-            } catch (error) {
-                console.warn('Image load failed (CORS or Network):', url);
-                return null;
+        // 加载图片并确保转为 Excel/WPS 原生兼容的真 JPEG/PNG（自动将 R2 WebP 实时转码）
+        async function loadImageForExcel(url) {
+            if (window.LeoFauxExcelImage && typeof window.LeoFauxExcelImage.fetchImageForExcel === 'function') {
+                return await window.LeoFauxExcelImage.fetchImageForExcel(url, { maxSide: 480, quality: 0.88 });
             }
+            return null;
         }
         async function exportToExcel() {
             if (favorites.length === 0) return;
@@ -2174,25 +2156,18 @@ supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
                     row.height = 90; // 增加行高以容纳图片
                     row.alignment = { vertical: 'middle', horizontal: 'center' };
                     
-                    // 处理图片
+                    // 处理图片（自动将 WebP 转码为真 JPEG 并校验魔数，确保 Excel/WPS 100% 可显示）
                     try {
-                        const base64Full = await loadImageAsBase64(f.img);
+                        const imgPayload = await loadImageForExcel(f.img);
                         
-                        if (base64Full) {
-                            // 1. 提取纯 Base64 (去掉 data:image... 前缀)
-                            const base64Data = base64Full.split(',')[1];
-                            
-                            // 2. 识别扩展名
-                            let ext = 'png';
-                            if (base64Full.startsWith('data:image/jpeg')) ext = 'jpeg';
-                            
-                            // 3. 添加到工作簿
+                        if (imgPayload && imgPayload.base64 && (imgPayload.extension === 'jpeg' || imgPayload.extension === 'png')) {
+                            // 添加到工作簿
                             const imageId = workbook.addImage({
-                                base64: base64Data,
-                                extension: ext
+                                base64: imgPayload.base64,
+                                extension: imgPayload.extension
                             });
                             
-                            // 4. 嵌入单元格 (使用 editAs: 'oneCell' 确保随单元格变动)
+                            // 嵌入单元格 (使用 editAs: 'oneCell' 确保随单元格变动)
                             worksheet.addImage(imageId, {
                                 tl: { col: 0.1, row: currentRow - 1 + 0.1 }, // 稍微留点边距
                                 ext: { width: 100, height: 80 }, // 限制图片显示尺寸
