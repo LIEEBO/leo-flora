@@ -38,17 +38,28 @@ async function supabaseRest(path, options = {}) {
   return { ok: res.ok, status: res.status, data };
 }
 
+function getAllowedAdminEmails() {
+  const raw = process.env.ADMIN_EMAIL || 'yiwuleofaux@gmail.com';
+  return new Set(
+    String(raw)
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean)
+  );
+}
+
 /**
  * 统一鉴权：
  * 1) 外部 AI 系统通过 Header `x-api-key` 认证（匹配 Vercel 环境变量 AI_API_KEY）
- * 2) 网页后台管理员通过 Header `Authorization: Bearer <supabase_access_token>` 认证
+ * 2) 网页后台管理员通过 Header `Authorization: Bearer <supabase_access_token>` 认证，
+ *    且强制校验邮箱在管理员白名单内（默认 yiwuleofaux@gmail.com，可通过 ADMIN_EMAIL 配置）
  */
 async function authenticateRequest(req) {
   const apiKeyHeader = (req.headers['x-api-key'] || '').trim();
   const configuredAiKey = (process.env.AI_API_KEY || '').trim();
 
   if (apiKeyHeader && configuredAiKey && apiKeyHeader === configuredAiKey) {
-    return { authorized: true, actor: 'ai', token: null };
+    return { authorized: true, forbidden: false, actor: 'ai', token: null };
   }
 
   const authHeader = req.headers.authorization || '';
@@ -63,12 +74,17 @@ async function authenticateRequest(req) {
       });
       if (userRes.ok) {
         const user = await userRes.json();
-        return { authorized: true, actor: 'admin', email: user.email || '', token };
+        const email = String(user.email || '').trim().toLowerCase();
+        const allowedAdmins = getAllowedAdminEmails();
+        if (!email || !allowedAdmins.has(email)) {
+          return { authorized: false, forbidden: true, actor: null, email, token: null };
+        }
+        return { authorized: true, forbidden: false, actor: 'admin', email, token };
       }
     }
   }
 
-  return { authorized: false, actor: null, token: null };
+  return { authorized: false, forbidden: false, actor: null, token: null };
 }
 
 function setCors(res, methods = 'GET,POST,PATCH,OPTIONS') {

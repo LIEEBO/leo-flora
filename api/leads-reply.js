@@ -11,6 +11,9 @@ module.exports = async (req, res) => {
 
   const auth = await authenticateRequest(req);
   if (!auth.authorized) {
+    if (auth.forbidden) {
+      return res.status(403).json({ ok: false, error: 'Forbidden: unauthorized user account.' });
+    }
     return res.status(401).json({ ok: false, error: 'Unauthorized. Provide x-api-key or admin Bearer token.' });
   }
 

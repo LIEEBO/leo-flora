@@ -16,13 +16,10 @@ module.exports = async (req, res) => {
 
   const auth = await authenticateRequest(req);
   if (!auth.authorized) {
-    return res.status(401).json({ ok: false, error: 'Unauthorized. Admin login or x-api-key required.' });
-  }
-  if (auth.actor === 'admin') {
-    const allowedAdmin = (process.env.ADMIN_EMAIL || 'yiwuleofaux@gmail.com').trim().toLowerCase();
-    if (String(auth.email || '').trim().toLowerCase() !== allowedAdmin) {
+    if (auth.forbidden) {
       return res.status(403).json({ ok: false, error: 'Forbidden: unauthorized user account.' });
     }
+    return res.status(401).json({ ok: false, error: 'Unauthorized. Admin login or x-api-key required.' });
   }
 
   const store = getStore();
